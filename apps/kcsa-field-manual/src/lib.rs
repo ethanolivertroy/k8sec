@@ -57,6 +57,7 @@ pub fn start() {
                 s.setup_demo_results();
             }),
         ],
+        on_key: Some(ui::handle_window_key),
         ..AppSpec::new(
             "KCSA Field Manual",
             (1360.0, 860.0),

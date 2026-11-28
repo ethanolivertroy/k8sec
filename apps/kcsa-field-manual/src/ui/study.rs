@@ -5,17 +5,15 @@ use crate::model::{Question, SessionMode};
 use crate::paper::{PaperIconKind, cut_paper_icon, neatline_rule, torn_header_ribbon};
 use crate::state::{AppState, Screen, VisualTab};
 use crate::theme::{PaperExt, WorkbenchTheme, italic_num, serif, small_caps};
-use crate::ui::{paper_primary_btn, paper_secondary_btn, paper_stamp};
+use crate::ui::{LayoutCtx, paper_primary_btn, paper_secondary_btn, paper_stamp};
 use rune::{El, ScrollSpec, SurfaceFit, col, el, row, text};
 use rune_kit::markdown::MarkdownStyle;
 use rune_kit::{Kit, Markdown, TextInput};
 
 /// Papercraft Open-Book Study Spread:
-/// - Thin torn sea-teal top ribbon with crisp `← INDEX`, printed ink progress line, italic counter, and `FLAG`
-/// - Left page: serif question & tactile cut-paper answer cards (`1–5`)
-/// - Right page: GPU-rendered Mermaid diagram, YAML hardening diff, or AI Tutor
-/// - Bottom cardstock dock: glides smoothly up into printed sage/rose feedback on CHECK
-pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
+/// - Wide (>= 1020pt): Two-page side-by-side spread (Question left, Comic + Diagram / YAML / AI right)
+/// - Narrow/Split (< 1020pt): Single clean vertical scroll stacking Question above Visual card
+pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
     let Some(q) = s.current_question() else {
         return col()
             .w_full()
@@ -42,11 +40,12 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
     let selected = s.answers.get(&q.id).cloned().unwrap_or_default();
     let is_revealed = s.mode != SessionMode::TimedExam && s.revealed.contains(&q.id);
     let is_flagged = s.flagged.contains(&q.id);
+    let side_by_side = ly.width >= 1020.0;
+    let compact = ly.is_compact();
 
     let progress_frac = ((idx + if is_revealed { 1 } else { 0 }) as f32 / total.max(1) as f32)
         .clamp(0.03, 1.0);
 
-    // 1. Compact torn sea-teal study ribbon with clean macOS traffic-light clearance (`pl(92.0)`)
     let top_bar = el()
         .w_full()
         .h(70.0)
@@ -56,23 +55,26 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                 .absolute(0.0, 0.0)
                 .w_full()
                 .h(58.0)
-                .pl(92.0)
-                .pr(28.0)
-                .gap(18.0)
+                .pl(ly.header_leading())
+                .pr(if compact { 14.0 } else { 24.0 })
+                .gap(if compact { 10.0 } else { 18.0 })
                 .center_y()
                 .child(
                     el().key("study-exit")
-                        .px(11.0)
+                        .px(if compact { 9.0 } else { 11.0 })
                         .py(6.0)
                         .radius(4.0)
                         .fill(t.teal_dark.alpha(0.42))
                         .border(1.0, t.core.alpha(0.32))
                         .paper_press()
                         .on_press(|s: &mut AppState| s.screen = Screen::Learn)
-                        .child(text("← INDEX").font(small_caps(10.5)).color(t.core)),
+                        .child(
+                            text(if compact { "← BACK" } else { "← INDEX" })
+                                .font(small_caps(10.0))
+                                .color(t.core),
+                        ),
                 )
                 .child(
-                    // Printed cream ink progress track on the sea-teal ribbon
                     el().key("study-progress-track")
                         .grow(1.0)
                         .h(8.0)
@@ -90,13 +92,13 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                 )
                 .child(
                     row()
-                        .gap(10.0)
+                        .gap(8.0)
                         .center_y()
                         .child(if s.mode == SessionMode::TimedExam {
                             let mins = s.time_left_secs / 60;
                             let secs = s.time_left_secs % 60;
                             text(format!("{mins:02}:{secs:02}"))
-                                .font(italic_num(14.0, 700.0))
+                                .font(italic_num(13.5, 700.0))
                                 .color(if s.time_left_secs < 300 {
                                     t.ochre
                                 } else {
@@ -104,12 +106,12 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                                 })
                         } else {
                             text(format!("{} / {}", idx + 1, total))
-                                .font(italic_num(14.0, 600.0))
+                                .font(italic_num(13.5, 600.0))
                                 .color(t.core)
                         })
                         .child(
                             el().key("study-flag")
-                                .px(11.0)
+                                .px(if compact { 9.0 } else { 11.0 })
                                 .py(6.0)
                                 .radius(4.0)
                                 .fill(if is_flagged {
@@ -121,37 +123,53 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                                 .paper_press()
                                 .on_press(|s: &mut AppState| s.toggle_flag_current())
                                 .child(
-                                    text(if is_flagged { "FLAGGED" } else { "FLAG (F)" })
-                                        .font(small_caps(10.0))
-                                        .color(if is_flagged { t.ink } else { t.core }),
+                                    text(if is_flagged {
+                                        "FLAGGED"
+                                    } else if compact {
+                                        "FLAG"
+                                    } else {
+                                        "FLAG (F)"
+                                    })
+                                    .font(small_caps(9.5))
+                                    .color(if is_flagged { t.ink } else { t.core }),
                                 ),
                         ),
                 ),
         );
 
-    // 2. Open-book two-page spread
-    let left_pane = question_page(q, &selected, is_revealed, t);
-    let right_pane = visual_page(s, q, is_revealed, t, k);
+    let left_pane = question_page(q, &selected, is_revealed, t, ly, side_by_side);
+    let right_pane = visual_page(s, q, is_revealed, t, k, ly, side_by_side);
+    let bottom_dock = bottom_action_dock(s, q, &selected, is_revealed, t, ly);
 
-    // 3. Bottom cardstock action & feedback sheet
-    let bottom_dock = bottom_action_dock(s, q, &selected, is_revealed, t);
+    let body = if side_by_side {
+        row()
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .px(24.0)
+            .py(18.0)
+            .gap(20.0)
+            .child(left_pane)
+            .child(right_pane)
+    } else {
+        col()
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .px(ly.page_px())
+            .py(14.0)
+            .gap(16.0)
+            .scroll(ScrollSpec::default())
+            .child(left_pane)
+            .child(right_pane)
+    };
 
     col()
         .w_full()
         .h_full()
         .fill(t.page)
         .child(top_bar)
-        .child(
-            row()
-                .w_full()
-                .grow(1.0)
-                .min_h(0.0)
-                .px(24.0)
-                .py(18.0)
-                .gap(20.0)
-                .child(left_pane)
-                .child(right_pane),
-        )
+        .child(body)
         .child(bottom_dock)
 }
 
@@ -160,7 +178,10 @@ fn question_page(
     selected: &[usize],
     is_revealed: bool,
     t: &WorkbenchTheme,
+    ly: LayoutCtx,
+    side_by_side: bool,
 ) -> El {
+    let compact = ly.is_compact();
     let eyebrow = row()
         .w_full()
         .gap(8.0)
@@ -178,7 +199,7 @@ fn question_page(
         );
 
     let prompt = text(q.question.clone())
-        .font(serif(20.5, 700.0).lh(29.0).tracking(-0.25))
+        .font(serif(if compact { 17.5 } else { 20.5 }, 700.0).lh(if compact { 24.5 } else { 29.0 }).tracking(-0.25))
         .color(t.ink)
         .w_full()
         .wrap();
@@ -206,9 +227,9 @@ fn question_page(
         let mut card = row()
             .key(format!("opt-{}-{}", q.id, i))
             .w_full()
-            .px(15.0)
-            .py(13.0)
-            .gap(13.0)
+            .px(if compact { 12.0 } else { 15.0 })
+            .py(if compact { 11.0 } else { 13.0 })
+            .gap(12.0)
             .center_y()
             .paper_card_nested(t)
             .fill(fill)
@@ -218,7 +239,7 @@ fn question_page(
                 t.card_hover
             })
             .child(
-                el().size(28.0, 28.0)
+                el().size(26.0, 26.0)
                     .radius(3.0)
                     .fill(badge_bg)
                     .border(1.0, t.ink_cut.alpha(0.65))
@@ -231,13 +252,13 @@ fn question_page(
                         } else {
                             num.to_string()
                         })
-                        .font(italic_num(13.5, 700.0))
+                        .font(italic_num(13.0, 700.0))
                         .color(badge_fg),
                     ),
             )
             .child(
                 text(opt.clone())
-                    .font(serif(14.5, 400.0).lh(21.0))
+                    .font(serif(if compact { 13.5 } else { 14.5 }, 400.0).lh(20.5))
                     .color(text_fg)
                     .grow(1.0)
                     .min_w(0.0)
@@ -253,25 +274,33 @@ fn question_page(
         options_col = options_col.child(card);
     }
 
-    col()
-        .w_frac(0.50)
-        .h_full()
-        .min_w(0.0)
-        .min_h(0.0)
-        .padding(24.0)
-        .paper_card(t)
-        .scroll(ScrollSpec::default())
-        .child(
-            col()
-                .key(format!("q-slide-{}", q.id))
-                .w_full()
-                .gap(16.0)
-                .question_slide_transition()
-                .child(eyebrow)
-                .child(prompt)
-                .child(neatline_rule(t))
-                .child(options_col),
-        )
+    let inner = col()
+        .key(format!("q-slide-{}", q.id))
+        .w_full()
+        .gap(14.0)
+        .question_slide_transition()
+        .child(eyebrow)
+        .child(prompt)
+        .child(neatline_rule(t))
+        .child(options_col);
+
+    if side_by_side {
+        col()
+            .w_frac(0.50)
+            .h_full()
+            .min_w(0.0)
+            .min_h(0.0)
+            .padding(24.0)
+            .paper_card(t)
+            .scroll(ScrollSpec::default())
+            .child(inner)
+    } else {
+        col()
+            .w_full()
+            .padding(ly.card_pad())
+            .paper_card(t)
+            .child(inner)
+    }
 }
 
 fn visual_page(
@@ -280,11 +309,14 @@ fn visual_page(
     is_revealed: bool,
     t: &WorkbenchTheme,
     k: &Kit,
+    ly: LayoutCtx,
+    side_by_side: bool,
 ) -> El {
+    let compact = ly.is_compact();
     let tab_btn = |label: &'static str, tab: VisualTab, active: bool| -> El {
         el().key(format!("vseg-{label}"))
-            .px(13.0)
-            .py(7.0)
+            .px(if compact { 10.0 } else { 12.0 })
+            .py(6.5)
             .radius(3.0)
             .fill(if active { t.terracotta } else { t.page })
             .border(1.0, t.ink_cut.alpha(if active { 0.8 } else { 0.45 }))
@@ -293,7 +325,7 @@ fn visual_page(
             .on_press(move |s: &mut AppState| s.visual_tab = tab)
             .child(
                 text(label)
-                    .font(small_caps(10.5))
+                    .font(small_caps(if compact { 9.5 } else { 10.5 }))
                     .color(if active { t.core } else { t.ink }),
             )
     };
@@ -306,11 +338,14 @@ fn visual_page(
         .w_full()
         .justify_between()
         .center_y()
+        .gap(8.0)
+        .flex_wrap()
         .child(
             row()
                 .gap(6.0)
+                .flex_wrap()
                 .child(tab_btn(
-                    "COMIC & DIAGRAM",
+                    if compact { "COMIC" } else { "COMIC & DIAGRAM" },
                     VisualTab::Diagram,
                     s.visual_tab == VisualTab::Diagram,
                 ))
@@ -327,16 +362,27 @@ fn visual_page(
         )
         .child(
             row()
-                .gap(8.0)
-                .child(paper_secondary_btn("ZOOM (D)", t, move |s: &mut AppState| {
-                    s.zoomed_mermaid = Some((zoom_title.clone(), zoom_src.clone()));
-                }))
+                .gap(6.0)
+                .child(paper_secondary_btn(
+                    if compact { "ZOOM" } else { "ZOOM (D)" },
+                    t,
+                    move |s: &mut AppState| {
+                        s.zoomed_mermaid = Some((zoom_title.clone(), zoom_src.clone()));
+                    },
+                ))
                 .child(paper_secondary_btn("ATLAS ↗", t, move |s: &mut AppState| {
                     s.open_atlas_chapter(&atlas_id);
                 })),
         );
 
     let md_style = MarkdownStyle::from_kit(k);
+
+    let comic_w = if side_by_side {
+        ((ly.width - 68.0) * 0.50 - 52.0).clamp(260.0, 560.0)
+    } else {
+        (ly.width - ly.page_px() * 2.0 - ly.card_pad() * 2.0 - 8.0).clamp(240.0, 620.0)
+    };
+    let comic_h = comic_w * (9.0 / 16.0);
 
     let body = match s.visual_tab {
         VisualTab::Diagram => {
@@ -345,7 +391,6 @@ fn visual_page(
             let comic_punchline = comic.punchline.to_string();
             let comic_key = comic.art_key;
 
-            // Matched 2-panel Kube-Cat Manga Comic right inside EVERY drill question!
             let comic_panel = col()
                 .key(format!("drill-comic-{}-{}", q.id, comic.id))
                 .w_full()
@@ -353,6 +398,7 @@ fn visual_page(
                 .child(
                     row()
                         .w_full()
+                        .gap(8.0)
                         .justify_between()
                         .center_y()
                         .child(
@@ -364,8 +410,8 @@ fn visual_page(
                                 .wrap(),
                         )
                         .child(
-                            text("Click to zoom (C)")
-                                .font(italic_num(11.5, 500.0))
+                            text(if compact { "Tap to zoom" } else { "Click to zoom (C)" })
+                                .font(italic_num(11.0, 500.0))
                                 .color(t.ink_muted),
                         ),
                 )
@@ -382,8 +428,8 @@ fn visual_page(
                             ));
                         })
                         .child(
-                            el().w(560.0)
-                                .h(315.0)
+                            el().w(comic_w)
+                                .h(comic_h)
                                 .radius(5.0)
                                 .pixels_fit(art().get(comic_key), SurfaceFit::Fit),
                         ),
@@ -433,12 +479,9 @@ fn visual_page(
                 }
             }
 
-            col()
+            let mut c = col()
                 .w_full()
-                .grow(1.0)
-                .min_h(0.0)
                 .gap(16.0)
-                .scroll(ScrollSpec::default())
                 .child(comic_panel)
                 .child(neatline_rule(t))
                 .child(
@@ -446,7 +489,7 @@ fn visual_page(
                         .gap(3.0)
                         .child(
                             text(q.diagram_title.clone())
-                                .font(serif(16.5, 700.0))
+                                .font(serif(16.0, 700.0))
                                 .color(t.ink)
                                 .w_full()
                                 .wrap(),
@@ -460,13 +503,18 @@ fn visual_page(
                         ),
                 )
                 .child(col().w_full().items_center().child(diagram_el))
-                .child(notes)
+                .child(notes);
+
+            if side_by_side {
+                c = c.grow(1.0).min_h(0.0).scroll(ScrollSpec::default());
+            }
+            c
         }
         VisualTab::DeepDive => {
             if s.mode == SessionMode::TimedExam && !is_revealed {
                 col()
                     .w_full()
-                    .grow(1.0)
+                    .py(36.0)
                     .center()
                     .gap(8.0)
                     .child(
@@ -477,40 +525,60 @@ fn visual_page(
                     .child(
                         text("Submit your exam to open YAML hardening diffs and full explanations.")
                             .font(serif(13.5, 400.0))
-                            .color(t.ink_muted),
+                            .color(t.ink_muted)
+                            .w_full()
+                            .wrap(),
                     )
             } else {
                 let md = q.rich_deep_dive_markdown();
+                let mut c = col()
+                    .w_full()
+                    .child(Markdown::new(&md).build(k).key(format!("dd-md-{}", q.id)));
+                if side_by_side {
+                    c = c.grow(1.0).min_h(0.0).scroll(ScrollSpec::default());
+                }
+                c
+            }
+        }
+        VisualTab::AiTutor => ai_tutor_tab(s, q, t, k, side_by_side),
+    };
+
+    if side_by_side {
+        col()
+            .w_frac(0.50)
+            .h_full()
+            .min_w(0.0)
+            .min_h(0.0)
+            .padding(24.0)
+            .gap(14.0)
+            .paper_card(t)
+            .child(toolbar)
+            .child(neatline_rule(t))
+            .child(
                 col()
+                    .key(format!("vpanel-{}-{:?}", q.id, s.visual_tab))
                     .w_full()
                     .grow(1.0)
                     .min_h(0.0)
-                    .scroll(ScrollSpec::default())
-                    .child(Markdown::new(&md).build(k).key(format!("dd-md-{}", q.id)))
-            }
-        }
-        VisualTab::AiTutor => ai_tutor_tab(s, q, t, k),
-    };
-
-    col()
-        .w_frac(0.50)
-        .h_full()
-        .min_w(0.0)
-        .min_h(0.0)
-        .padding(24.0)
-        .gap(14.0)
-        .paper_card(t)
-        .child(toolbar)
-        .child(neatline_rule(t))
-        .child(
-            col()
-                .key(format!("vpanel-{}-{:?}", q.id, s.visual_tab))
-                .w_full()
-                .grow(1.0)
-                .min_h(0.0)
-                .panel_blur_transition()
-                .child(body),
-        )
+                    .panel_blur_transition()
+                    .child(body),
+            )
+    } else {
+        col()
+            .w_full()
+            .padding(ly.card_pad())
+            .gap(14.0)
+            .paper_card(t)
+            .child(toolbar)
+            .child(neatline_rule(t))
+            .child(
+                col()
+                    .key(format!("vpanel-{}-{:?}", q.id, s.visual_tab))
+                    .w_full()
+                    .panel_blur_transition()
+                    .child(body),
+            )
+    }
 }
 
 fn bottom_action_dock(
@@ -519,8 +587,10 @@ fn bottom_action_dock(
     selected: &[usize],
     is_revealed: bool,
     t: &WorkbenchTheme,
+    ly: LayoutCtx,
 ) -> El {
     let is_last = s.current_idx + 1 >= s.session_questions.len();
+    let compact = ly.is_compact();
 
     if is_revealed {
         let correct = q.is_correct(selected);
@@ -530,114 +600,139 @@ fn bottom_action_dock(
             (t.rose_tint, t.rose, t.rose, t.rose_dark)
         };
 
-        return row()
-            .key(format!("dock-feedback-{}", q.id))
-            .w_full()
-            .px(32.0)
-            .py(14.0)
-            .gap(18.0)
+        let portrait_size = if compact { 46.0 } else { 64.0 };
+        let feedback_info = row()
+            .grow(1.0)
+            .min_w(0.0)
+            .gap(if compact { 10.0 } else { 16.0 })
             .center_y()
-            .justify_between()
-            .fill(dock_bg)
-            .border_sides([1.5, 0.0, 0.0, 0.0], t.ink_cut.alpha(0.6))
-            .dock_slide_transition()
             .child(
-                row()
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .gap(16.0)
-                    .center_y()
-                    .child(
-                        // Reactive Kube-Cat meme portrait! Victory sunglasses vs. flaming-laptop panic!
-                        el().size(66.0, 66.0)
-                            .radius(5.0)
-                            .border(1.2, t.ink_cut)
-                            .pixels_fit(
-                                if correct {
-                                    &art().cat_victory
-                                } else {
-                                    &art().cat_panic
-                                },
-                                SurfaceFit::Fit,
-                            ),
-                    )
-                    .child(
-                        col()
-                            .grow(1.0)
-                            .min_w(0.0)
-                            .gap(3.0)
-                            .child(
-                                text(if correct {
-                                    correct_quip(q.id, &q.domain)
-                                } else {
-                                    wrong_quip(q.id, &q.subdomain)
-                                })
-                                .font(serif(14.5, 700.0).lh(19.0))
-                                .color(title_fg)
-                                .w_full()
-                                .wrap(),
-                            )
-                            .child(
-                                text(q.explanation.clone())
-                                    .font(serif(13.0, 400.0).lh(18.5))
-                                    .color(t.ink)
-                                    .w_full()
-                                    .wrap(),
-                            ),
+                el().size(portrait_size, portrait_size)
+                    .radius(5.0)
+                    .border(1.2, t.ink_cut)
+                    .pixels_fit(
+                        if correct {
+                            &art().cat_victory
+                        } else {
+                            &art().cat_panic
+                        },
+                        SurfaceFit::Fit,
                     ),
             )
             .child(
-                row()
-                    .gap(10.0)
-                    .center_y()
-                    .child(paper_secondary_btn("ASK AI", t, |s: &mut AppState| {
-                        s.ask_ai_tutor(
-                            "Explain clearly why the correct answer is right and why each distractor fails in Kubernetes.".into(),
-                        );
-                    }))
-                    .child(paper_primary_btn(
-                        if is_last { "FINISH DECK" } else { "NEXT CARD →" },
-                        btn_bg,
-                        btn_edge,
-                        t,
-                        false,
-                        |s: &mut AppState| s.next_question(),
-                    )),
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(3.0)
+                    .child(
+                        text(if correct {
+                            correct_quip(q.id, &q.domain)
+                        } else {
+                            wrong_quip(q.id, &q.subdomain)
+                        })
+                        .font(serif(if compact { 13.5 } else { 14.5 }, 700.0).lh(18.5))
+                        .color(title_fg)
+                        .w_full()
+                        .wrap(),
+                    )
+                    .child(
+                        text(q.explanation.clone())
+                            .font(serif(if compact { 12.0 } else { 13.0 }, 400.0).lh(17.5))
+                            .color(t.ink)
+                            .w_full()
+                            .wrap(),
+                    ),
             );
+
+        let actions = row()
+            .gap(8.0)
+            .center_y()
+            .child(paper_secondary_btn("ASK AI", t, |s: &mut AppState| {
+                s.ask_ai_tutor(
+                    "Explain clearly why the correct answer is right and why each distractor fails in Kubernetes.".into(),
+                );
+            }))
+            .child(paper_primary_btn(
+                if is_last { "FINISH DECK" } else { "NEXT CARD →" },
+                btn_bg,
+                btn_edge,
+                t,
+                false,
+                |s: &mut AppState| s.next_question(),
+            ));
+
+        return if compact {
+            col()
+                .key(format!("dock-feedback-{}", q.id))
+                .w_full()
+                .px(16.0)
+                .py(12.0)
+                .gap(10.0)
+                .fill(dock_bg)
+                .border_sides([1.5, 0.0, 0.0, 0.0], t.ink_cut.alpha(0.6))
+                .dock_slide_transition()
+                .child(feedback_info)
+                .child(row().w_full().justify_end().child(actions))
+        } else {
+            row()
+                .key(format!("dock-feedback-{}", q.id))
+                .w_full()
+                .px(28.0)
+                .py(14.0)
+                .gap(18.0)
+                .center_y()
+                .justify_between()
+                .fill(dock_bg)
+                .border_sides([1.5, 0.0, 0.0, 0.0], t.ink_cut.alpha(0.6))
+                .dock_slide_transition()
+                .child(feedback_info)
+                .child(actions)
+        };
     }
 
     let has_selection = !selected.is_empty();
     let is_exam = s.mode == SessionMode::TimedExam;
 
+    let mut left_group = row()
+        .gap(12.0)
+        .center_y()
+        .child(if s.current_idx > 0 {
+            paper_secondary_btn(
+                if compact { "← PREV" } else { "← PREVIOUS" },
+                t,
+                |s: &mut AppState| s.prev_question(),
+            )
+        } else {
+            paper_secondary_btn("SKIP", t, |s: &mut AppState| s.next_question())
+        });
+
+    if ly.is_wide() {
+        left_group = left_group.child(
+            text("Keys: 1–5 select · Enter check · C zoom comic · D zoom diagram")
+                .font(italic_num(12.5, 400.0))
+                .color(t.ink_muted),
+        );
+    }
+
     row()
         .w_full()
-        .h(74.0)
-        .px(32.0)
+        .h(68.0)
+        .px(if compact { 16.0 } else { 28.0 })
         .justify_between()
         .center_y()
         .fill(t.card)
         .border_sides([1.25, 0.0, 0.0, 0.0], t.ink_rule)
-        .child(
-            row()
-                .gap(12.0)
-                .center_y()
-                .child(if s.current_idx > 0 {
-                    paper_secondary_btn("← PREVIOUS", t, |s: &mut AppState| s.prev_question())
-                } else {
-                    paper_secondary_btn("SKIP", t, |s: &mut AppState| s.next_question())
-                })
-                .child(
-                    text("Keys: 1–5 select · Enter check · C zoom comic · D zoom diagram")
-                        .font(italic_num(12.5, 400.0))
-                        .color(t.ink_muted),
-                ),
-        )
+        .child(left_group)
         .child(if is_exam {
             row()
-                .gap(10.0)
-                .child(paper_secondary_btn("FINISH EXAM", t, |s: &mut AppState| {
-                    s.finish_or_review();
-                }))
+                .gap(8.0)
+                .child(paper_secondary_btn(
+                    if compact { "FINISH" } else { "FINISH EXAM" },
+                    t,
+                    |s: &mut AppState| {
+                        s.finish_or_review();
+                    },
+                ))
                 .child(paper_primary_btn(
                     if is_last { "REVIEW & SUBMIT" } else { "NEXT →" },
                     t.teal,
@@ -658,7 +753,13 @@ fn bottom_action_dock(
         })
 }
 
-fn ai_tutor_tab(s: &AppState, q: &Question, t: &WorkbenchTheme, k: &Kit) -> El {
+fn ai_tutor_tab(
+    s: &AppState,
+    q: &Question,
+    t: &WorkbenchTheme,
+    k: &Kit,
+    side_by_side: bool,
+) -> El {
     let quick_prompts = [
         (
             "EXPLAIN SIMPLY",
@@ -799,7 +900,7 @@ fn ai_tutor_tab(s: &AppState, q: &Question, t: &WorkbenchTheme, k: &Kit) -> El {
 
     if let Some(err) = &s.ai_error {
         history_col = history_col.child(
-            col()
+            row()
                 .w_full()
                 .padding(12.0)
                 .radius(4.0)
@@ -821,41 +922,51 @@ fn ai_tutor_tab(s: &AppState, q: &Question, t: &WorkbenchTheme, k: &Kit) -> El {
         .center_y()
         .child(
             TextInput::new(&s.ai_prompt_edit)
-                .placeholder("Ask about this diagram, YAML diff, or question...")
+                .placeholder("Ask about RBAC, Admission, NetworkPolicy, etcd...")
                 .on_edit(|s: &mut AppState| &mut s.ai_prompt_edit)
                 .on_submit(|s: &mut AppState, _tx| {
-                    let p = s.ai_prompt_edit.text.clone();
-                    s.ask_ai_tutor(p);
+                    let prompt = s.ai_prompt_edit.text.clone();
+                    s.ask_ai_tutor(prompt);
                 })
                 .build(k)
                 .key("ai-prompt-input")
-                .grow(1.0),
+                .grow(1.0)
+                .min_w(0.0),
         )
         .child(paper_primary_btn(
             "SEND",
-            t.terracotta,
-            t.terracotta_dark,
+            t.teal,
+            t.teal_dark,
             t,
             s.ai_loading,
             |s: &mut AppState| {
-                let p = s.ai_prompt_edit.text.clone();
-                s.ask_ai_tutor(p);
+                let prompt = s.ai_prompt_edit.text.clone();
+                s.ask_ai_tutor(prompt);
             },
         ));
 
-    col()
-        .w_full()
-        .grow(1.0)
-        .min_h(0.0)
-        .gap(12.0)
-        .child(chips)
-        .child(
-            col()
-                .w_full()
-                .grow(1.0)
-                .min_h(0.0)
-                .scroll(ScrollSpec::stick_bottom())
-                .child(history_col),
-        )
-        .child(composer)
+    if side_by_side {
+        col()
+            .w_full()
+            .grow(1.0)
+            .min_h(0.0)
+            .gap(12.0)
+            .child(chips)
+            .child(
+                col()
+                    .w_full()
+                    .grow(1.0)
+                    .min_h(0.0)
+                    .scroll(ScrollSpec::default())
+                    .child(history_col),
+            )
+            .child(composer)
+    } else {
+        col()
+            .w_full()
+            .gap(12.0)
+            .child(chips)
+            .child(history_col)
+            .child(composer)
+    }
 }

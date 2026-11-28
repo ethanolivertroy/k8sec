@@ -4,7 +4,7 @@ use crate::model::{KCSA_DOMAINS, KCSA_PASSING_SCORE};
 use crate::paper::{PaperIconKind, cut_paper_icon, neatline_rule};
 use crate::state::{AppState, Screen};
 use crate::theme::{PaperExt, WorkbenchTheme, italic_num, serif, small_caps};
-use crate::ui::{paper_primary_btn, paper_secondary_btn};
+use crate::ui::{LayoutCtx, paper_primary_btn, paper_secondary_btn};
 use rune::{El, ScrollSpec, SurfaceFit, col, el, row, text};
 use rune_kit::Kit;
 use std::collections::BTreeMap;
@@ -44,10 +44,11 @@ fn roman(idx: usize) -> &'static str {
 }
 
 /// Papercraft Field Manual Index:
-/// Left spread: Layered cardstock Unit sheets with cut-paper emblems, neatline rules, and subdomain study cards.
-/// Right spread: Quiet Desk Ledger with italic serif stats, Timed Exam sheet, and Readiness ledger.
-pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
-    let mut units_col = col().w_full().max_w(780.0).gap(26.0);
+/// Wide (>= 1080pt): Two-column spread (Chapters left + Quiet Desk Ledger rail right).
+/// Medium/Compact (< 1080pt): Single clean scrollable column with mascot + stats on top, then chapters, then ledger.
+pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit, ly: LayoutCtx) -> El {
+    let compact = ly.is_compact();
+    let mut units_col = col().w_full().max_w(780.0).gap(if compact { 18.0 } else { 24.0 });
     let mut next_highlighted = false;
 
     for (unit_idx, dom) in KCSA_DOMAINS.iter().enumerate() {
@@ -73,7 +74,6 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
         let unit_total: usize = sub_counts.values().map(|(_, tot)| *tot).sum();
         let unit_mastered: usize = sub_counts.values().map(|(m, _)| *m).sum();
 
-        // Subdomain cardstock rows inside the Unit sheet
         let mut lessons_col = col().w_full().gap(9.0);
         for (sub_idx, (sub_name, (mastered, total))) in sub_counts.into_iter().enumerate() {
             let is_complete = mastered == total && total > 0;
@@ -93,9 +93,9 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
             let lesson_card = row()
                 .key(format!("lesson-{unit_idx}-{sub_idx}"))
                 .w_full()
-                .px(16.0)
-                .py(12.0)
-                .gap(14.0)
+                .px(if compact { 12.0 } else { 16.0 })
+                .py(if compact { 10.0 } else { 12.0 })
+                .gap(if compact { 10.0 } else { 14.0 })
                 .center_y()
                 .paper_card_nested(t)
                 .fill(if is_next { unit_tint } else { t.card })
@@ -105,8 +105,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
                     s.start_subdomain_lesson(dom_name, &sub_click);
                 })
                 .child(
-                    // Printed chapter mark
-                    el().size(28.0, 28.0)
+                    el().size(26.0, 26.0)
                         .radius(3.0)
                         .fill(if is_complete {
                             t.sage
@@ -123,7 +122,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
                             } else {
                                 format!("{}", sub_idx + 1)
                             })
-                            .font(italic_num(13.0, 700.0))
+                            .font(italic_num(12.5, 700.0))
                             .color(if is_complete || is_next {
                                 t.core
                             } else {
@@ -138,7 +137,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
                         .gap(4.0)
                         .child(
                             text(sub_owned)
-                                .font(serif(15.0, 700.0))
+                                .font(serif(if compact { 14.0 } else { 15.0 }, 700.0))
                                 .color(t.ink)
                                 .w_full()
                                 .wrap(),
@@ -146,10 +145,10 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
                         .child(
                             row()
                                 .w_full()
-                                .gap(10.0)
+                                .gap(8.0)
                                 .center_y()
                                 .child(
-                                    el().w(96.0)
+                                    el().w(if compact { 64.0 } else { 96.0 })
                                         .h(4.0)
                                         .radius(2.0)
                                         .fill(t.page)
@@ -163,13 +162,13 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
                                 )
                                 .child(
                                     text(format!("{mastered} / {total} cards"))
-                                        .font(italic_num(12.0, 400.0))
+                                        .font(italic_num(11.5, 400.0))
                                         .color(t.ink_muted),
                                 ),
                         ),
                 )
                 .child(
-                    el().px(12.0)
+                    el().px(if compact { 10.0 } else { 12.0 })
                         .py(6.0)
                         .radius(3.0)
                         .fill(if is_next { unit_ink } else { t.page })
@@ -182,7 +181,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
                             } else {
                                 "STUDY"
                             })
-                            .font(small_caps(10.0))
+                            .font(small_caps(9.5))
                             .color(if is_next { t.core } else { t.ink }),
                         ),
                 );
@@ -190,82 +189,96 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
             lessons_col = lessons_col.child(lesson_card);
         }
 
-        // Complete Layered Paper Sheet for the Unit
+        let unit_title_block = row()
+            .grow(1.0)
+            .min_w(0.0)
+            .gap(12.0)
+            .items_start()
+            .child(
+                el().padding(5.0)
+                    .radius(4.0)
+                    .fill(unit_tint)
+                    .border(1.0, t.ink_cut.alpha(0.5))
+                    .child(cut_paper_icon(
+                        unit_icon(unit_idx),
+                        unit_ink,
+                        t,
+                        if compact { 26.0 } else { 32.0 },
+                    )),
+            )
+            .child(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(4.0)
+                    .child(
+                        text(format!(
+                            "CHAPTER {}  ·  {}% EXAM WEIGHT  ·  {} OF {} CARDS",
+                            roman(unit_idx),
+                            dom.exam_weight_pct,
+                            unit_mastered,
+                            unit_total
+                        ))
+                        .font(small_caps(9.5))
+                        .color(unit_ink)
+                        .w_full()
+                        .wrap(),
+                    )
+                    .child(
+                        text(dom.name)
+                            .font(serif(if compact { 17.5 } else { 20.0 }, 700.0).tracking(-0.25))
+                            .color(t.ink)
+                            .w_full()
+                            .wrap(),
+                    )
+                    .child(
+                        text(dom.description)
+                            .font(serif(13.0, 400.0).lh(18.5))
+                            .color(t.ink_muted)
+                            .w_full()
+                            .wrap(),
+                    ),
+            );
+
+        let unit_actions = row()
+            .gap(8.0)
+            .child(paper_secondary_btn(
+                "ATLAS",
+                t,
+                move |s: &mut AppState| s.open_atlas_chapter(guidebook_id),
+            ))
+            .child(paper_primary_btn(
+                "DRILL",
+                unit_ink,
+                unit_dark,
+                t,
+                false,
+                move |s: &mut AppState| s.start_visual_study(Some(dom_name)),
+            ));
+
+        let unit_header = if compact {
+            col()
+                .w_full()
+                .gap(12.0)
+                .child(unit_title_block)
+                .child(unit_actions)
+        } else {
+            row()
+                .w_full()
+                .gap(14.0)
+                .justify_between()
+                .items_start()
+                .child(unit_title_block)
+                .child(unit_actions)
+        };
+
         let unit_sheet = col()
             .key(format!("unit-sheet-{unit_idx}"))
             .w_full()
-            .padding(24.0)
-            .gap(16.0)
+            .padding(ly.card_pad())
+            .gap(14.0)
             .paper_card(t)
-            .child(
-                row()
-                    .w_full()
-                    .gap(16.0)
-                    .justify_between()
-                    .items_start()
-                    .child(
-                        row()
-                            .grow(1.0)
-                            .min_w(0.0)
-                            .gap(14.0)
-                            .items_start()
-                            .child(
-                                el().padding(6.0)
-                                    .radius(4.0)
-                                    .fill(unit_tint)
-                                    .border(1.0, t.ink_cut.alpha(0.5))
-                                    .child(cut_paper_icon(unit_icon(unit_idx), unit_ink, t, 32.0)),
-                            )
-                            .child(
-                                col()
-                                    .grow(1.0)
-                                    .min_w(0.0)
-                                    .gap(4.0)
-                                    .child(
-                                        text(format!(
-                                            "CHAPTER {}  ·  {}% EXAM WEIGHT  ·  {} OF {} CARDS",
-                                            roman(unit_idx),
-                                            dom.exam_weight_pct,
-                                            unit_mastered,
-                                            unit_total
-                                        ))
-                                        .font(small_caps(10.0))
-                                        .color(unit_ink),
-                                    )
-                                    .child(
-                                        text(dom.name)
-                                            .font(serif(20.0, 700.0).tracking(-0.25))
-                                            .color(t.ink)
-                                            .w_full()
-                                            .wrap(),
-                                    )
-                                    .child(
-                                        text(dom.description)
-                                            .font(serif(13.5, 400.0).lh(19.5))
-                                            .color(t.ink_muted)
-                                            .w_full()
-                                            .wrap(),
-                                    ),
-                            ),
-                    )
-                    .child(
-                        row()
-                            .gap(8.0)
-                            .child(paper_secondary_btn(
-                                "ATLAS",
-                                t,
-                                move |s: &mut AppState| s.open_atlas_chapter(guidebook_id),
-                            ))
-                            .child(paper_primary_btn(
-                                "DRILL",
-                                unit_ink,
-                                unit_dark,
-                                t,
-                                false,
-                                move |s: &mut AppState| s.start_visual_study(Some(dom_name)),
-                            )),
-                    ),
-            )
+            .child(unit_header)
             .child(neatline_rule(t))
             .child(lessons_col)
             .child(
@@ -287,33 +300,72 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit) -> El {
         units_col = units_col.child(unit_sheet);
     }
 
-    let right_ledger = desk_ledger_rail(s, t);
+    let (mascot_sheet, ledger_stats, exam_sheet, readiness_sheet, tutor_sheet) =
+        ledger_sheets(s, t);
 
-    row()
-        .w_full()
-        .h_full()
-        .child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .h_full()
-                .min_h(0.0)
-                .px(36.0)
-                .py(28.0)
-                .items_center()
-                .scroll(ScrollSpec::default())
-                .child(units_col),
-        )
-        .child(right_ledger)
+    if ly.is_wide() {
+        let right_ledger = col()
+            .w(360.0)
+            .h_full()
+            .min_h(0.0)
+            .px(24.0)
+            .py(26.0)
+            .gap(18.0)
+            .border_sides([0.0, 0.0, 0.0, 1.0], t.ink_rule)
+            .scroll(ScrollSpec::default())
+            .child(mascot_sheet)
+            .child(ledger_stats)
+            .child(exam_sheet)
+            .child(readiness_sheet)
+            .child(tutor_sheet);
+
+        row()
+            .w_full()
+            .h_full()
+            .child(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .h_full()
+                    .min_h(0.0)
+                    .px(32.0)
+                    .py(26.0)
+                    .items_center()
+                    .scroll(ScrollSpec::default())
+                    .child(units_col),
+            )
+            .child(right_ledger)
+    } else {
+        // Unified single-column flow for split screens, tablets & phones — ZERO side-by-side crushing!
+        col()
+            .w_full()
+            .h_full()
+            .min_h(0.0)
+            .px(ly.page_px())
+            .py(20.0)
+            .items_center()
+            .scroll(ScrollSpec::default())
+            .child(
+                col()
+                    .w_full()
+                    .max_w(780.0)
+                    .gap(18.0)
+                    .child(mascot_sheet)
+                    .child(ledger_stats)
+                    .child(exam_sheet)
+                    .child(units_col)
+                    .child(readiness_sheet)
+                    .child(tutor_sheet),
+            )
+    }
 }
 
-fn desk_ledger_rail(s: &AppState, t: &WorkbenchTheme) -> El {
+fn ledger_sheets(s: &AppState, t: &WorkbenchTheme) -> (El, El, El, El, El) {
     let acc = s.progress.overall_accuracy_pct();
     let domain_stats = s.progress.domain_accuracy(&s.bank);
     let (greet_title, greet_body) =
         mascot_greeting(s.progress.mastered_count(), s.progress.current_streak);
 
-    // Adorable Kube-Cat guide welcome card (inspired by Otofu-kun manga!)
     let mascot_sheet = row()
         .w_full()
         .padding(16.0)
@@ -321,7 +373,7 @@ fn desk_ledger_rail(s: &AppState, t: &WorkbenchTheme) -> El {
         .center_y()
         .paper_card(t)
         .child(
-            el().size(76.0, 76.0)
+            el().size(72.0, 72.0)
                 .radius(5.0)
                 .border(1.1, t.ink_cut.alpha(0.6))
                 .pixels_fit(art().get(crate::memes::ArtKey::CatGuide), SurfaceFit::Fit),
@@ -381,7 +433,6 @@ fn desk_ledger_rail(s: &AppState, t: &WorkbenchTheme) -> El {
             t,
         ));
 
-    // Timed Exam cardstock sheet
     let exam_sheet = col()
         .w_full()
         .padding(20.0)
@@ -394,6 +445,8 @@ fn desk_ledger_rail(s: &AppState, t: &WorkbenchTheme) -> El {
                 .child(cut_paper_icon(PaperIconKind::Scroll, t.terracotta, t, 26.0))
                 .child(
                     col()
+                        .grow(1.0)
+                        .min_w(0.0)
                         .gap(1.0)
                         .child(
                             text("EXAMINATION")
@@ -403,7 +456,9 @@ fn desk_ledger_rail(s: &AppState, t: &WorkbenchTheme) -> El {
                         .child(
                             text("60-Question Mock Exam")
                                 .font(serif(16.0, 700.0))
-                                .color(t.ink),
+                                .color(t.ink)
+                                .w_full()
+                                .wrap(),
                         ),
                 ),
         )
@@ -426,7 +481,6 @@ fn desk_ledger_rail(s: &AppState, t: &WorkbenchTheme) -> El {
             .w_full(),
         );
 
-    // Domain Readiness Ledger
     let mut rows = col().w_full().gap(11.0);
     for (idx, dom) in KCSA_DOMAINS.iter().enumerate() {
         let (color, _, _) = t.unit_colors(idx);
@@ -564,20 +618,13 @@ fn desk_ledger_rail(s: &AppState, t: &WorkbenchTheme) -> El {
             .w_full(),
         );
 
-    col()
-        .w(364.0)
-        .h_full()
-        .min_h(0.0)
-        .px(26.0)
-        .py(28.0)
-        .gap(18.0)
-        .border_sides([0.0, 0.0, 0.0, 1.0], t.ink_rule)
-        .scroll(ScrollSpec::default())
-        .child(mascot_sheet)
-        .child(ledger_stats)
-        .child(exam_sheet)
-        .child(readiness_sheet)
-        .child(tutor_sheet)
+    (
+        mascot_sheet,
+        ledger_stats,
+        exam_sheet,
+        readiness_sheet,
+        tutor_sheet,
+    )
 }
 
 fn ledger_metric(label: &str, value: String, color: rune::Color, t: &WorkbenchTheme) -> El {

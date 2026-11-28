@@ -11,12 +11,98 @@ use crate::memes::{ArtKey, comic_for_question};
 use crate::paper::{PaperIconKind, cut_paper_icon, torn_header_ribbon};
 use crate::state::{AppState, Screen};
 use crate::theme::{PaperExt, WorkbenchTheme, italic_num, serif, small_caps};
-use rune::{Color, Curve, Cx, Easing, El, Key, Shadow, SurfaceFit, Transition, col, el, row, text};
+use rune::{
+    Color, Curve, Cx, Easing, El, Key, KeyEvent, Shadow, SurfaceFit, Transition, Tx, col, el, row,
+    text,
+};
 use rune_kit::markdown::MarkdownStyle;
 
-pub fn root_view(s: &AppState, _cx: &mut Cx<AppState>) -> El {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Breakpoint {
+    /// Narrow split-pane / mobile (< 720pt)
+    Compact,
+    /// Medium laptop split / tablet (720..1080pt)
+    Medium,
+    /// Full desktop (>= 1080pt)
+    Wide,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LayoutCtx {
+    pub bp: Breakpoint,
+    pub width: f32,
+    pub height: f32,
+    /// Safe left clearance for macOS traffic lights (~88pt on macOS, 0pt on web/Linux/Windows).
+    pub chrome_leading: f32,
+}
+
+impl LayoutCtx {
+    pub fn is_compact(self) -> bool {
+        self.bp == Breakpoint::Compact
+    }
+
+    pub fn is_wide(self) -> bool {
+        self.bp == Breakpoint::Wide
+    }
+
+    pub fn page_px(self) -> f32 {
+        match self.bp {
+            Breakpoint::Compact => 16.0,
+            Breakpoint::Medium => 24.0,
+            Breakpoint::Wide => 38.0,
+        }
+    }
+
+    pub fn card_pad(self) -> f32 {
+        match self.bp {
+            Breakpoint::Compact => 16.0,
+            Breakpoint::Medium => 20.0,
+            Breakpoint::Wide => 26.0,
+        }
+    }
+
+    pub fn header_leading(self) -> f32 {
+        let base = match self.bp {
+            Breakpoint::Compact => 14.0,
+            Breakpoint::Medium => 20.0,
+            Breakpoint::Wide => 26.0,
+        };
+        if self.chrome_leading > 1.0 {
+            (self.chrome_leading + 14.0).max(base)
+        } else {
+            base
+        }
+    }
+}
+
+fn bucket_dim(v: f32) -> f32 {
+    ((v / 32.0).round() * 32.0).max(320.0)
+}
+
+fn compute_layout(cx: &Cx<AppState>) -> LayoutCtx {
+    let (w, h) = cx
+        .layout_with("kcsa-root", |r| (bucket_dim(r[2]), bucket_dim(r[3])))
+        .unwrap_or((1360.0, 860.0));
+    let bp = if w < 720.0 {
+        Breakpoint::Compact
+    } else if w < 1080.0 {
+        Breakpoint::Medium
+    } else {
+        Breakpoint::Wide
+    };
+    let chrome_leading = cx.chrome_insets().leading;
+    LayoutCtx {
+        bp,
+        width: w,
+        height: h,
+        chrome_leading,
+    }
+}
+
+pub fn root_view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let t = WorkbenchTheme::new(s.dark_mode);
     let k = t.kit();
+    let ly = compute_layout(cx);
 
     let in_focus_session = matches!(
         s.screen,
@@ -25,16 +111,16 @@ pub fn root_view(s: &AppState, _cx: &mut Cx<AppState>) -> El {
 
     let main_view = if in_focus_session {
         let stage = match s.screen {
-            Screen::Study => study::view(s, &t, &k)
+            Screen::Study => study::view(s, &t, &k, ly)
                 .key("stage-study")
                 .focus_stage_transition(),
-            Screen::ReviewFlagged => exam_flows::review_flagged_view(s, &t, &k)
+            Screen::ReviewFlagged => exam_flows::review_flagged_view(s, &t, &k, ly)
                 .key("stage-review")
                 .page_transition(),
-            Screen::Results => exam_flows::results_view(s, &t, &k)
+            Screen::Results => exam_flows::results_view(s, &t, &k, ly)
                 .key("stage-results")
                 .page_transition(),
-            _ => dashboard::view(s, &t, &k),
+            _ => dashboard::view(s, &t, &k, ly),
         };
         el().key("shell-focus")
             .w_full()
@@ -43,22 +129,22 @@ pub fn root_view(s: &AppState, _cx: &mut Cx<AppState>) -> El {
             .child(stage)
     } else {
         let content = match s.screen {
-            Screen::Learn => dashboard::view(s, &t, &k)
+            Screen::Learn => dashboard::view(s, &t, &k, ly)
                 .key("page-learn")
                 .page_transition(),
-            Screen::Practice => practice::view(s, &t, &k)
+            Screen::Practice => practice::view(s, &t, &k, ly)
                 .key("page-practice")
                 .page_transition(),
-            Screen::Atlas => atlas_view::view(s, &t, &k)
+            Screen::Atlas => atlas_view::view(s, &t, &k, ly)
                 .key("page-atlas")
                 .page_transition(),
-            Screen::Comics => comics_view::view(s, &t, &k)
+            Screen::Comics => comics_view::view(s, &t, &k, ly)
                 .key("page-comics")
                 .page_transition(),
-            Screen::AiSettings => ai_settings::view(s, &t, &k)
+            Screen::AiSettings => ai_settings::view(s, &t, &k, ly)
                 .key("page-ai")
                 .page_transition(),
-            _ => dashboard::view(s, &t, &k)
+            _ => dashboard::view(s, &t, &k, ly)
                 .key("page-learn")
                 .page_transition(),
         };
@@ -68,7 +154,7 @@ pub fn root_view(s: &AppState, _cx: &mut Cx<AppState>) -> El {
             .w_full()
             .h_full()
             .focus_stage_transition()
-            .child(paper_top_header(s, &t))
+            .child(paper_top_header(s, &t, ly))
             .child(
                 el().key("tab-content-host")
                     .w_full()
@@ -83,28 +169,36 @@ pub fn root_view(s: &AppState, _cx: &mut Cx<AppState>) -> El {
         .w_full()
         .h_full()
         .fill(t.page)
-        .on_key(|s: &mut AppState, ke, _tx| handle_global_key(s, &ke.key))
         .child(main_view.grow(1.0).min_h(0.0));
 
     if let Some((title, src)) = &s.zoomed_mermaid {
-        root = root.child(diagram_zoom_modal(title, src, &t, &k));
+        root = root.child(diagram_zoom_modal(title, src, &t, &k, ly));
     }
 
     if let Some((title, punchline, key)) = &s.zoomed_comic {
-        root = root.child(comic_zoom_modal(title, punchline, *key, &t));
+        root = root.child(comic_zoom_modal(title, punchline, *key, &t, ly));
     }
 
     root
 }
 
-/// Top torn sea-teal paper ribbon with safe macOS traffic-light clearance (`pl(92.0)`).
-fn paper_top_header(s: &AppState, t: &WorkbenchTheme) -> El {
+/// Top torn sea-teal paper ribbon that adapts smoothly across Wide, Medium, and Compact widths.
+fn paper_top_header(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> El {
+    let compact = ly.is_compact();
+    let medium = ly.bp == Breakpoint::Medium;
+
     let nav_tab = |label: &'static str, icon: PaperIconKind, active: bool, target: Screen| -> El {
-        row()
+        let mut r = row()
             .key(format!("ptab-{label}"))
-            .px(12.0)
-            .py(6.5)
-            .gap(7.0)
+            .px(if compact {
+                8.0
+            } else if medium {
+                9.5
+            } else {
+                12.0
+            })
+            .py(if compact { 5.5 } else { 6.5 })
+            .gap(if compact { 4.5 } else { 6.5 })
             .center_y()
             .radius(4.0)
             .fill(if active { t.card } else { t.teal_dark.alpha(0.36) })
@@ -126,42 +220,59 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme) -> El {
             })
             .smooth_spring()
             .paper_press()
-            .on_press(move |s: &mut AppState| s.screen = target)
-            .child(cut_paper_icon(
+            .on_press(move |s: &mut AppState| s.screen = target);
+
+        if !compact {
+            r = r.child(cut_paper_icon(
                 icon,
                 if active { t.terracotta } else { t.ochre },
                 t,
-                16.0,
-            ))
+                15.0,
+            ));
+        }
+
+        r.child(
+            text(label)
+                .font(small_caps(if compact { 9.5 } else { 10.5 }))
+                .color(if active { t.ink } else { t.core }),
+        )
+    };
+
+    let brand = if medium {
+        row()
+            .gap(8.0)
+            .center_y()
+            .on_press(|s: &mut AppState| s.screen = Screen::Learn)
+            .child(cut_paper_icon(PaperIconKind::Helm, t.terracotta, t, 24.0))
             .child(
-                text(label)
-                    .font(small_caps(10.5))
-                    .color(if active { t.ink } else { t.core }),
+                text("KCSA")
+                    .font(serif(16.0, 700.0).tracking(-0.2))
+                    .color(t.core),
+            )
+    } else {
+        row()
+            .gap(9.0)
+            .center_y()
+            .on_press(|s: &mut AppState| s.screen = Screen::Learn)
+            .child(cut_paper_icon(PaperIconKind::Helm, t.terracotta, t, 24.0))
+            .child(
+                col()
+                    .gap(0.0)
+                    .child(
+                        text("KCSA Field Manual")
+                            .font(serif(if compact { 14.5 } else { 16.0 }, 700.0).tracking(-0.2))
+                            .color(t.core),
+                    )
+                    .child(
+                        text("VISUAL K8S SECURITY")
+                            .font(small_caps(8.5))
+                            .color(t.core.alpha(0.78)),
+                    ),
             )
     };
 
-    let brand = row()
-        .gap(10.0)
-        .center_y()
-        .on_press(|s: &mut AppState| s.screen = Screen::Learn)
-        .child(cut_paper_icon(PaperIconKind::Helm, t.terracotta, t, 26.0))
-        .child(
-            col()
-                .gap(0.0)
-                .child(
-                    text("KCSA Field Manual")
-                        .font(serif(16.0, 700.0).tracking(-0.2))
-                        .color(t.core),
-                )
-                .child(
-                    text("VISUAL K8S SECURITY")
-                        .font(small_caps(9.0))
-                        .color(t.core.alpha(0.78)),
-                ),
-        );
-
     let tabs = row()
-        .gap(7.0)
+        .gap(if compact { 5.0 } else { 6.5 })
         .center_y()
         .child(nav_tab(
             "INDEX",
@@ -188,7 +299,9 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme) -> El {
             Screen::Comics,
         ))
         .child(nav_tab(
-            if s.ai_config.is_ready() {
+            if compact {
+                "AI"
+            } else if s.ai_config.is_ready() {
                 "TUTOR"
             } else {
                 "AI TUTOR"
@@ -199,7 +312,7 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme) -> El {
         ));
 
     let right = row()
-        .gap(12.0)
+        .gap(if compact { 8.0 } else { 12.0 })
         .center_y()
         .child(
             text(format!(
@@ -207,13 +320,13 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme) -> El {
                 s.progress.mastered_count(),
                 s.bank.len()
             ))
-            .font(italic_num(13.0, 500.0))
+            .font(italic_num(if compact { 12.0 } else { 13.0 }, 500.0))
             .color(t.core.alpha(0.88)),
         )
         .child(
             el().key("lamp-toggle")
-                .px(11.0)
-                .py(6.0)
+                .px(if compact { 9.0 } else { 11.0 })
+                .py(5.5)
                 .radius(4.0)
                 .fill(t.teal_dark.alpha(0.45))
                 .border(1.0, t.core.alpha(0.32))
@@ -223,29 +336,73 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme) -> El {
                     s.persist();
                 })
                 .child(
-                    text(if s.dark_mode { "DAYLIGHT" } else { "NIGHT" })
-                        .font(small_caps(10.0))
-                        .color(t.core),
+                    text(if s.dark_mode {
+                        if compact { "DAY" } else { "DAYLIGHT" }
+                    } else {
+                        "NIGHT"
+                    })
+                    .font(small_caps(9.5))
+                    .color(t.core),
                 ),
         );
 
-    el().w_full()
-        .h(74.0)
-        .child(torn_header_ribbon(t, 74.0))
-        .child(
-            row()
-                .absolute(0.0, 0.0)
-                .w_full()
-                .h(62.0)
-                // 92pt left padding cleanly clears macOS traffic lights (x=18..74) with breathing room!
-                .pl(92.0)
-                .pr(28.0)
-                .justify_between()
-                .center_y()
-                .child(brand)
-                .child(tabs)
-                .child(right),
-        )
+    let leading = ly.header_leading();
+    let trailing = if compact { 14.0 } else { 24.0 };
+
+    if compact {
+        // Two-tier torn ribbon so brand, stats, theme toggle, and all 5 nav tabs fit cleanly even at 390–719px!
+        el().w_full()
+            .h(106.0)
+            .child(torn_header_ribbon(t, 106.0))
+            .child(
+                col()
+                    .absolute(0.0, 0.0)
+                    .w_full()
+                    .h(94.0)
+                    .pt(8.0)
+                    .gap(8.0)
+                    .child(
+                        row()
+                            .w_full()
+                            .pl(leading)
+                            .pr(trailing)
+                            .justify_between()
+                            .center_y()
+                            .child(brand)
+                            .child(right),
+                    )
+                    .child(
+                        row()
+                            .w_full()
+                            .px(12.0)
+                            .justify_center()
+                            .center_y()
+                            .child(tabs),
+                    ),
+            )
+    } else {
+        el().w_full()
+            .h(74.0)
+            .child(torn_header_ribbon(t, 74.0))
+            .child(
+                row()
+                    .absolute(0.0, 0.0)
+                    .w_full()
+                    .h(62.0)
+                    .pl(leading)
+                    .pr(trailing)
+                    .justify_between()
+                    .center_y()
+                    .child(brand)
+                    .child(tabs)
+                    .child(right),
+            )
+    }
+}
+
+/// Window-level keyboard handler registered on `AppSpec::on_key` (works on Desktop + Web without needing element focus).
+pub fn handle_window_key(s: &mut AppState, ke: &KeyEvent, _tx: &mut Tx) -> bool {
+    handle_global_key(s, &ke.key)
 }
 
 fn handle_global_key(s: &mut AppState, key: &Key) -> bool {
@@ -356,6 +513,7 @@ fn diagram_zoom_modal(
     mermaid_src: &str,
     t: &WorkbenchTheme,
     k: &rune_kit::Kit,
+    ly: LayoutCtx,
 ) -> El {
     let md_style = MarkdownStyle::from_kit(k);
     let diagram_el = rune_kit::mermaid::render(mermaid_src, &md_style).unwrap_or_else(|| {
@@ -364,16 +522,23 @@ fn diagram_zoom_modal(
             .color(t.ink_muted)
     });
 
+    let modal_w = (ly.width - 36.0).clamp(300.0, 1120.0);
+    let modal_h = (ly.height - 44.0).clamp(400.0, 820.0);
+
     let header = row()
         .w_full()
+        .gap(12.0)
         .justify_between()
         .center_y()
-        .pb(14.0)
+        .pb(12.0)
         .border_sides([0.0, 0.0, 1.0, 0.0], t.ink_rule)
         .child(
             text(title.to_string())
-                .font(serif(19.0, 700.0).tracking(-0.2))
-                .color(t.ink),
+                .font(serif(if ly.is_compact() { 15.5 } else { 19.0 }, 700.0).tracking(-0.2))
+                .color(t.ink)
+                .grow(1.0)
+                .min_w(0.0)
+                .wrap(),
         )
         .child(paper_secondary_btn("CLOSE (ESC)", t, |s: &mut AppState| {
             s.zoomed_mermaid = None;
@@ -381,11 +546,10 @@ fn diagram_zoom_modal(
 
     let card = col()
         .key("diagram-zoom-card")
-        .w(980.0)
-        .max_w(1180.0)
-        .h(680.0)
-        .padding(26.0)
-        .gap(18.0)
+        .w(modal_w)
+        .h(modal_h)
+        .padding(if ly.is_compact() { 16.0 } else { 24.0 })
+        .gap(14.0)
         .paper_card(t)
         .modal_card_transition()
         .child(header)
@@ -413,40 +577,57 @@ fn diagram_zoom_modal(
         .child(card)
 }
 
-fn comic_zoom_modal(title: &str, punchline: &str, key: ArtKey, t: &WorkbenchTheme) -> El {
+fn comic_zoom_modal(
+    title: &str,
+    punchline: &str,
+    key: ArtKey,
+    t: &WorkbenchTheme,
+    ly: LayoutCtx,
+) -> El {
+    let modal_w = (ly.width - 36.0).clamp(300.0, 1020.0);
+    let pad = if ly.is_compact() { 14.0 } else { 24.0 };
+    let inner_w = (modal_w - pad * 2.0).max(240.0);
+    let max_img_h = (ly.height - 210.0).max(200.0);
+
     let header = row()
         .w_full()
+        .gap(12.0)
         .justify_between()
         .center_y()
         .pb(12.0)
         .border_sides([0.0, 0.0, 1.0, 0.0], t.ink_rule)
         .child(
             text(title.to_string())
-                .font(serif(19.0, 700.0).tracking(-0.2))
-                .color(t.ink),
+                .font(serif(if ly.is_compact() { 15.5 } else { 19.0 }, 700.0).tracking(-0.2))
+                .color(t.ink)
+                .grow(1.0)
+                .min_w(0.0)
+                .wrap(),
         )
         .child(paper_secondary_btn("CLOSE (ESC)", t, |s: &mut AppState| {
             s.zoomed_comic = None;
         }));
 
     let img = if key.is_wide_comic() {
-        el().w(900.0)
-            .h(506.0)
+        let w = inner_w.min(max_img_h * (16.0 / 9.0)).min(900.0);
+        let h = w * (9.0 / 16.0);
+        el().w(w)
+            .h(h)
             .radius(5.0)
             .pixels_fit(art().get(key), SurfaceFit::Fit)
     } else {
-        el().w(480.0)
-            .h(480.0)
+        let side = inner_w.min(max_img_h).min(460.0);
+        el().w(side)
+            .h(side)
             .radius(5.0)
             .pixels_fit(art().get(key), SurfaceFit::Fit)
     };
 
     let card = col()
         .key("comic-zoom-card")
-        .w(960.0)
-        .max_w(1120.0)
-        .padding(24.0)
-        .gap(16.0)
+        .w(modal_w)
+        .padding(pad)
+        .gap(14.0)
         .paper_card(t)
         .modal_card_transition()
         .child(header)
@@ -454,14 +635,14 @@ fn comic_zoom_modal(title: &str, punchline: &str, key: ArtKey, t: &WorkbenchThem
         .child(
             row()
                 .w_full()
-                .px(16.0)
-                .py(11.0)
+                .px(14.0)
+                .py(10.0)
                 .radius(4.0)
                 .fill(t.teal_tint)
                 .border(1.0, t.ink_rule)
                 .child(
                     text(punchline.to_string())
-                        .font(italic_num(14.0, 600.0).lh(20.0))
+                        .font(italic_num(13.5, 600.0).lh(19.5))
                         .color(t.ink)
                         .w_full()
                         .wrap(),
@@ -492,15 +673,15 @@ pub fn paper_primary_btn(
     on_press: impl Fn(&mut AppState) + 'static,
 ) -> El {
     let mut b = el()
-        .px(20.0)
-        .py(11.0)
+        .px(18.0)
+        .py(10.0)
         .radius(4.0)
         .fill(if disabled { bg.alpha(0.38) } else { bg })
         .border(1.2, if disabled { t.ink_rule } else { t.ink_cut })
         .center()
         .child(
             text(label.into())
-                .font(small_caps(11.5))
+                .font(small_caps(11.0))
                 .color(if disabled { t.core.alpha(0.65) } else { t.core }),
         );
     if !disabled {
@@ -540,15 +721,15 @@ pub fn paper_secondary_btn(
     t: &WorkbenchTheme,
     on_press: impl Fn(&mut AppState) + 'static,
 ) -> El {
-    el().px(15.0)
-        .py(9.5)
+    el().px(13.0)
+        .py(9.0)
         .radius(4.0)
         .paper_card_nested(t)
         .hover_fill(t.card_hover)
         .paper_press()
         .center()
         .on_press(on_press)
-        .child(text(label.into()).font(small_caps(11.0)).color(t.ink))
+        .child(text(label.into()).font(small_caps(10.5)).color(t.ink))
 }
 
 pub fn paper_stamp(label: impl Into<String>, fg: Color, bg: Color, t: &WorkbenchTheme) -> El {

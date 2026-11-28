@@ -2,19 +2,21 @@ use crate::ai::AiProvider;
 use crate::paper::{PaperIconKind, cut_paper_icon, neatline_rule};
 use crate::state::AppState;
 use crate::theme::{PaperExt, WorkbenchTheme, italic_num, serif, small_caps};
-use crate::ui::{paper_primary_btn, paper_stamp};
+use crate::ui::{LayoutCtx, paper_primary_btn, paper_stamp};
 use rune::{El, ScrollSpec, col, el, row, text};
 use rune_kit::{Kit, TextInput};
 
-pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
-    let mut providers_row = row().w_full().gap(10.0);
+pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
+    let compact = ly.is_compact();
+
+    let mut providers_row = row().w_full().gap(10.0).flex_wrap();
     for &p in AiProvider::ALL {
         let active = s.ai_config.provider == p;
         providers_row = providers_row.child(
             el().key(format!("prov-{}", p.label()))
                 .grow(1.0)
-                .min_w(0.0)
-                .padding(14.0)
+                .min_w(if compact { 140.0 } else { 150.0 })
+                .padding(13.0)
                 .paper_card_nested(t)
                 .fill(if active { t.teal_tint } else { t.card })
                 .hover_fill(if active { t.teal_tint } else { t.card_hover })
@@ -26,7 +28,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                         .gap(3.0)
                         .child(
                             text(p.label())
-                                .font(serif(14.5, 700.0))
+                                .font(serif(14.0, 700.0))
                                 .color(if active { t.teal } else { t.ink }),
                         )
                         .child(
@@ -38,6 +40,19 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
         );
     }
 
+    #[cfg(target_arch = "wasm32")]
+    let storage_note = "Use your own OpenAI, Anthropic Claude, Google Gemini, or local Ollama subscription. Keys stay locally in this browser's localStorage and are sent directly to your chosen provider.";
+    #[cfg(not(target_arch = "wasm32"))]
+    let storage_note = "Use your own OpenAI, Anthropic Claude, Google Gemini, or local Ollama subscription. Keys are stored locally in ~/.config/kcsa-workbench/state.json.";
+
+    #[cfg(target_arch = "wasm32")]
+    let env_hint = if matches!(s.ai_config.provider, AiProvider::Ollama) {
+        "Local Ollama from a browser requires starting Ollama with OLLAMA_ORIGINS=*."
+            .to_string()
+    } else {
+        "Stored only in this browser's localStorage — never sent to k8sec.dev servers.".to_string()
+    };
+    #[cfg(not(target_arch = "wasm32"))]
     let env_hint = format!(
         "Or export {} in your shell — detected automatically on launch.",
         s.ai_config.provider.env_var_name()
@@ -46,22 +61,28 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
     let mut sheet = col()
         .w_full()
         .max_w(780.0)
-        .padding(28.0)
-        .gap(20.0)
+        .padding(ly.card_pad())
+        .gap(18.0)
         .paper_card(t)
         .child(
             row()
                 .w_full()
-                .gap(16.0)
+                .gap(14.0)
                 .justify_between()
                 .items_start()
+                .flex_wrap()
                 .child(
                     row()
                         .grow(1.0)
-                        .min_w(0.0)
-                        .gap(14.0)
+                        .min_w(220.0)
+                        .gap(12.0)
                         .items_start()
-                        .child(cut_paper_icon(PaperIconKind::Lantern, t.teal, t, 36.0))
+                        .child(cut_paper_icon(
+                            PaperIconKind::Lantern,
+                            t.teal,
+                            t,
+                            if compact { 28.0 } else { 36.0 },
+                        ))
                         .child(
                             col()
                                 .grow(1.0)
@@ -69,17 +90,19 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                                 .gap(4.0)
                                 .child(
                                     text("AI STUDY COMPANION")
-                                        .font(small_caps(10.5))
+                                        .font(small_caps(10.0))
                                         .color(t.terracotta),
                                 )
                                 .child(
                                     text("Connect Your AI Tutor")
-                                        .font(serif(24.0, 700.0).tracking(-0.3))
-                                        .color(t.ink),
+                                        .font(serif(if compact { 20.0 } else { 24.0 }, 700.0).tracking(-0.3))
+                                        .color(t.ink)
+                                        .w_full()
+                                        .wrap(),
                                 )
                                 .child(
-                                    text("Use your own OpenAI, Anthropic Claude, Google Gemini, or local Ollama subscription. Keys are stored locally in ~/.config/kcsa-workbench/state.json.")
-                                        .font(serif(13.5, 400.0).lh(19.5))
+                                    text(storage_note)
+                                        .font(serif(13.0, 400.0).lh(19.0))
                                         .color(t.ink_muted)
                                         .w_full()
                                         .wrap(),
@@ -156,7 +179,9 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                 .child(
                     text(env_hint)
                         .font(italic_num(12.0, 400.0))
-                        .color(t.ink_muted),
+                        .color(t.ink_muted)
+                        .w_full()
+                        .wrap(),
                 ),
         )
         .child(
@@ -186,7 +211,13 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
                 .radius(4.0)
                 .fill(t.sage_tint)
                 .border(1.0, t.sage)
-                .child(text(banner.clone()).font(serif(13.0, 600.0)).color(t.sage)),
+                .child(
+                    text(banner.clone())
+                        .font(serif(13.0, 600.0))
+                        .color(t.sage)
+                        .w_full()
+                        .wrap(),
+                ),
         );
     }
 
@@ -208,8 +239,8 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit) -> El {
     col()
         .w_full()
         .h_full()
-        .px(40.0)
-        .py(30.0)
+        .px(ly.page_px())
+        .py(24.0)
         .items_center()
         .scroll(ScrollSpec::default())
         .child(sheet)

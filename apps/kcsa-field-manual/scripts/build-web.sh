@@ -147,6 +147,7 @@ if [[ -n "$RUNE_FONT_DIR" ]]; then
     done
 fi
 
+cp "$REPO_ROOT/shared/art/kube-cat/cat_guide.png" "$OUT_DIR/favicon.png"
 WASM_HASH="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:10])' "$OUT_DIR/app_bg.wasm")"
 
 echo "==> Writing papercraft index.html (cache-busted ?v=$WASM_HASH) and Cloudflare _headers..."
@@ -157,6 +158,7 @@ cat > "$OUT_DIR/index.html" <<HTML
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="./favicon.png">
   <title>KCSA Field Manual — k8sec.dev</title>
   <style>
     :root {
