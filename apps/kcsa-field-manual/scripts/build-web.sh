@@ -60,18 +60,75 @@ echo "==> Running wasm-bindgen..."
 wasm-bindgen --target web --out-dir "$OUT_DIR" --out-name app --remove-name-section "$ARTIFACT"
 
 if command -v wasm-opt >/dev/null 2>&1; then
-    echo "==> Optimizing WASM with wasm-opt -Oz..."
-    wasm-opt -Oz \
-        --enable-bulk-memory \
-        --enable-nontrapping-float-to-int \
-        --enable-sign-ext \
-        --enable-reference-types \
-        --enable-exception-handling \
-        "$OUT_DIR/app_bg.wasm" -o "$OUT_DIR/app_bg.opt.wasm"
-    mv "$OUT_DIR/app_bg.opt.wasm" "$OUT_DIR/app_bg.wasm"
+    WOPT_VER="$(wasm-opt --version | sed -n 's/.*version \([0-9]*\).*/\1/p' | head -n 1)"
+    if [[ -n "$WOPT_VER" && "$WOPT_VER" -ge 121 ]]; then
+        echo "==> Optimizing WASM with wasm-opt (version $WOPT_VER) -Oz..."
+        wasm-opt -Oz \
+            --enable-bulk-memory \
+            --enable-nontrapping-float-to-int \
+            --enable-sign-ext \
+            --enable-reference-types \
+            --enable-exception-handling \
+            "$OUT_DIR/app_bg.wasm" -o "$OUT_DIR/app_bg.opt.wasm"
+        mv "$OUT_DIR/app_bg.opt.wasm" "$OUT_DIR/app_bg.wasm"
+    else
+        echo "Note: skipping wasm-opt (found version '${WOPT_VER:-unknown}'; requires binaryen >= 121 for wasm-bindgen externref tables)."
+    fi
 else
     echo "Note: wasm-opt not found (skipping extra size optimization)."
 fi
+
+echo "==> Verifying __wbindgen_externrefs table export integrity..."
+python3 - "$OUT_DIR/app_bg.wasm" <<'PY'
+import sys
+
+data = open(sys.argv[1], "rb").read()
+assert data[:4] == b"\x00asm", "invalid wasm magic"
+i = 8
+def uleb(b, pos):
+    v = s = 0
+    while True:
+        byte = b[pos]; pos += 1
+        v |= (byte & 0x7f) << s
+        if not (byte & 0x80):
+            return v, pos
+        s += 7
+
+tables = []
+externref_export_idx = None
+while i < len(data):
+    sec_id = data[i]; i += 1
+    sec_len, i = uleb(data, i)
+    end = i + sec_len
+    if sec_id == 4:
+        cnt, p = uleb(data, i)
+        for _ in range(cnt):
+            et = data[p]; p += 1
+            flags = data[p]; p += 1
+            _, p = uleb(data, p)
+            if flags & 1:
+                _, p = uleb(data, p)
+            tables.append(et)
+    elif sec_id == 7:
+        cnt, p = uleb(data, i)
+        for _ in range(cnt):
+            nlen, p = uleb(data, p)
+            name = data[p:p+nlen].decode("utf-8", "replace"); p += nlen
+            kind = data[p]; p += 1
+            idx, p = uleb(data, p)
+            if kind == 1 and name == "__wbindgen_externrefs":
+                externref_export_idx = idx
+    i = end
+
+if externref_export_idx is not None:
+    et = tables[externref_export_idx]
+    if et != 0x6f:
+        sys.exit(
+            f"ERROR: __wbindgen_externrefs exports table[{externref_export_idx}] with type {hex(et)} "
+            f"(expected 0x6f externref). Upgrade binaryen/wasm-opt!"
+        )
+    print(f"Verified __wbindgen_externrefs -> table[{externref_export_idx}] (externref)")
+PY
 
 echo "==> Copying Rune web Inter font faces..."
 RUNE_FONT_DIR="$(cargo metadata --format-version 1 --filter-platform wasm32-unknown-unknown | python3 -c '
