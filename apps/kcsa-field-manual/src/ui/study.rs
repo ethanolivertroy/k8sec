@@ -46,17 +46,19 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
     let progress_frac = ((idx + if is_revealed { 1 } else { 0 }) as f32 / total.max(1) as f32)
         .clamp(0.03, 1.0);
 
+    let safe_top = ly.safe_top();
+    let top_h = 70.0 + safe_top;
     let top_bar = el()
         .w_full()
-        .h(70.0)
-        .child(torn_header_ribbon(t, 70.0))
+        .h(top_h)
+        .child(torn_header_ribbon(t, top_h))
         .child(
             row()
-                .absolute(0.0, 0.0)
+                .absolute(0.0, safe_top)
                 .w_full()
                 .h(58.0)
                 .pl(ly.header_leading())
-                .pr(if compact { 14.0 } else { 24.0 })
+                .pr(ly.header_trailing())
                 .gap(if compact { 10.0 } else { 18.0 })
                 .center_y()
                 .child(
@@ -661,12 +663,15 @@ fn bottom_action_dock(
                 |s: &mut AppState| s.next_question(),
             ));
 
+        let safe_bottom = ly.safe_bottom();
         return if compact {
             col()
                 .key(format!("dock-feedback-{}", q.id))
                 .w_full()
-                .px(16.0)
-                .py(12.0)
+                .pl(16.0 + ly.safe_left())
+                .pr(16.0 + ly.safe_right())
+                .pt(12.0)
+                .pb(12.0 + safe_bottom)
                 .gap(10.0)
                 .fill(dock_bg)
                 .border_sides([1.5, 0.0, 0.0, 0.0], t.ink_cut.alpha(0.6))
@@ -677,8 +682,10 @@ fn bottom_action_dock(
             row()
                 .key(format!("dock-feedback-{}", q.id))
                 .w_full()
-                .px(28.0)
-                .py(14.0)
+                .pl(28.0 + ly.safe_left())
+                .pr(28.0 + ly.safe_right())
+                .pt(14.0)
+                .pb(14.0 + safe_bottom)
                 .gap(18.0)
                 .center_y()
                 .justify_between()
@@ -692,6 +699,7 @@ fn bottom_action_dock(
 
     let has_selection = !selected.is_empty();
     let is_exam = s.mode == SessionMode::TimedExam;
+    let safe_bottom = ly.safe_bottom();
 
     let mut left_group = row()
         .gap(12.0)
@@ -716,8 +724,11 @@ fn bottom_action_dock(
 
     row()
         .w_full()
-        .h(68.0)
-        .px(if compact { 16.0 } else { 28.0 })
+        .min_h(68.0 + safe_bottom)
+        .pl((if compact { 16.0 } else { 28.0 }) + ly.safe_left())
+        .pr((if compact { 16.0 } else { 28.0 }) + ly.safe_right())
+        .pt(12.0)
+        .pb(12.0 + safe_bottom)
         .justify_between()
         .center_y()
         .fill(t.card)

@@ -312,8 +312,10 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit, ly: LayoutCtx) -> El {
     col()
         .w_full()
         .h_full()
-        .px(ly.page_px())
-        .py(24.0)
+        .pl(ly.page_px() + ly.safe_left())
+        .pr(ly.page_px() + ly.safe_right())
+        .pt(24.0)
+        .pb(24.0 + ly.safe_bottom())
         .items_center()
         .scroll(ScrollSpec::default())
         .child(

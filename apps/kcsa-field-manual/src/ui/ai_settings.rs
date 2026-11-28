@@ -25,16 +25,22 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
                 .on_press(move |s: &mut AppState| s.set_ai_provider(p))
                 .child(
                     col()
+                        .w_full()
+                        .min_w(0.0)
                         .gap(3.0)
                         .child(
                             text(p.label())
                                 .font(serif(14.0, 700.0))
-                                .color(if active { t.teal } else { t.ink }),
+                                .color(if active { t.teal } else { t.ink })
+                                .w_full()
+                                .wrap(),
                         )
                         .child(
                             text(p.default_model())
-                                .font(italic_num(11.5, 400.0))
-                                .color(t.ink_muted),
+                                .font(italic_num(11.0, 400.0))
+                                .color(t.ink_muted)
+                                .w_full()
+                                .wrap(),
                         ),
                 ),
         );
@@ -239,8 +245,10 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
     col()
         .w_full()
         .h_full()
-        .px(ly.page_px())
-        .py(24.0)
+        .pl(ly.page_px() + ly.safe_left())
+        .pr(ly.page_px() + ly.safe_right())
+        .pt(24.0)
+        .pb(24.0 + ly.safe_bottom())
         .items_center()
         .scroll(ScrollSpec::default())
         .child(sheet)

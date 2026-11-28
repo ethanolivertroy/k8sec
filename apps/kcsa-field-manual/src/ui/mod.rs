@@ -34,6 +34,8 @@ pub struct LayoutCtx {
     pub height: f32,
     /// Safe left clearance for macOS traffic lights (~88pt on macOS, 0pt on web/Linux/Windows).
     pub chrome_leading: f32,
+    /// Browser / mobile safe-area insets: `[top, right, bottom, left]` (0 on desktop).
+    pub safe_area: [f32; 4],
 }
 
 impl LayoutCtx {
@@ -43,6 +45,22 @@ impl LayoutCtx {
 
     pub fn is_wide(self) -> bool {
         self.bp == Breakpoint::Wide
+    }
+
+    pub fn safe_top(self) -> f32 {
+        self.safe_area[0]
+    }
+
+    pub fn safe_right(self) -> f32 {
+        self.safe_area[1]
+    }
+
+    pub fn safe_bottom(self) -> f32 {
+        self.safe_area[2]
+    }
+
+    pub fn safe_left(self) -> f32 {
+        self.safe_area[3]
     }
 
     pub fn page_px(self) -> f32 {
@@ -66,12 +84,16 @@ impl LayoutCtx {
             Breakpoint::Compact => 14.0,
             Breakpoint::Medium => 20.0,
             Breakpoint::Wide => 26.0,
-        };
+        } + self.safe_left();
         if self.chrome_leading > 1.0 {
             (self.chrome_leading + 14.0).max(base)
         } else {
             base
         }
+    }
+
+    pub fn header_trailing(self) -> f32 {
+        (if self.is_compact() { 14.0 } else { 24.0 }) + self.safe_right()
     }
 }
 
@@ -91,11 +113,13 @@ fn compute_layout(cx: &Cx<AppState>) -> LayoutCtx {
         Breakpoint::Wide
     };
     let chrome_leading = cx.chrome_insets().leading;
+    let safe_area = cx.safe_area();
     LayoutCtx {
         bp,
         width: w,
         height: h,
         chrome_leading,
+        safe_area,
     }
 }
 
@@ -347,16 +371,18 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> El {
         );
 
     let leading = ly.header_leading();
-    let trailing = if compact { 14.0 } else { 24.0 };
+    let trailing = ly.header_trailing();
+    let safe_top = ly.safe_top();
 
     if compact {
         // Two-tier torn ribbon so brand, stats, theme toggle, and all 5 nav tabs fit cleanly even at 390–719px!
+        let total_h = 106.0 + safe_top;
         el().w_full()
-            .h(106.0)
-            .child(torn_header_ribbon(t, 106.0))
+            .h(total_h)
+            .child(torn_header_ribbon(t, total_h))
             .child(
                 col()
-                    .absolute(0.0, 0.0)
+                    .absolute(0.0, safe_top)
                     .w_full()
                     .h(94.0)
                     .pt(8.0)
@@ -374,19 +400,21 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> El {
                     .child(
                         row()
                             .w_full()
-                            .px(12.0)
+                            .pl(12.0 + ly.safe_left())
+                            .pr(12.0 + ly.safe_right())
                             .justify_center()
                             .center_y()
                             .child(tabs),
                     ),
             )
     } else {
+        let total_h = 74.0 + safe_top;
         el().w_full()
-            .h(74.0)
-            .child(torn_header_ribbon(t, 74.0))
+            .h(total_h)
+            .child(torn_header_ribbon(t, total_h))
             .child(
                 row()
-                    .absolute(0.0, 0.0)
+                    .absolute(0.0, safe_top)
                     .w_full()
                     .h(62.0)
                     .pl(leading)

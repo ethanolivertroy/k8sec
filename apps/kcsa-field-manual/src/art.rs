@@ -40,9 +40,9 @@ impl ArtCatalog {
 
 static CATALOG: OnceLock<ArtCatalog> = OnceLock::new();
 
-fn decode_png(bytes: &[u8]) -> Pixels {
-    let img = image::load_from_memory_with_format(bytes, image::ImageFormat::Png)
-        .expect("embedded art PNG must be valid")
+fn decode_jpeg(bytes: &[u8]) -> Pixels {
+    let img = image::load_from_memory_with_format(bytes, image::ImageFormat::Jpeg)
+        .expect("embedded art JPEG must be valid")
         .to_rgba8();
     let (w, h) = img.dimensions();
     let px = Pixels::new();
@@ -52,38 +52,38 @@ fn decode_png(bytes: &[u8]) -> Pixels {
 
 pub fn art() -> &'static ArtCatalog {
     CATALOG.get_or_init(|| ArtCatalog {
-        cat_guide: decode_png(include_bytes!("../../../shared/art/kube-cat/cat_guide.png")),
-        cat_panic: decode_png(include_bytes!("../../../shared/art/kube-cat/cat_panic.png")),
-        cat_victory: decode_png(include_bytes!("../../../shared/art/kube-cat/cat_victory.png")),
-        comic_authn_authz: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_authn_authz.png"
+        cat_guide: decode_jpeg(include_bytes!("../../../shared/art/kube-cat/cat_guide.jpg")),
+        cat_panic: decode_jpeg(include_bytes!("../../../shared/art/kube-cat/cat_panic.jpg")),
+        cat_victory: decode_jpeg(include_bytes!("../../../shared/art/kube-cat/cat_victory.jpg")),
+        comic_authn_authz: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_authn_authz.jpg"
         )),
-        comic_admission: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_admission.png"
+        comic_admission: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_admission.jpg"
         )),
-        comic_four_cs: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_four_cs.png"
+        comic_four_cs: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_four_cs.jpg"
         )),
-        comic_etcd_secrets: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_etcd_secrets.png"
+        comic_etcd_secrets: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_etcd_secrets.jpg"
         )),
-        comic_network_policy: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_network_policy.png"
+        comic_network_policy: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_network_policy.jpg"
         )),
-        comic_kubelet_control_plane: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_kubelet_control_plane.png"
+        comic_kubelet_control_plane: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_kubelet_control_plane.jpg"
         )),
-        comic_supply_chain: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_supply_chain.png"
+        comic_supply_chain: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_supply_chain.jpg"
         )),
-        comic_runtime_isolation: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_runtime_isolation.png"
+        comic_runtime_isolation: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_runtime_isolation.jpg"
         )),
-        comic_threat_model: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_threat_model.png"
+        comic_threat_model: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_threat_model.jpg"
         )),
-        comic_audit_compliance: decode_png(include_bytes!(
-            "../../../shared/art/kube-cat/comic_audit_compliance.png"
+        comic_audit_compliance: decode_jpeg(include_bytes!(
+            "../../../shared/art/kube-cat/comic_audit_compliance.jpg"
         )),
     })
 }
