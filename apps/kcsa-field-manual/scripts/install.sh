@@ -1,11 +1,11 @@
 #!/bin/sh
 set -eu
 
-# KCSA Field Manual one-line installer for macOS & Linux.
+# KCSA Field Manual (k8sec.dev) one-line installer for macOS & Linux.
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/ethanolivertroy/k8s-security-kcsa/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/ethanolivertroy/k8sec/main/apps/kcsa-field-manual/scripts/install.sh | sh
 
-REPO="ethanolivertroy/k8s-security-kcsa"
+REPO="ethanolivertroy/k8sec"
 APP_NAME="KCSA Field Manual"
 
 OS="$(uname -s)"
@@ -30,17 +30,22 @@ case "$ARCH" in
 esac
 
 echo "==> Fetching latest KCSA Field Manual release..."
-TAG="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-    | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+# Prefer per-app tag `kcsa-field-manual/v*`, falling back to legacy `v*` tags (e.g. v0.1.0).
+RELEASES_JSON="$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=20")"
+TAG="$(printf '%s' "$RELEASES_JSON" \
+    | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+    | grep -E '^(kcsa-field-manual/v|v)[0-9]' | head -n 1)"
 
 if [ -z "$TAG" ]; then
     echo "Error: could not determine latest release tag from GitHub." >&2
     exit 1
 fi
 
-VERSION="${TAG#v}"
+VERSION="${TAG#kcsa-field-manual/}"
+VERSION="${VERSION#v}"
 ASSET="KCSA-Field-Manual-${VERSION}-${PLATFORM}-${ARCH_LABEL}.tar.gz"
-URL="https://github.com/$REPO/releases/download/${TAG}/${ASSET}"
+TAG_ENCODED="$(printf '%s' "$TAG" | sed 's|/|%2F|g')"
+URL="https://github.com/$REPO/releases/download/${TAG_ENCODED}/${ASSET}"
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -58,7 +63,6 @@ if [ "$PLATFORM" = "macos" ]; then
     fi
     rm -rf "$DEST_DIR/$APP_NAME.app"
     mv "$TMP_DIR/$APP_NAME.app" "$DEST_DIR/$APP_NAME.app"
-    # Remove quarantine bit if present on unsigned/ad-hoc community builds
     xattr -dr com.apple.quarantine "$DEST_DIR/$APP_NAME.app" 2>/dev/null || true
     echo ""
     echo "Installed '$APP_NAME.app' to $DEST_DIR"

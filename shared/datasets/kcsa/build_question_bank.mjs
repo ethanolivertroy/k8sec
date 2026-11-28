@@ -13,9 +13,13 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SRC_DIR = "/Users/troy/Git/Github/kubernetes-security-kcsa-mock/src/exported-questions";
-const OUT_FILE = "/Users/troy/Git/Github/k8s-security-kcsa/data/questions.json";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SRC_DIR =
+  process.env.KCSA_SOURCE_DIR ||
+  "/Users/troy/Git/Github/kubernetes-security-kcsa-mock/src/exported-questions";
+const OUT_FILE = path.join(__dirname, "questions.json");
 
 const SUBDOMAIN_VISUALS = {
   "The 4Cs of Cloud Native Security": {

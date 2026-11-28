@@ -4,19 +4,22 @@ set -euo pipefail
 # Build and package "KCSA Field Manual.app" and a drag-to-Applications .dmg on macOS.
 #
 # Usage:
-#   ./scripts/package-macos.sh [--skip-build] [--install] [--tar] [--target <rust-triple>]
+#   ./apps/kcsa-field-manual/scripts/package-macos.sh [--skip-build] [--install] [--tar] [--target <rust-triple>]
 #
 # Environment variables:
 #   MAC_APP_SIGN   Optional codesign identity (e.g. "Developer ID Application: ...").
 #                  Defaults to ad-hoc signing ("-") for local sharing.
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT_DIR"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$APP_DIR/../.." && pwd)"
+cd "$REPO_ROOT"
 
 APP_NAME="KCSA Field Manual"
-BUNDLE_ID="dev.ethanolivertroy.kcsa-field-manual"
+BUNDLE_ID="dev.k8sec.kcsa-field-manual"
+PKG_NAME="kcsa-workbench"
 BIN_NAME="kcsa-workbench"
-ICON_SRC="$ROOT_DIR/assets/art/cat_guide.png"
+ICON_SRC="$REPO_ROOT/shared/art/kube-cat/cat_guide.png"
 
 SKIP_BUILD=false
 INSTALL_LOCAL=false
@@ -37,18 +40,18 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$APP_DIR/Cargo.toml" | head -n 1)"
 VERSION="${VERSION:-0.1.0}"
 
 if [[ -n "$TARGET_TRIPLE" ]]; then
-    BIN_PATH="$ROOT_DIR/target/$TARGET_TRIPLE/release/$BIN_NAME"
+    BIN_PATH="$REPO_ROOT/target/$TARGET_TRIPLE/release/$BIN_NAME"
     case "$TARGET_TRIPLE" in
         aarch64-*) ARCH_LABEL="arm64" ;;
         x86_64-*)  ARCH_LABEL="x64" ;;
         *)         ARCH_LABEL="$TARGET_TRIPLE" ;;
     esac
 else
-    BIN_PATH="$ROOT_DIR/target/release/$BIN_NAME"
+    BIN_PATH="$REPO_ROOT/target/release/$BIN_NAME"
     case "$(uname -m)" in
         arm64|aarch64) ARCH_LABEL="arm64" ;;
         x86_64)        ARCH_LABEL="x64" ;;
@@ -59,9 +62,9 @@ fi
 if [[ "$SKIP_BUILD" != true ]]; then
     echo "==> Building release binary ($ARCH_LABEL)..."
     if [[ -n "$TARGET_TRIPLE" ]]; then
-        cargo build --release --bin "$BIN_NAME" --target "$TARGET_TRIPLE"
+        cargo build --release -p "$PKG_NAME" --bin "$BIN_NAME" --target "$TARGET_TRIPLE"
     else
-        cargo build --release --bin "$BIN_NAME"
+        cargo build --release -p "$PKG_NAME" --bin "$BIN_NAME"
     fi
 fi
 
@@ -70,7 +73,7 @@ if [[ ! -f "$BIN_PATH" ]]; then
     exit 1
 fi
 
-DIST_DIR="$ROOT_DIR/dist"
+DIST_DIR="$APP_DIR/dist"
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 ICONSET_DIR="$DIST_DIR/icon.iconset"
 ICNS_PATH="$DIST_DIR/icon.icns"

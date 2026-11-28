@@ -2,6 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kcsa-field-manual",
   "compatibility_date": "2026-11-28",
+  // Uncomment once k8sec.dev is active in your Cloudflare account:
+  // "routes": [
+  //   { "pattern": "kcsa.k8sec.dev", "custom_domain": true }
+  // ],
   "assets": {
     "directory": "./dist/web",
     "not_found_handling": "single-page-application"

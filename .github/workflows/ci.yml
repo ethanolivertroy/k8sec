@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "apps/kcsa-field-manual/**"
+      - "shared/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "apps/kcsa-field-manual/**"
+      - "shared/**"
+      - ".github/workflows/ci.yml"
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  kcsa-field-manual:
+    name: kcsa-field-manual · test & check
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run kcsa-workbench test suite
+        run: cargo test -p kcsa-workbench
+      - name: Lint packaging scripts
+        run: bash -n apps/kcsa-field-manual/scripts/*.sh

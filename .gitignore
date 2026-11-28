@@ -1,6 +1,21 @@
+# Rust & packaging artifacts
 /target
-/dist
+**/dist
 /snaps
-.DS_Store
-.wrangler
+*.dmg
+*.icns
 
+# Web / Node / Cloudflare
+node_modules/
+.wrangler/
+.astro/
+
+# Python
+__pycache__/
+.venv/
+venv/
+
+# Local secrets & OS junk
+.env
+.env.local
+.DS_Store

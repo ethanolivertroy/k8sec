@@ -1,9 +1,9 @@
-name: Release KCSA Field Manual
+name: Release · KCSA Field Manual
 
 on:
   push:
     tags:
-      - "v*"
+      - "kcsa-field-manual/v*"
   workflow_dispatch:
 
 permissions:
@@ -11,6 +11,7 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  APP_DIR: apps/kcsa-field-manual
 
 jobs:
   test:
@@ -21,7 +22,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Run test suite
-        run: cargo test
+        run: cargo test -p kcsa-workbench
 
   build-macos:
     name: macOS (${{ matrix.arch }})
@@ -44,15 +45,15 @@ jobs:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
-          key: macos-${{ matrix.arch }}
+          key: kcsa-macos-${{ matrix.arch }}
       - name: Package .app, .dmg, and .tar.gz
-        run: ./scripts/package-macos.sh --target ${{ matrix.target }} --tar
+        run: ./apps/kcsa-field-manual/scripts/package-macos.sh --target ${{ matrix.target }} --tar
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.arch }}
           path: |
-            dist/*.dmg
-            dist/*.tar.gz
+            apps/kcsa-field-manual/dist/*.dmg
+            apps/kcsa-field-manual/dist/*.tar.gz
 
   build-linux:
     name: Linux (x64)
@@ -69,17 +70,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          key: linux-x64
+          key: kcsa-linux-x64
       - name: Build release binary
         run: |
-          VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
-          cargo build --release --bin kcsa-workbench
-          mkdir -p dist
-          tar -C target/release -czf "dist/KCSA-Field-Manual-${VERSION}-linux-x64.tar.gz" kcsa-workbench
+          VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' apps/kcsa-field-manual/Cargo.toml | head -n 1)"
+          cargo build --release -p kcsa-workbench --bin kcsa-workbench
+          mkdir -p apps/kcsa-field-manual/dist
+          tar -C target/release -czf "apps/kcsa-field-manual/dist/KCSA-Field-Manual-${VERSION}-linux-x64.tar.gz" kcsa-workbench
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x64
-          path: dist/*.tar.gz
+          path: apps/kcsa-field-manual/dist/*.tar.gz
 
   build-windows:
     name: Windows (x64)
@@ -90,18 +91,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          key: windows-x64
+          key: kcsa-windows-x64
       - name: Build release binary
         shell: pwsh
         run: |
-          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
-          cargo build --release --bin kcsa-workbench
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Path target/release/kcsa-workbench.exe -DestinationPath "dist/KCSA-Field-Manual-$version-windows-x64.zip" -Force
+          $version = (Select-String -Path apps/kcsa-field-manual/Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          cargo build --release -p kcsa-workbench --bin kcsa-workbench
+          New-Item -ItemType Directory -Force -Path apps/kcsa-field-manual/dist | Out-Null
+          Compress-Archive -Path target/release/kcsa-workbench.exe -DestinationPath "apps/kcsa-field-manual/dist/KCSA-Field-Manual-$version-windows-x64.zip" -Force
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64
-          path: dist/*.zip
+          path: apps/kcsa-field-manual/dist/*.zip
 
   build-web:
     name: WebAssembly (Cloudflare Workers)
@@ -114,7 +115,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
         with:
-          key: wasm32
+          key: kcsa-wasm32
       - name: Install matching wasm-bindgen-cli & binaryen
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends binaryen
@@ -122,17 +123,18 @@ jobs:
           cargo install wasm-bindgen-cli --version "$WB_VER" --locked
       - name: Build WASM static site
         run: |
-          VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
-          ./scripts/build-web.sh dist/web
-          (cd dist/web && zip -r "../KCSA-Field-Manual-${VERSION}-web.zip" .)
+          VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' apps/kcsa-field-manual/Cargo.toml | head -n 1)"
+          ./apps/kcsa-field-manual/scripts/build-web.sh apps/kcsa-field-manual/dist/web
+          (cd apps/kcsa-field-manual/dist/web && zip -r "../KCSA-Field-Manual-${VERSION}-web.zip" .)
       - uses: actions/upload-artifact@v4
         with:
           name: web-bundle
           path: |
-            dist/web
-            dist/*-web.zip
+            apps/kcsa-field-manual/dist/web
+            apps/kcsa-field-manual/dist/*-web.zip
       - name: Deploy to Cloudflare Workers Static Assets
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/kcsa-field-manual/v')
+        working-directory: apps/kcsa-field-manual
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -145,7 +147,7 @@ jobs:
 
   publish-release:
     name: Publish GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/kcsa-field-manual/v')
     needs: [build-macos, build-linux, build-windows, build-web]
     runs-on: ubuntu-24.04
     steps:
@@ -163,6 +165,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          name: "KCSA Field Manual ${{ github.ref_name }}"
           generate_release_notes: true
           files: |
             release-artifacts/*.dmg

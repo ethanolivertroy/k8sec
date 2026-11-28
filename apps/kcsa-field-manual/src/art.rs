@@ -52,24 +52,38 @@ fn decode_png(bytes: &[u8]) -> Pixels {
 
 pub fn art() -> &'static ArtCatalog {
     CATALOG.get_or_init(|| ArtCatalog {
-        cat_guide: decode_png(include_bytes!("../assets/art/cat_guide.png")),
-        cat_panic: decode_png(include_bytes!("../assets/art/cat_panic.png")),
-        cat_victory: decode_png(include_bytes!("../assets/art/cat_victory.png")),
-        comic_authn_authz: decode_png(include_bytes!("../assets/art/comic_authn_authz.png")),
-        comic_admission: decode_png(include_bytes!("../assets/art/comic_admission.png")),
-        comic_four_cs: decode_png(include_bytes!("../assets/art/comic_four_cs.png")),
-        comic_etcd_secrets: decode_png(include_bytes!("../assets/art/comic_etcd_secrets.png")),
-        comic_network_policy: decode_png(include_bytes!("../assets/art/comic_network_policy.png")),
+        cat_guide: decode_png(include_bytes!("../../../shared/art/kube-cat/cat_guide.png")),
+        cat_panic: decode_png(include_bytes!("../../../shared/art/kube-cat/cat_panic.png")),
+        cat_victory: decode_png(include_bytes!("../../../shared/art/kube-cat/cat_victory.png")),
+        comic_authn_authz: decode_png(include_bytes!(
+            "../../../shared/art/kube-cat/comic_authn_authz.png"
+        )),
+        comic_admission: decode_png(include_bytes!(
+            "../../../shared/art/kube-cat/comic_admission.png"
+        )),
+        comic_four_cs: decode_png(include_bytes!(
+            "../../../shared/art/kube-cat/comic_four_cs.png"
+        )),
+        comic_etcd_secrets: decode_png(include_bytes!(
+            "../../../shared/art/kube-cat/comic_etcd_secrets.png"
+        )),
+        comic_network_policy: decode_png(include_bytes!(
+            "../../../shared/art/kube-cat/comic_network_policy.png"
+        )),
         comic_kubelet_control_plane: decode_png(include_bytes!(
-            "../assets/art/comic_kubelet_control_plane.png"
+            "../../../shared/art/kube-cat/comic_kubelet_control_plane.png"
         )),
-        comic_supply_chain: decode_png(include_bytes!("../assets/art/comic_supply_chain.png")),
+        comic_supply_chain: decode_png(include_bytes!(
+            "../../../shared/art/kube-cat/comic_supply_chain.png"
+        )),
         comic_runtime_isolation: decode_png(include_bytes!(
-            "../assets/art/comic_runtime_isolation.png"
+            "../../../shared/art/kube-cat/comic_runtime_isolation.png"
         )),
-        comic_threat_model: decode_png(include_bytes!("../assets/art/comic_threat_model.png")),
+        comic_threat_model: decode_png(include_bytes!(
+            "../../../shared/art/kube-cat/comic_threat_model.png"
+        )),
         comic_audit_compliance: decode_png(include_bytes!(
-            "../assets/art/comic_audit_compliance.png"
+            "../../../shared/art/kube-cat/comic_audit_compliance.png"
         )),
     })
 }

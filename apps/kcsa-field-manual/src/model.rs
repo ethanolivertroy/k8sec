@@ -145,7 +145,7 @@ pub fn domain_weight(name: &str) -> u8 {
 }
 
 pub fn load_question_bank() -> Vec<Question> {
-    const RAW: &str = include_str!("../data/questions.json");
+    const RAW: &str = include_str!("../../../shared/datasets/kcsa/questions.json");
     serde_json::from_str(RAW).expect("embedded KCSA questions.json must be valid JSON")
 }
 

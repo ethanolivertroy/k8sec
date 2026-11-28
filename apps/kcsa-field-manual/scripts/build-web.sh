@@ -1,26 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build KCSA Field Manual for WebAssembly (WebGPU + WebGL2 fallback) into dist/web/
-# Ready to preview locally or deploy to Cloudflare Workers Static Assets (`wrangler deploy`).
+# Build KCSA Field Manual for WebAssembly (WebGPU + WebGL2 fallback) into apps/kcsa-field-manual/dist/web/
+# Ready to preview locally or deploy to Cloudflare Workers Static Assets (kcsa.k8sec.dev).
 #
 # Prerequisites:
 #   rustup target add wasm32-unknown-unknown
 #   cargo install wasm-bindgen-cli --version <version in Cargo.lock> --locked
 #   (optional) brew install binaryen   # provides wasm-opt for smaller downloads
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT_DIR"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$APP_DIR/../.." && pwd)"
+cd "$REPO_ROOT"
 
-OUT_DIR="${1:-$ROOT_DIR/dist/web}"
-ARTIFACT="$ROOT_DIR/target/wasm32-unknown-unknown/release/kcsa_workbench.wasm"
+OUT_DIR="${1:-$APP_DIR/dist/web}"
+ARTIFACT="$REPO_ROOT/target/wasm32-unknown-unknown/release/kcsa_workbench.wasm"
 
 echo "==> Checking wasm-bindgen CLI version against Cargo.lock..."
 WB_VER="$(python3 -c '
 import sys, tomllib
 pkgs = tomllib.load(open(sys.argv[1], "rb"))["package"]
 print(next((p["version"] for p in pkgs if p["name"] == "wasm-bindgen"), ""))
-' "$ROOT_DIR/Cargo.lock")"
+' "$REPO_ROOT/Cargo.lock")"
 
 if ! command -v wasm-bindgen >/dev/null 2>&1; then
     echo "Error: wasm-bindgen CLI not found." >&2
@@ -44,7 +46,7 @@ export CARGO_PROFILE_RELEASE_DEBUG=0
 export CARGO_PROFILE_RELEASE_STRIP=debuginfo
 export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-zstack-size=2097152 --remap-path-prefix=$HOME=/home --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
 
-cargo build --lib --target wasm32-unknown-unknown --release
+cargo build -p kcsa-workbench --lib --target wasm32-unknown-unknown --release
 
 if [[ ! -f "$ARTIFACT" ]]; then
     echo "Error: expected WASM artifact missing at $ARTIFACT" >&2
@@ -96,7 +98,7 @@ cat > "$OUT_DIR/index.html" <<'HTML'
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>KCSA Field Manual — Visual Kubernetes Security Workbench</title>
+  <title>KCSA Field Manual — k8sec.dev</title>
   <style>
     :root {
       --paper: #efe0c2;
@@ -170,7 +172,7 @@ cat > "$OUT_DIR/index.html" <<'HTML'
 <body>
   <div id="loader">
     <div class="card">
-      <div class="badge">Kubernetes Security Atlas</div>
+      <div class="badge">k8sec.dev · Kubernetes Security Atlas</div>
       <h1>KCSA Field Manual</h1>
       <p id="status">Unfolding 310 KCSA drills, diagrams &amp; Kube-Cat comics…</p>
       <div id="error" class="err" hidden></div>
@@ -186,7 +188,7 @@ cat > "$OUT_DIR/index.html" <<'HTML'
       const canvas = document.createElement('canvas');
       const hasWebGl2 = Boolean(canvas.getContext('webgl2'));
       if (!hasWebGpu && !hasWebGl2) {
-        throw new Error('This browser lacks WebGPU and WebGL2. Please use a modern Chrome, Edge, Safari, or Firefox, or install the native desktop app.');
+        throw new Error('This browser lacks WebGPU and WebGL2. Please use a modern Chrome, Edge, Safari, or Firefox, or install the native desktop app from https://github.com/ethanolivertroy/k8sec/releases.');
       }
       await init();
       loader.remove();
