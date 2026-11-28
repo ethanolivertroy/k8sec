@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build KCSA Field Manual for WebAssembly (WebGPU + WebGL2 fallback) into dist/web/
+# Ready to preview locally or deploy to Cloudflare Workers Static Assets (`wrangler deploy`).
+#
+# Prerequisites:
+#   rustup target add wasm32-unknown-unknown
+#   cargo install wasm-bindgen-cli --version <version in Cargo.lock> --locked
+#   (optional) brew install binaryen   # provides wasm-opt for smaller downloads
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+OUT_DIR="${1:-$ROOT_DIR/dist/web}"
+ARTIFACT="$ROOT_DIR/target/wasm32-unknown-unknown/release/kcsa_workbench.wasm"
+
+echo "==> Checking wasm-bindgen CLI version against Cargo.lock..."
+WB_VER="$(python3 -c '
+import sys, tomllib
+pkgs = tomllib.load(open(sys.argv[1], "rb"))["package"]
+print(next((p["version"] for p in pkgs if p["name"] == "wasm-bindgen"), ""))
+' "$ROOT_DIR/Cargo.lock")"
+
+if ! command -v wasm-bindgen >/dev/null 2>&1; then
+    echo "Error: wasm-bindgen CLI not found." >&2
+    if [[ -n "$WB_VER" ]]; then
+        echo "Install with: cargo install wasm-bindgen-cli --version $WB_VER --locked" >&2
+    fi
+    exit 2
+fi
+
+if [[ -n "$WB_VER" && "$(wasm-bindgen --version)" != "wasm-bindgen $WB_VER" ]]; then
+    echo "Error: wasm-bindgen mismatch (have $(wasm-bindgen --version), lockfile needs $WB_VER)." >&2
+    echo "Install with: cargo install wasm-bindgen-cli --version $WB_VER --locked" >&2
+    exit 2
+fi
+
+echo "==> Building wasm32-unknown-unknown release..."
+export CARGO_PROFILE_RELEASE_OPT_LEVEL="${CARGO_PROFILE_RELEASE_OPT_LEVEL:-s}"
+export CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-thin}"
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-1}"
+export CARGO_PROFILE_RELEASE_DEBUG=0
+export CARGO_PROFILE_RELEASE_STRIP=debuginfo
+export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-zstack-size=2097152 --remap-path-prefix=$HOME=/home --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+
+cargo build --lib --target wasm32-unknown-unknown --release
+
+if [[ ! -f "$ARTIFACT" ]]; then
+    echo "Error: expected WASM artifact missing at $ARTIFACT" >&2
+    exit 1
+fi
+
+rm -rf "$OUT_DIR"
+mkdir -p "$OUT_DIR"
+
+echo "==> Running wasm-bindgen..."
+wasm-bindgen --target web --out-dir "$OUT_DIR" --out-name app --remove-name-section "$ARTIFACT"
+
+if command -v wasm-opt >/dev/null 2>&1; then
+    echo "==> Optimizing WASM with wasm-opt -Oz..."
+    wasm-opt -Oz \
+        --enable-bulk-memory \
+        --enable-nontrapping-float-to-int \
+        --enable-sign-ext \
+        --enable-reference-types \
+        --enable-exception-handling \
+        "$OUT_DIR/app_bg.wasm" -o "$OUT_DIR/app_bg.opt.wasm"
+    mv "$OUT_DIR/app_bg.opt.wasm" "$OUT_DIR/app_bg.wasm"
+else
+    echo "Note: wasm-opt not found (skipping extra size optimization)."
+fi
+
+echo "==> Copying Rune web Inter font faces..."
+RUNE_FONT_DIR="$(cargo metadata --format-version 1 --filter-platform wasm32-unknown-unknown | python3 -c '
+import json, os, sys
+m = json.load(sys.stdin)
+for p in m["packages"]:
+    if p["name"] == "rune":
+        d = os.path.join(os.path.dirname(p["manifest_path"]), "assets", "web")
+        if os.path.isdir(d):
+            print(d)
+            sys.exit(0)
+')"
+if [[ -n "$RUNE_FONT_DIR" ]]; then
+    for face in Inter-Regular.ttf Inter-Medium.ttf Inter-SemiBold.ttf; do
+        [[ -f "$RUNE_FONT_DIR/$face" ]] && cp "$RUNE_FONT_DIR/$face" "$OUT_DIR/"
+    done
+fi
+
+echo "==> Writing papercraft index.html and Cloudflare _headers..."
+cat > "$OUT_DIR/index.html" <<'HTML'
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>KCSA Field Manual — Visual Kubernetes Security Workbench</title>
+  <style>
+    :root {
+      --paper: #efe0c2;
+      --card: #f4ead6;
+      --ink: #5a3a28;
+      --muted: #7a5c46;
+      --teal: #3f7673;
+    }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    #loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--paper);
+      z-index: 10;
+    }
+    .card {
+      max-width: 440px;
+      padding: 28px 32px;
+      background: var(--card);
+      border: 1.5px solid #cbb692;
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #d5c2a0, 0 12px 28px rgba(90, 58, 40, 0.14);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--teal);
+      color: #f9f3e6;
+      font: 600 11px/1.2 system-ui, -apple-system, sans-serif;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .err {
+      color: #9b3022;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      margin-top: 12px;
+      text-align: left;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="card">
+      <div class="badge">Kubernetes Security Atlas</div>
+      <h1>KCSA Field Manual</h1>
+      <p id="status">Unfolding 310 KCSA drills, diagrams &amp; Kube-Cat comics…</p>
+      <div id="error" class="err" hidden></div>
+    </div>
+  </div>
+  <script type="module">
+    import init from './app.js';
+    const status = document.getElementById('status');
+    const errorEl = document.getElementById('error');
+    const loader = document.getElementById('loader');
+    try {
+      const hasWebGpu = Boolean(navigator.gpu);
+      const canvas = document.createElement('canvas');
+      const hasWebGl2 = Boolean(canvas.getContext('webgl2'));
+      if (!hasWebGpu && !hasWebGl2) {
+        throw new Error('This browser lacks WebGPU and WebGL2. Please use a modern Chrome, Edge, Safari, or Firefox, or install the native desktop app.');
+      }
+      await init();
+      loader.remove();
+    } catch (err) {
+      status.textContent = 'Could not start the GPU canvas in this browser.';
+      errorEl.hidden = false;
+      errorEl.textContent = String(err);
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
+HTML
+
+cat > "$OUT_DIR/_headers" <<'HEADERS'
+/app_bg.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/app.js
+  Cache-Control: public, max-age=3600
+
+/*.ttf
+  Cache-Control: public, max-age=31536000, immutable
+HEADERS
+
+python3 -c '
+import gzip, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+b = p.read_bytes()
+print(f"WASM bundle: {len(b):,} bytes raw, {len(gzip.compress(b, mtime=0)):,} bytes gzip")
+' "$OUT_DIR/app_bg.wasm"
+echo "Done! Static web bundle ready at: $OUT_DIR"
