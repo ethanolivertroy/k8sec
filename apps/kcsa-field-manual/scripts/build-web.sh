@@ -147,8 +147,10 @@ if [[ -n "$RUNE_FONT_DIR" ]]; then
     done
 fi
 
-echo "==> Writing papercraft index.html and Cloudflare _headers..."
-cat > "$OUT_DIR/index.html" <<'HTML'
+WASM_HASH="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:10])' "$OUT_DIR/app_bg.wasm")"
+
+echo "==> Writing papercraft index.html (cache-busted ?v=$WASM_HASH) and Cloudflare _headers..."
+cat > "$OUT_DIR/index.html" <<HTML
 <!doctype html>
 <html lang="en">
 <head>
@@ -236,7 +238,7 @@ cat > "$OUT_DIR/index.html" <<'HTML'
     </div>
   </div>
   <script type="module">
-    import init from './app.js';
+    import init from './app.js?v=${WASM_HASH}';
     const status = document.getElementById('status');
     const errorEl = document.getElementById('error');
     const loader = document.getElementById('loader');
@@ -247,7 +249,7 @@ cat > "$OUT_DIR/index.html" <<'HTML'
       if (!hasWebGpu && !hasWebGl2) {
         throw new Error('This browser lacks WebGPU and WebGL2. Please use a modern Chrome, Edge, Safari, or Firefox, or install the native desktop app from https://github.com/ethanolivertroy/k8sec/releases.');
       }
-      await init();
+      await init({ module_or_path: './app_bg.wasm?v=${WASM_HASH}' });
       loader.remove();
     } catch (err) {
       status.textContent = 'Could not start the GPU canvas in this browser.';
@@ -262,10 +264,10 @@ HTML
 
 cat > "$OUT_DIR/_headers" <<'HEADERS'
 /app_bg.wasm
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=300, must-revalidate
 
 /app.js
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=300, must-revalidate
 
 /*.ttf
   Cache-Control: public, max-age=31536000, immutable
