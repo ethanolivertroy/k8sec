@@ -1,0 +1,1518 @@
+{
+  "status": "research candidates; not imported into the application bank",
+  "questions": [
+    {
+      "question": "Two ingress NetworkPolicies select the same database Pod. One allows the frontend and the other allows monitoring. Which clients can connect?",
+      "options": [
+        "Only clients allowed by both policies",
+        "Both frontend and monitoring clients, subject to their egress policies",
+        "Only clients allowed by the newest policy",
+        "Neither client"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Ingress allowances combine as a union. Source egress restrictions must also permit each connection.",
+      "candidate_id": "kcsa-candidate-001",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Understand additive network policy rules"
+    },
+    {
+      "question": "An application can no longer resolve service names after default-deny egress is enabled. What should the team check first?",
+      "options": [
+        "Whether DNS traffic has an explicit egress allowance",
+        "Whether all Secrets are encrypted",
+        "Whether the image is signed",
+        "Whether the Pod has a ClusterRoleBinding"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Default-deny egress also blocks DNS. Allow the required traffic to the cluster DNS service.",
+      "candidate_id": "kcsa-candidate-002",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Preserve required DNS access"
+    },
+    {
+      "question": "A default-deny NetworkPolicy is accepted by the API, but new test connections still succeed. Which prerequisite may be missing?",
+      "options": [
+        "An Ingress resource",
+        "A network plugin that enforces NetworkPolicy",
+        "A ServiceAccount token",
+        "A PersistentVolumeClaim"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Creating the API object alone does not provide enforcement; the networking implementation must support it.",
+      "candidate_id": "kcsa-candidate-003",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Identify network policy enforcement prerequisites"
+    },
+    {
+      "question": "A client Pod's egress policy permits a connection, but the server Pod's ingress policy does not. What happens to a new connection?",
+      "options": [
+        "Egress permission overrides ingress",
+        "The newer policy wins",
+        "The connection is blocked",
+        "The ServiceAccount decides"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "A Pod-to-Pod connection must satisfy both source egress and destination ingress restrictions.",
+      "candidate_id": "kcsa-candidate-004",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Evaluate ingress and egress together"
+    },
+    {
+      "question": "One NetworkPolicy peer entry contains both namespaceSelector and podSelector. Which peers does that entry select?",
+      "options": [
+        "All Pods in either selection",
+        "Matching Pods within matching namespaces",
+        "Only nodes in matching namespaces",
+        "All Pods in the policy's namespace"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Selectors inside the same peer entry combine with AND; separate entries express alternatives.",
+      "candidate_id": "kcsa-candidate-005",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Understand combined peer selectors"
+    },
+    {
+      "question": "A team wants a standard NetworkPolicy to require encrypted TLS connections between Pods. What should they use?",
+      "options": [
+        "An ingress port named https is sufficient",
+        "An empty podSelector enables TLS",
+        "A TLS-capable application or service mesh in addition to network restrictions",
+        "An Egress policyType enables encryption"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "The NetworkPolicy API filters network connections; it does not configure TLS encryption.",
+      "candidate_id": "kcsa-candidate-006",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Distinguish network filtering from encryption"
+    },
+    {
+      "question": "An automation service needs a temporary Kubernetes ServiceAccount credential. Which mechanism is recommended?",
+      "options": [
+        "Copy the cluster CA private key",
+        "Request a short-lived token through TokenRequest",
+        "Create a permanent token for every execution",
+        "Use a ConfigMap as an identity"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "TokenRequest supports time-limited credentials and avoids relying on indefinite bearer tokens.",
+      "candidate_id": "kcsa-candidate-007",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Prefer time-limited workload credentials"
+    },
+    {
+      "question": "A Pod uses a projected ServiceAccount token. As the token approaches expiry, which component rotates it?",
+      "options": [
+        "The scheduler",
+        "The container registry",
+        "The kubelet",
+        "The Ingress controller"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "The kubelet refreshes projected service account tokens before expiry.",
+      "candidate_id": "kcsa-candidate-008",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Understand projected token rotation"
+    },
+    {
+      "question": "A custom service validates Kubernetes ServiceAccount tokens. Which check helps prevent tokens intended for another service from being accepted?",
+      "options": [
+        "Checking the namespace label only",
+        "Checking that token audiences match the service's expected audience",
+        "Accepting every correctly formatted JWT",
+        "Checking the container image tag"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Audience validation restricts which recipients may accept a token; signature validation alone does not establish the intended recipient.",
+      "candidate_id": "kcsa-candidate-009",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Validate intended token audiences"
+    },
+    {
+      "question": "A ServiceAccount in namespace build must list Jobs in namespace maintenance. Where should the RoleBinding granting that access be created?",
+      "options": [
+        "In build only",
+        "In kube-system",
+        "In maintenance, referencing the build ServiceAccount",
+        "In every namespace"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "The binding lives in the namespace containing the resources being accessed and can reference a ServiceAccount from another namespace.",
+      "candidate_id": "kcsa-candidate-010",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Scope cross-namespace RBAC access"
+    },
+    {
+      "question": "A namespace has only pod-security.kubernetes.io/warn=restricted configured. A noncompliant Pod is submitted. What does this mode do?",
+      "options": [
+        "Rejects the Pod",
+        "Returns a warning while permitting the request unless another control rejects it",
+        "Rewrites the securityContext",
+        "Deletes the namespace"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Warning mode reports violations without rejecting them. Enforce mode rejects violating Pods.",
+      "candidate_id": "kcsa-candidate-011",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Distinguish warning from enforcement"
+    },
+    {
+      "question": "A Deployment object is accepted in a namespace enforcing restricted Pod Security Standards, but its Pod template violates those standards. What can happen next?",
+      "options": [
+        "The resulting Pods are rejected when the controller creates them",
+        "All resulting Pods are automatically exempt",
+        "The scheduler fixes the template",
+        "Acceptance of the Deployment disables enforcement"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Pod Security enforce mode applies to resulting Pod objects. Audit and warning checks can also examine workload templates.",
+      "candidate_id": "kcsa-candidate-012",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals",
+      "learning_objective": "Understand Pod admission for workload controllers"
+    },
+    {
+      "question": "A monitoring tool only needs to read Pods in the cats namespace. Which permission design best follows least privilege?",
+      "options": [
+        "A Role with the required read verbs and a RoleBinding in cats",
+        "A cluster-admin ClusterRoleBinding",
+        "Write access to every namespace",
+        "Permission to create all workload types"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "A namespaced Role and binding limit access to the resources and actions the tool needs. Cluster-wide administration and write permissions exceed its purpose.",
+      "learning_objective": "Apply least privilege within a namespace",
+      "candidate_id": "kcsa-candidate-013",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A user lacks get permission on Secrets but has list permission on Secrets in the same namespace. Are Secret values protected from this user?",
+      "options": [
+        "Yes, list returns names only",
+        "Yes, base64 prevents disclosure",
+        "No, list responses can include Secret contents",
+        "Yes, only watch reveals values"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "List permission can return complete Secret objects, including their data. Restrict get, list, and watch when controlling access to Secrets.",
+      "learning_objective": "Recognize sensitive read permissions",
+      "candidate_id": "kcsa-candidate-014",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A developer cannot read Secrets through the API but can create arbitrary Pods in the same namespace. Which risk remains?",
+      "options": [
+        "Secret data is inaccessible under all circumstances",
+        "A Pod could mount a Secret and expose its value",
+        "Pod creation automatically encrypts every Secret",
+        "The developer must first become a node administrator"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Workload creation can provide indirect access to namespace resources through mounts. Separate trust levels into namespaces and constrain workload creation.",
+      "learning_objective": "Recognize indirect access through workloads",
+      "candidate_id": "kcsa-candidate-015",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "An RBAC role permits all verbs on all resources within its specified API groups. Why can adding a new resource type within those groups expand this role’s access?",
+      "options": [
+        "Wildcards can also match resource types added later",
+        "New resources always grant cluster-admin to everyone",
+        "Roles are automatically deleted when APIs change",
+        "Only existing resource types match wildcards"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Wildcard rules can cover future resources as well as existing ones. Explicit resource and verb lists make the intended access easier to review.",
+      "learning_objective": "Understand wildcard permission risks",
+      "candidate_id": "kcsa-candidate-016",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "An engineer leaves the organization. Why should their obsolete RBAC bindings be removed?",
+      "options": [
+        "Bindings are harmless once a person leaves",
+        "Unused bindings improve API performance",
+        "A later identity with the same name could inherit those permissions",
+        "Bindings automatically expire after one day"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Bindings reference identity names. Leaving obsolete grants in place can restore access if that name is reused; review access periodically.",
+      "learning_objective": "Review permissions over time",
+      "candidate_id": "kcsa-candidate-017",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A teammate commits a Secret manifest to a public repository because its values are base64 encoded. What is the security problem?",
+      "options": [
+        "Base64 values cannot be decoded on Linux",
+        "Anyone who reads the manifest can decode the values",
+        "Secret manifests are automatically removed from Git",
+        "Base64 requires a private decryption key"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Base64 is reversible encoding, not encryption. Treat a manifest containing real Secret values as confidential even when those values are encoded.",
+      "learning_objective": "Distinguish encoding from encryption",
+      "candidate_id": "kcsa-candidate-018",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "Only the API container in a two-container Pod needs a database password. How should the Secret be exposed?",
+      "options": [
+        "Mount it into every container for consistency",
+        "Put the password in the Pod name",
+        "Provide it only to the API container",
+        "Give both containers cluster-admin"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Configure the mount or environment variable only for the container that needs it. This reduces unnecessary exposure to other processes in the Pod.",
+      "learning_objective": "Limit exposure within a Pod",
+      "candidate_id": "kcsa-candidate-019",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "An application reads a password from a Secret and prints it in startup logs. Does using a Secret prevent disclosure?",
+      "options": [
+        "Yes, Kubernetes redacts all application logs",
+        "No, the application must avoid logging confidential values",
+        "Yes, only administrators can ever read logs",
+        "No, passwords must be stored in ConfigMaps instead"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Secret storage does not protect a value after the application exposes it. Applications must also handle credentials safely in logs and outgoing data.",
+      "learning_objective": "Protect credentials after retrieval",
+      "candidate_id": "kcsa-candidate-020",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A team keeps credentials in an external secret manager and wants authorized Pods to receive them as mounted files. Which integration fits?",
+      "options": [
+        "A NodePort Service",
+        "A public ConfigMap",
+        "A Secrets Store CSI Driver with a supported provider",
+        "A HorizontalPodAutoscaler"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "The Secrets Store CSI Driver integrates with external providers to mount secret material into authorized Pods. A service or autoscaler does not retrieve credentials.",
+      "learning_objective": "Understand external secret stores",
+      "candidate_id": "kcsa-candidate-021",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "Two teams with different trust levels share a namespace containing sensitive Secrets. Which change improves isolation of mounted Secrets?",
+      "options": [
+        "Place their workloads and Secrets in separate namespaces with appropriate access controls",
+        "Rename all Secrets without changing permissions",
+        "Encode passwords twice",
+        "Give both teams the same ServiceAccount"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Separate namespaces help isolate access to mounted Secrets and provide distinct scopes for permissions. Names and extra encoding do not establish an access boundary.",
+      "learning_objective": "Use namespace boundaries for differing trust levels",
+      "candidate_id": "kcsa-candidate-022",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A Pod sets runAsUser to 1000, while one container sets runAsUser to 2000. Which UID applies to that container?",
+      "options": [
+        "0",
+        "1000",
+        "Both UIDs simultaneously",
+        "2000"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "A container-level setting overrides the corresponding Pod-level setting for that container. Other containers can still inherit the Pod setting.",
+      "learning_objective": "Understand container-level security settings",
+      "candidate_id": "kcsa-candidate-023",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A security team wants to restrict which Linux system calls a container can make. Which mechanism addresses that requirement?",
+      "options": [
+        "A Service selector",
+        "A seccomp profile",
+        "A resource label",
+        "A readiness probe"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Seccomp filters system calls. Labels and probes serve other operational purposes and do not provide syscall filtering.",
+      "learning_objective": "Identify syscall filtering",
+      "candidate_id": "kcsa-candidate-024",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A Linux Pod should use the default seccomp profile supplied by its container runtime. Which seccompProfile type fits?",
+      "options": [
+        "Unconfined",
+        "Localhost",
+        "RuntimeDefault",
+        "Privileged"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "RuntimeDefault selects the runtime-provided seccomp profile. Localhost refers to a custom node-local profile, while Unconfined disables seccomp confinement.",
+      "learning_objective": "Choose a runtime-provided seccomp profile",
+      "candidate_id": "kcsa-candidate-025",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "A container references an AppArmor Localhost profile. What must operators arrange on nodes where that Pod can run?",
+      "options": [
+        "Load the named AppArmor profile on those nodes",
+        "Store the profile name in a Service",
+        "Disable AppArmor on those nodes",
+        "Add the profile to the container registry credentials"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "A Localhost AppArmor profile must already be loaded on the target node. Referencing it in a Pod does not distribute or install it.",
+      "learning_objective": "Understand custom profile prerequisites",
+      "candidate_id": "kcsa-candidate-026",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Platform Security"
+    },
+    {
+      "question": "A Linux workload needs group-based access to a volume that supports Kubernetes ownership management. Which Pod security context field supplies the volume group?",
+      "options": [
+        "runAsUser",
+        "fsGroup",
+        "readOnlyRootFilesystem",
+        "allowPrivilegeEscalation"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "fsGroup establishes a supplementary group and affects ownership and access for supported volumes. runAsUser controls the process UID instead.",
+      "learning_objective": "Distinguish filesystem group from process UID",
+      "candidate_id": "kcsa-candidate-027",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Security Fundamentals"
+    },
+    {
+      "question": "An administrator enables encryption at rest for Secrets. What should they do about Secrets that were stored before this change?",
+      "options": [
+        "Assume every existing Secret was immediately rewritten",
+        "Delete all namespaces",
+        "Rewrite the existing Secrets through the API to encrypt their stored data",
+        "Base64-encode their names"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Encryption is applied when data is written. Existing objects need to be rewritten to migrate their stored representations; enabling configuration alone does not rewrite them.",
+      "learning_objective": "Understand encryption migration",
+      "candidate_id": "kcsa-candidate-028",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Cluster Component Security"
+    },
+    {
+      "question": "An authorized user can still retrieve a Secret after encryption at rest is enabled. Why?",
+      "options": [
+        "Encryption at rest disables RBAC",
+        "The API server decrypts stored data for authorized API access",
+        "Encryption works only on Pod names",
+        "Encrypted Secrets must be unreadable to every client"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "At-rest encryption protects the stored representation. The API server still decrypts data for normal API access, so authorization remains essential.",
+      "learning_objective": "Understand transparent decryption",
+      "candidate_id": "kcsa-candidate-029",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Cluster Component Security"
+    },
+    {
+      "question": "Encryption at rest is enabled for Kubernetes Secret objects. Does this automatically encrypt database files on a workload’s persistent volume?",
+      "options": [
+        "Yes, all mounted disks inherit it",
+        "Yes, if the Pod has a ServiceAccount",
+        "No, the volume or application needs its own encryption mechanism",
+        "No, because persistent volumes cannot be encrypted"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "API-data encryption protects configured resource data in etcd. Workload filesystem data requires an appropriate storage integration or application-level encryption.",
+      "learning_objective": "Distinguish API storage from application storage",
+      "candidate_id": "kcsa-candidate-030",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Cluster Component Security"
+    },
+    {
+      "question": "An EncryptionConfiguration lists identity before an encryption provider for Secrets. How are new Secret writes stored?",
+      "options": [
+        "Without encryption from this configuration",
+        "With both providers layered together",
+        "Using whichever provider is fastest",
+        "They are always rejected"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "The first configured provider handles new writes. The identity provider stores data without encryption, so merely listing an encryption provider later does not enable encrypted writes.",
+      "learning_objective": "Understand encryption configuration order",
+      "candidate_id": "kcsa-candidate-031",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Cluster Component Security"
+    },
+    {
+      "question": "An attacker obtains both an etcd backup and the local encryption configuration containing its decryption keys. What is the implication?",
+      "options": [
+        "The backup remains confidential solely because it is encrypted",
+        "Base64 prevents the keys from being used",
+        "Local key exposure can allow the encrypted data to be decrypted",
+        "Only the scheduler can use decryption keys"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "At-rest encryption depends on protecting its keys. Local keys stored on control-plane hosts require access controls; encryption does not protect against exposure of both ciphertext and usable keys.",
+      "learning_objective": "Protect encryption key material",
+      "candidate_id": "kcsa-candidate-032",
+      "question_type": "single-choice",
+      "difficulty": "foundational",
+      "domain": "Kubernetes Cluster Component Security"
+    },
+    {
+      "candidate_id": "kcsa-candidate-033",
+      "question": "A cloud provider proves its data center has guarded entrances. A customer concludes that their application permissions no longer need review. Which assessment is sound?",
+      "options": [
+        "Physical safeguards also authorize application users",
+        "The provider must approve every application login",
+        "Physical protection and application authorization address different responsibilities",
+        "Cloud hosting removes the need for access controls"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Provider-operated facilities do not determine which users may access customer applications. Customers still need to manage their application identities and permissions.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Distinguish provider and customer responsibilities"
+    },
+    {
+      "candidate_id": "kcsa-candidate-034",
+      "question": "A team runs self-managed Kubernetes nodes on rented cloud VMs. An overly broad customer-managed firewall rule exposes a node port. Who should correct that rule?",
+      "options": [
+        "The customer managing the VM network rules",
+        "Only the data-center facilities staff",
+        "The container image publisher",
+        "The DNS registrar"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "In this VM scenario, the customer controls the network rules and must restrict exposure. Provider protection of underlying infrastructure does not configure those customer-managed rules.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Identify customer configuration responsibilities"
+    },
+    {
+      "candidate_id": "kcsa-candidate-035",
+      "question": "An image passes signature verification against the approved publisher identity, but a scan finds a vulnerable library. Which conclusion follows?",
+      "options": [
+        "The signature proves the vulnerability cannot be exploited",
+        "A signed image needs no further security review",
+        "Scanning must have invalidated the publisher identity",
+        "Authenticity and vulnerability status are separate checks"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "A trusted signature provides evidence about origin and integrity; it does not certify that software is free of vulnerabilities. Both checks contribute to supply-chain security.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Distinguish image authenticity from vulnerability status"
+    },
+    {
+      "candidate_id": "kcsa-candidate-036",
+      "question": "Production nodes need to download approved images, but only the release pipeline should publish them. Which registry permission design fits?",
+      "options": [
+        "Give nodes and developers a shared owner credential",
+        "Give nodes pull access and the release pipeline narrowly scoped push access",
+        "Allow anonymous writes so releases cannot be blocked",
+        "Use a Kubernetes readiness probe as registry authorization"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Separate read and publication privileges. A node that only pulls images does not need authority to replace artifacts in the registry.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Separate registry pull and push permissions"
+    },
+    {
+      "candidate_id": "kcsa-candidate-037",
+      "question": "A release passed dependency scanning last month. A new advisory now affects one of its unchanged libraries. Which practice best addresses this situation?",
+      "options": [
+        "Treat the earlier scan as permanent approval",
+        "Only rescan when the application source changes",
+        "Reassess dependencies against current advisories and rebuild with appropriate fixes",
+        "Increase the replica count without changing the image"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "New vulnerability information can affect previously accepted dependencies. Repeat assessment and remediation are needed even when application source has not changed.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Recognize ongoing dependency management"
+    },
+    {
+      "candidate_id": "kcsa-candidate-038",
+      "question": "An upstream maintainer patches the base image used by a running application. What must the application team generally do to benefit?",
+      "options": [
+        "Assume running containers inherit new base-image layers automatically",
+        "Rebuild and test the application image using the patched base, then redeploy it",
+        "Rename the Deployment to refresh every layer",
+        "Only change the namespace label"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "An existing built image does not acquire upstream changes automatically. Rebuilding and deploying a tested replacement incorporates the patched base into the application artifact.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Connect base-image maintenance to deployed artifacts"
+    },
+    {
+      "candidate_id": "kcsa-candidate-039",
+      "question": "Admission checks verify image signatures. A Pod using an approved image requests privileged container execution. What additional control addresses this request?",
+      "options": [
+        "A policy that restricts privileged workloads",
+        "A larger image pull timeout",
+        "A shorter Service name",
+        "A second copy of the same signature"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Signature verification and runtime privilege restrictions serve different goals. A trusted publisher can still produce an image that must not run with excessive privileges.",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Apply independent controls for independent risks"
+    },
+    {
+      "candidate_id": "kcsa-candidate-040",
+      "question": "An organization requires every workload to declare an owner label. It already enforces the restricted Pod Security Standard. What should it add?",
+      "options": [
+        "A rule in kube-proxy",
+        "A ServiceAccount token with a longer lifetime",
+        "A validating admission policy or policy engine that checks the custom label",
+        "A larger PodDisruptionBudget"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Pod Security Standards define built-in workload security requirements. An organization-specific ownership-label requirement needs a suitable custom admission check.",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Choose enforcement for custom workload requirements"
+    },
+    {
+      "candidate_id": "kcsa-candidate-041",
+      "question": "Two teams place their Pods in different namespaces. A new TCP connection between the teams still succeeds. Which explanation is correct?",
+      "options": [
+        "Namespaces always encrypt cross-team traffic",
+        "Namespaces provide organizational scope but do not automatically deny Pod traffic",
+        "The API server must have disabled every RoleBinding",
+        "Persistent volumes override all network isolation"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Namespaces alone do not create a default-deny network boundary. Enforced network policies and appropriate authorization are separate parts of tenant isolation.",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Understand the limits of namespace separation"
+    },
+    {
+      "candidate_id": "kcsa-candidate-042",
+      "question": "An attacker compromises a public-facing service. The database accepts traffic only from a separate internal processing tier. What security benefit does this design aim to provide?",
+      "options": [
+        "Guaranteed elimination of application vulnerabilities",
+        "Automatic recovery of deleted database records",
+        "Replacement of database authentication",
+        "Reduced opportunity for direct lateral movement from the public service"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "Segmentation limits reachable targets after an initial compromise. It reduces exposure while database authentication, application fixes, and other protections remain necessary.",
+      "domain": "Kubernetes Threat Model",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Limit lateral movement"
+    },
+    {
+      "candidate_id": "kcsa-candidate-043",
+      "question": "A web application firewall blocks several malicious HTTP requests. Should the team stop fixing injection flaws in the application?",
+      "options": [
+        "No; request filtering supplements secure coding and remediation",
+        "Yes; a firewall proves application code is safe",
+        "Yes; application permissions become irrelevant",
+        "Only if the application has more than one replica"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Filtering can reduce exposure to malicious requests, but does not remove defects in application code. Layered protection includes correcting the underlying flaws.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Distinguish request filtering from secure application code"
+    },
+    {
+      "candidate_id": "kcsa-candidate-044",
+      "question": "A review focuses specifically on a container’s Linux capabilities and whether it can gain elevated process privileges. Which layer of the four-Cs model is the immediate focus?",
+      "options": [
+        "Cloud facilities",
+        "Cluster API authentication",
+        "Application business logic",
+        "Container runtime restrictions"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "Capabilities and process privilege settings directly concern container execution. Cloud facilities, cluster authorization, and application logic are related but distinct layers.",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "question_type": "single-choice",
+      "learning_objective": "Identify controls at the container layer"
+    },
+    {
+      "candidate_id": "kcsa-candidate-045",
+      "question": "A batch worker has an isolated process view but can still consume excessive CPU on its node. Which Linux mechanism addresses that remaining problem?",
+      "options": [
+        "A PID namespace alone",
+        "cgroups with appropriate resource constraints",
+        "An image signature",
+        "A namespace name change"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Linux namespaces isolate resource views; cgroups account for and constrain resource use. Isolation of process visibility does not itself limit CPU consumption.",
+      "question_type": "single-choice",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "learning_objective": "Distinguish resource isolation from resource limits"
+    },
+    {
+      "candidate_id": "kcsa-candidate-046",
+      "question": "An organization runs unrelated workloads in conventional containers on one Linux node. A review finds a host-kernel vulnerability. Why must this still be treated as a shared risk?",
+      "options": [
+        "Each container necessarily boots a separate kernel",
+        "Container labels automatically patch the host",
+        "All containers on the node rely on the host kernel",
+        "A registry scan replaces host patching"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Conventional containers share the host kernel. Their isolation mechanisms reduce exposure but do not create an independent kernel for each workload.",
+      "question_type": "single-choice",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "learning_objective": "Recognize the shared-kernel boundary"
+    },
+    {
+      "candidate_id": "kcsa-candidate-047",
+      "question": "An operator secures access to kube-apiserver but leaves a node’s kubelet HTTPS endpoint reachable without appropriate access checks. Why is the cluster still exposed?",
+      "options": [
+        "A node API can permit sensitive operations through a separate access path",
+        "The kubelet endpoint can only serve static images",
+        "The API server automatically rejects every direct kubelet request",
+        "Kubelet security matters only while building an image"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Direct kubelet access is a separate path to node and container operations. Protect it with suitable network restrictions, authentication, and authorization as well as securing the API server.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Cluster Component Security",
+      "difficulty": "foundational",
+      "learning_objective": "Secure direct node API access independently"
+    },
+    {
+      "candidate_id": "kcsa-candidate-048",
+      "question": "A build passes its known-vulnerability scan, but a user can access another customer’s records by changing a request parameter. What did the scan fail to establish?",
+      "options": [
+        "Whether the image has any metadata",
+        "Whether a Kubernetes namespace exists",
+        "Whether a scheduler is running",
+        "Whether the application correctly enforces business-level authorization"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "A component vulnerability scan is not a proof of application correctness. Authorization and other logic flaws require controls and testing appropriate to the application.",
+      "question_type": "single-choice",
+      "domain": "Cloud Native Security",
+      "difficulty": "foundational",
+      "learning_objective": "Understand the limits of vulnerability scanning"
+    },
+    {
+      "candidate_id": "kcsa-candidate-049",
+      "question": "A support message asks an operator to use an unfamiliar kubeconfig containing an exec credential plugin. Why should the operator inspect and trust the file before using it?",
+      "options": [
+        "Kubeconfig files cannot contain sensitive information",
+        "The plugin can execute a local program while obtaining credentials",
+        "Every kubeconfig automatically grants cluster-admin",
+        "Only the server can interpret kubeconfig"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "A kubeconfig may configure a credential plugin that runs on the client. Treating an untrusted configuration as passive text can expose the operator’s machine.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Cluster Component Security",
+      "difficulty": "foundational",
+      "learning_objective": "Treat kubeconfig as executable trust input"
+    },
+    {
+      "candidate_id": "kcsa-candidate-050",
+      "question": "An attacker steals the credentials used by a cluster controller. Why is rotating only the application database password insufficient?",
+      "options": [
+        "Controller credentials are only decorative labels",
+        "Every controller credential is an etcd encryption key",
+        "The stolen credentials may authorize control-plane API actions",
+        "Controllers never authenticate to the API"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Controller credentials authorize the component’s operations. They are a separate compromised identity and must be investigated and handled accordingly.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Cluster Component Security",
+      "difficulty": "foundational",
+      "learning_objective": "Protect control-plane identities"
+    },
+    {
+      "candidate_id": "kcsa-candidate-051",
+      "question": "A team puts an untrusted helper beside an application in the same Pod and assumes a separate container prevents access to the application’s localhost listener. What is wrong with that assumption?",
+      "options": [
+        "Containers in a Pod share a network namespace",
+        "Localhost listeners are always public internet endpoints",
+        "Every container must have a separate Pod IP",
+        "Only StatefulSets support localhost"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Containers in one Pod share an IP address and network namespace. A separate container is not a separate network trust boundary within that Pod.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Cluster Component Security",
+      "difficulty": "foundational",
+      "learning_objective": "Understand security consequences of a Pod boundary"
+    },
+    {
+      "candidate_id": "kcsa-candidate-052",
+      "question": "An account can delete Pods because of one RoleBinding. An administrator adds another RoleBinding whose role grants only get. Has the delete permission been removed?",
+      "options": [
+        "Yes, because the newest binding wins",
+        "Yes, because read access overrides write access",
+        "Yes, because RBAC creates an implicit deny",
+        "No, the original grant remains effective"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "RBAC grants are additive and do not provide overriding deny rules. Remove or narrow the binding that grants delete, and review other applicable grants.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Evaluate additive RBAC grants"
+    },
+    {
+      "candidate_id": "kcsa-candidate-053",
+      "question": "A valid ServiceAccount token is accepted, but its request to delete a Deployment is forbidden by RBAC. Which check failed?",
+      "options": [
+        "Image verification",
+        "Authorization",
+        "Authentication",
+        "DNS resolution"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Authentication established the caller’s identity. Authorization then determined that this identity lacked permission for the requested action.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Distinguish identity checks from permission checks"
+    },
+    {
+      "candidate_id": "kcsa-candidate-054",
+      "question": "A team documents that production Pods must meet Restricted Pod Security Standards but configures no admission check. Why might a violating Pod still be created?",
+      "options": [
+        "Standards automatically modify all manifests",
+        "Restricted is a container runtime",
+        "A standard describes requirements; an enforcement mechanism must check them",
+        "Documentation creates a namespace label automatically"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Pod Security Standards define permitted behavior. Pod Security Admission or another configured enforcement mechanism must apply the checks.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Separate a policy standard from its enforcement"
+    },
+    {
+      "candidate_id": "kcsa-candidate-055",
+      "question": "Incident responders delete a suspicious Pod, but its replacement starts the same malicious command. What should they investigate next?",
+      "options": [
+        "The owning workload’s Pod template and the credentials used to change it",
+        "Only the deleted Pod’s old IP address",
+        "Whether Pod names are short enough",
+        "Whether an unrelated Service has a NodePort"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "A controller recreates Pods from desired state. A compromised template can preserve malicious execution across Pod deletion, so the owning resource and access path matter.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Threat Model",
+      "difficulty": "foundational",
+      "learning_objective": "Investigate controller-backed persistence"
+    },
+    {
+      "candidate_id": "kcsa-candidate-056",
+      "question": "A compromised web process reads its mounted ServiceAccount token and begins making Kubernetes API calls. Which explanation best describes the resulting risk?",
+      "options": [
+        "The token is automatically harmless outside its original process",
+        "The token can only query DNS records",
+        "Reading the token grants every Linux capability",
+        "The attacker can use the token with the ServiceAccount’s granted permissions"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "A bearer token can be used by whoever possesses it while it remains valid. The ServiceAccount’s permissions determine the API actions available, making unnecessary token exposure a risk.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Threat Model",
+      "difficulty": "foundational",
+      "learning_objective": "Recognize credential theft from a compromised workload"
+    },
+    {
+      "candidate_id": "kcsa-candidate-057",
+      "question": "A team adds CPU and memory limits and declares all denial-of-service risks solved. Which response is most accurate?",
+      "options": [
+        "Limits also guarantee that every API request is legitimate",
+        "Limits constrain some resource consumption but do not address every denial-of-service path",
+        "Limits encrypt application requests",
+        "Limits prevent every network flood outside the Pod"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Resource limits help contain CPU and memory consumption. They do not by themselves solve every network, API, or application-level availability attack.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Threat Model",
+      "difficulty": "foundational",
+      "learning_objective": "Understand the scope of resource limits"
+    },
+    {
+      "candidate_id": "kcsa-candidate-058",
+      "question": "A newly disclosed library flaw requires the team to identify which released artifacts include that library. Which artifact is most directly useful?",
+      "options": [
+        "A Pod readiness result",
+        "A namespace RoleBinding",
+        "An SBOM containing component names and versions",
+        "A service certificate alone"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "An SBOM inventories software components. It helps identify potentially affected artifacts; a readiness result or identity certificate does not inventory dependencies.",
+      "question_type": "single-choice",
+      "domain": "Platform Security",
+      "difficulty": "foundational",
+      "learning_objective": "Use a component inventory during vulnerability response"
+    },
+    {
+      "candidate_id": "kcsa-candidate-059",
+      "question": "Two artifacts contain the same libraries, but investigators need to determine which source revision and build process produced one of them. What evidence best addresses that question?",
+      "options": [
+        "Verifiable build provenance",
+        "Only a list of listening ports",
+        "A namespace’s network policy",
+        "A screenshot of a running Pod"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Build provenance records an artifact’s production history, including relevant source and build information. An SBOM primarily describes its contents.",
+      "question_type": "single-choice",
+      "domain": "Platform Security",
+      "difficulty": "foundational",
+      "learning_objective": "Use build provenance to investigate artifact origin"
+    },
+    {
+      "candidate_id": "kcsa-candidate-060",
+      "question": "An image has no reported known vulnerabilities, but its running container unexpectedly launches a shell and contacts an unfamiliar destination. Which control most directly helps detect this behavior?",
+      "options": [
+        "Only scanning the unchanged image again",
+        "Renaming the image tag",
+        "Adding a readiness probe that always succeeds",
+        "Runtime behavioral monitoring"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "Runtime monitoring observes execution and can flag suspicious actions. Image scanning assesses artifact contents and does not by itself observe what a running process does.",
+      "question_type": "single-choice",
+      "domain": "Platform Security",
+      "difficulty": "foundational",
+      "learning_objective": "Combine artifact assessment with behavioral detection"
+    },
+    {
+      "candidate_id": "kcsa-candidate-061",
+      "question": "Two services establish mutual TLS successfully. One then calls an administrative operation it should not use. What additional decision must the destination enforce?",
+      "options": [
+        "Whether the client has an IP address",
+        "Whether policy authorizes that identity to perform the operation",
+        "Whether all containers use the same image tag",
+        "Whether the namespace name begins with prod"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Mutual TLS authenticates peers and protects transport. Authorization policy determines whether the authenticated caller may perform a particular operation.",
+      "question_type": "single-choice",
+      "domain": "Platform Security",
+      "difficulty": "foundational",
+      "learning_objective": "Separate secure transport from service authorization"
+    },
+    {
+      "candidate_id": "kcsa-candidate-062",
+      "question": "A cluster passes its selected CIS Kubernetes Benchmark checks. A project manager asks whether application security testing can now stop. What is the best answer?",
+      "options": [
+        "Yes, benchmarks cover every application logic flaw",
+        "Yes, if the cluster has at least three nodes",
+        "No, the assessment covers specified configuration recommendations rather than all security risks",
+        "No, because configuration assessments have no value"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "A benchmark assessment is useful hardening evidence within its scope. Application flaws, unknown vulnerabilities, and other risks still require additional controls.",
+      "question_type": "single-choice",
+      "domain": "Compliance and Security Frameworks",
+      "difficulty": "foundational",
+      "learning_objective": "Interpret a hardening assessment within its scope"
+    },
+    {
+      "candidate_id": "kcsa-candidate-063",
+      "question": "Leadership defines cybersecurity decision ownership, risk strategy, and organization-wide expectations. Which NIST CSF 2.0 function most directly fits this work?",
+      "options": [
+        "Govern",
+        "Detect",
+        "Respond",
+        "Recover"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Govern addresses the organizational direction and oversight of cybersecurity risk. Detection, incident response, and recovery address other parts of the framework.",
+      "question_type": "single-choice",
+      "domain": "Compliance and Security Frameworks",
+      "difficulty": "foundational",
+      "learning_objective": "Recognize governance in NIST CSF 2.0"
+    },
+    {
+      "candidate_id": "kcsa-candidate-064",
+      "question": "A company wants evidence that its release process resists artifact tampering and follows defined supply-chain security requirements. Which framework most directly fits?",
+      "options": [
+        "A PodDisruptionBudget",
+        "A Service type selection guide",
+        "A container memory limit",
+        "SLSA"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "SLSA focuses on software supply-chain integrity and verifiable assurances. Kubernetes availability and resource settings do not establish those build-process assurances.",
+      "question_type": "single-choice",
+      "domain": "Compliance and Security Frameworks",
+      "difficulty": "foundational",
+      "learning_objective": "Distinguish supply-chain assurance from runtime hardening"
+    },
+    {
+      "candidate_id": "kcsa-candidate-065",
+      "question": "An audit policy records complete request and response bodies for Secret reads. What new exposure should an administrator address?",
+      "options": [
+        "Audit records may contain Secret values and need appropriate access controls",
+        "Audit files are automatically encrypted by Secret encryption at rest",
+        "Secret data cannot appear in any audit event",
+        "Only successful Pod scheduling appears in these logs"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "RequestResponse auditing can record sensitive API payloads. Choose suitable audit levels and protect audit storage and access.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Protect confidential request bodies"
+    },
+    {
+      "candidate_id": "kcsa-candidate-066",
+      "question": "A broad audit rule using level None appears before a narrow rule intended to log Secret access. Both match a request. Which rule determines its audit level?",
+      "options": [
+        "The rule with the longest resource name",
+        "The first matching rule",
+        "The last matching rule",
+        "All matching levels are combined"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "Audit rules are evaluated in order. The first matching rule sets the level, so an earlier broad rule can prevent a later narrow rule from taking effect.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Evaluate audit policy rule order"
+    },
+    {
+      "candidate_id": "kcsa-candidate-067",
+      "question": "A responder needs the identity that submitted an API request deleting a Deployment. Which record is designed to provide this evidence when configured?",
+      "options": [
+        "Only a Pod readiness probe",
+        "Only the container image manifest",
+        "Kubernetes API audit records",
+        "A Service selector"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "API audit records capture security-relevant request details, including the requesting identity. Kubernetes Event objects primarily report operational observations and are not a substitute for an audit trail.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Distinguish operational Events from audit history"
+    },
+    {
+      "candidate_id": "kcsa-candidate-068",
+      "question": "A matching validating webhook times out and has failurePolicy: Fail. How does the API server handle that admission request?",
+      "options": [
+        "It silently skips all remaining controls",
+        "It permits the write and records a warning only",
+        "It changes the Pod image",
+        "It rejects the request because the webhook call failed"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "Fail causes admission to fail on webhook call errors, including timeouts. This protects the check but makes webhook availability part of the write path.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Understand fail-closed admission"
+    },
+    {
+      "candidate_id": "kcsa-candidate-069",
+      "question": "A reachable webhook returns a valid response with allowed: false. Its configuration uses failurePolicy: Ignore. What happens?",
+      "options": [
+        "The explicit rejection still denies the request",
+        "Ignore overrides every webhook decision",
+        "The request is automatically retried until accepted",
+        "Only the scheduler can reject the request"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Ignore concerns errors calling or processing the webhook. It does not override a correctly delivered explicit rejection.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Distinguish webhook errors from explicit rejections"
+    },
+    {
+      "candidate_id": "kcsa-candidate-070",
+      "question": "A team needs an admission webhook to add a default label to incoming objects. Which kind of webhook is designed to change the object?",
+      "options": [
+        "A validating webhook",
+        "A mutating webhook",
+        "An audit-log backend",
+        "A TokenReview endpoint"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "A mutating webhook can return a patch that changes an admitted object. A validating webhook evaluates whether a request should be accepted.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Distinguish mutation from validation"
+    },
+    {
+      "candidate_id": "kcsa-candidate-071",
+      "question": "A faulty automation job creates thousands of ConfigMaps in one namespace. Which admission control configuration can bound this object count?",
+      "options": [
+        "An imagePullPolicy value",
+        "A Pod memory limit alone",
+        "A ResourceQuota with count/configmaps",
+        "A Deployment revision history setting"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "An object-count quota limits how many matching API objects can exist in a namespace, reducing one path to exhausting control-plane resources.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Threat Model",
+      "difficulty": "foundational",
+      "learning_objective": "Limit API object proliferation"
+    },
+    {
+      "candidate_id": "kcsa-candidate-072",
+      "question": "Pods are rejected under a namespace compute quota because required resource requests or limits are omitted. Which resource can supply suitable defaults?",
+      "options": [
+        "A ClusterIP Service",
+        "A network policy",
+        "A Secret",
+        "A LimitRange"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "A LimitRange can supply default requests and limits during Pod admission. A ResourceQuota constrains aggregate resource declarations rather than supplying those defaults itself.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Supply default resource requirements"
+    },
+    {
+      "candidate_id": "kcsa-candidate-073",
+      "question": "An administrator lowers a namespace quota below its current usage. What happens to existing objects solely because of this quota change?",
+      "options": [
+        "They remain; quota changes do not evict or delete existing objects",
+        "Every Pod is immediately deleted",
+        "Every container gets a smaller runtime memory limit",
+        "The namespace is automatically removed"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "ResourceQuota constrains admission of relevant creates and updates. Lowering it does not retroactively delete objects or change the limits of running containers.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Understand quota changes and existing workloads"
+    },
+    {
+      "candidate_id": "kcsa-candidate-074",
+      "question": "A tenant has workloads in three namespaces. The team creates one ResourceQuota in the first namespace and expects it to limit the total across all three. What is wrong?",
+      "options": [
+        "Quotas apply only to cluster-scoped objects",
+        "A built-in ResourceQuota applies within its own namespace",
+        "Only Pod labels determine quota scope",
+        "Quotas always apply to the whole cluster"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "A ResourceQuota is namespaced. A shared limit across a collection of namespaces requires additional management beyond one built-in namespace quota.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Understand namespace quota scope"
+    },
+    {
+      "candidate_id": "kcsa-candidate-075",
+      "question": "A credential file mounted from a Secret using subPath remains unchanged after the Secret is updated. Which explanation fits?",
+      "options": [
+        "SubPath enables instant credential rotation",
+        "A new ServiceAccount is always required",
+        "Secret subPath mounts do not receive automated Secret updates",
+        "Every Secret update must change its type"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Secret volume updates are not automatically propagated to subPath mounts. Plan workload replacement or a suitable mounting and reload strategy for rotation.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Recognize Secret subPath refresh limits"
+    },
+    {
+      "candidate_id": "kcsa-candidate-076",
+      "question": "An application uses a Secret marked immutable: true. The team needs a new password. Which plan is valid?",
+      "options": [
+        "Patch the data field in place",
+        "Set immutable back to false",
+        "Change the Pod name and assume the password changes",
+        "Create a replacement Secret and update or recreate the consuming workload appropriately"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "Once immutable, a Secret cannot have its data changed or be made mutable. Use a replacement object and ensure workloads consume it.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Plan immutable Secret rotation"
+    },
+    {
+      "candidate_id": "kcsa-candidate-077",
+      "question": "A normal Secret volume is updated through the API. Can a rotation workflow assume every running Pod sees the changed file immediately?",
+      "options": [
+        "No; projection is eventually consistent, and the application must also reload the value appropriately",
+        "Yes; all files change atomically across the cluster",
+        "Yes; the scheduler synchronously rewrites every file",
+        "No; normal Secret volumes can never update"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Kubelet cache and synchronization affect propagation time. A refreshed file also does not guarantee that an application has re-read and started using the new value.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Account for eventual credential projection"
+    },
+    {
+      "candidate_id": "kcsa-candidate-078",
+      "question": "A ServiceAccount sets automountServiceAccountToken: false, but a Pod explicitly sets the field to true. Which setting wins for that Pod?",
+      "options": [
+        "The ServiceAccount always overrides the Pod",
+        "The Pod setting takes precedence",
+        "The fields cancel and cause a validation error",
+        "The namespace name determines the result"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "An explicit Pod setting overrides the ServiceAccount setting. Review both places when preventing unnecessary automatic credential mounting.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Evaluate ServiceAccount token mount precedence"
+    },
+    {
+      "candidate_id": "kcsa-candidate-079",
+      "question": "On a supported Linux node, a Pod uses hostUsers: false and runs as UID 0 inside its user namespace. What does this imply about its host identity?",
+      "options": [
+        "It must also run as host UID 0",
+        "It runs a separate virtual-machine kernel",
+        "Its container UID can map to a non-root UID on the host",
+        "Its ServiceAccount becomes cluster-admin"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "User namespaces map container user IDs to different host IDs. They reduce host privilege exposure without giving each container its own kernel.",
+      "question_type": "single-choice",
+      "domain": "Platform Security",
+      "difficulty": "foundational",
+      "learning_objective": "Understand user namespace UID mappings"
+    },
+    {
+      "candidate_id": "kcsa-candidate-080",
+      "question": "A Linux container requests privileged: true and specifies a seccomp profile. Why is relying on that profile for confinement unsafe?",
+      "options": [
+        "The profile is enforced twice",
+        "Privileged mode removes all network access",
+        "The scheduler enforces the profile instead",
+        "Privileged containers run with unconfined seccomp, overriding the configured profile"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "Privileged mode bypasses important kernel hardening controls. Restrict privileged workloads rather than assuming an explicit seccomp profile will confine them.",
+      "question_type": "single-choice",
+      "domain": "Platform Security",
+      "difficulty": "foundational",
+      "learning_objective": "Recognize privileged-mode overrides"
+    },
+    {
+      "candidate_id": "kcsa-candidate-081",
+      "question": "An AppArmor profile is running in complain mode. A process accesses a path the profile would disallow in enforcing mode. What should the operator expect?",
+      "options": [
+        "A violation can be reported without AppArmor blocking that access",
+        "The Pod is always rejected at API admission",
+        "AppArmor rewrites the process UID",
+        "The filesystem becomes automatically read-only"
+      ],
+      "correct_answers": [
+        0
+      ],
+      "explanation": "Complain mode reports violations rather than enforcing profile denials. Enforcing mode is needed when the profile should block disallowed access.",
+      "question_type": "single-choice",
+      "domain": "Platform Security",
+      "difficulty": "foundational",
+      "learning_objective": "Distinguish AppArmor observation from blocking"
+    },
+    {
+      "candidate_id": "kcsa-candidate-082",
+      "question": "A Pod tolerates the taint on a dedicated node pool. Does this force the scheduler to place it on that pool?",
+      "options": [
+        "Yes; toleration is a mandatory node selector",
+        "No; toleration permits placement but does not require it",
+        "Yes; all other scheduling constraints are ignored",
+        "No; tolerations prevent scheduling on matching nodes"
+      ],
+      "correct_answers": [
+        1
+      ],
+      "explanation": "A toleration makes a matching taint acceptable. Use a node selector or required node affinity when placement must be restricted to a node pool.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Understand toleration semantics"
+    },
+    {
+      "candidate_id": "kcsa-candidate-083",
+      "question": "A sensitive workload may tolerate its dedicated pool’s taint but must also avoid ordinary worker nodes. Which additional scheduling constraint expresses that requirement?",
+      "options": [
+        "A larger retry timeout",
+        "An image tag named dedicated",
+        "Required node affinity matching trusted labels on the dedicated pool",
+        "An extra Service port"
+      ],
+      "correct_answers": [
+        2
+      ],
+      "explanation": "Tolerations allow use of tainted nodes without requiring it. Required node affinity limits eligible nodes; admission controls should also prevent untrusted workloads from claiming sensitive placement privileges.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Combine controls for dedicated placement"
+    },
+    {
+      "candidate_id": "kcsa-candidate-084",
+      "question": "A Linux container has readOnlyRootFilesystem: true and a separately mounted writable data volume. Can the application still write to that volume if its permissions allow it?",
+      "options": [
+        "No; every mount becomes read-only",
+        "No; volume permissions are ignored",
+        "Only if the container is privileged",
+        "Yes; the setting makes the root filesystem read-only, not every separately mounted volume"
+      ],
+      "correct_answers": [
+        3
+      ],
+      "explanation": "The root-filesystem setting does not itself mark separate volume mounts read-only. Volume mount options and filesystem permissions still determine their writability.",
+      "question_type": "single-choice",
+      "domain": "Kubernetes Security Fundamentals",
+      "difficulty": "foundational",
+      "learning_objective": "Understand root filesystem scope"
+    }
+  ],
+  "study_focus": "KCSA concepts and practical reasoning; original practice questions, not official exam items."
+}

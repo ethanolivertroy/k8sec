@@ -124,6 +124,26 @@ mod tests {
     use rune_kit::markdown::MarkdownStyle;
 
     #[test]
+    fn every_question_has_named_references_in_its_deep_dive() {
+        for q in load_question_bank() {
+            assert!(!q.sources.is_empty(), "question {} has no references", q.id);
+            let markdown = q.rich_deep_dive_markdown();
+            for source in &q.sources {
+                assert!(
+                    !source.name.trim().is_empty() && source.url.starts_with("https://"),
+                    "question {} has an invalid reference",
+                    q.id
+                );
+                assert!(
+                    markdown.contains(&format!("[{}]({})", source.name, source.url)),
+                    "question {} reference is missing from its deep dive",
+                    q.id
+                );
+            }
+        }
+    }
+
+    #[test]
     fn all_310_questions_comics_and_atlas_diagrams_render_cleanly() {
         let bank = load_question_bank();
         assert_eq!(bank.len(), 310, "expected all 310 KCSA questions");
