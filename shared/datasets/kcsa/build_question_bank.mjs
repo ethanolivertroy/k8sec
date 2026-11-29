@@ -19,7 +19,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC_DIR =
   process.env.KCSA_SOURCE_DIR ||
   "/Users/troy/Git/Github/kubernetes-security-kcsa-mock/src/exported-questions";
-const OUT_FILE = path.join(__dirname, "questions.json");
+const OUT_FILE = process.env.KCSA_OUTPUT_FILE || path.join(__dirname, "questions.json");
+const CORRECTIONS_FILE = path.join(__dirname, "question-corrections.json");
 
 const SUBDOMAIN_VISUALS = {
   "The 4Cs of Cloud Native Security": {
@@ -1445,6 +1446,24 @@ function main() {
         atlas_topic_id: visual.atlas_topic_id,
       });
     }
+  }
+
+  // Keep reviewed corrections when rebuilding from the original exports.
+  // Refuse stale mappings rather than applying a fix to a different question.
+  const corrections = JSON.parse(fs.readFileSync(CORRECTIONS_FILE, "utf8"));
+  const correctedIds = new Set();
+  for (const correction of corrections) {
+    const question = all.find((item) => item.id === correction.id);
+    if (
+      correctedIds.has(correction.id) ||
+      !question ||
+      question.source_id !== correction.source_id ||
+      question.question !== correction.original_question
+    ) {
+      throw new Error(`Correction ${correction.id} does not match the source export`);
+    }
+    correctedIds.add(correction.id);
+    Object.assign(question, correction.changes);
   }
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
