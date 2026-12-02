@@ -76,11 +76,12 @@ cargo install wasm-bindgen-cli --version 0.2.130 --locked  # match root Cargo.lo
 # Build static bundle into apps/kube-kats/dist/web/
 ./apps/kube-kats/scripts/build-web.sh
 
-# Preview locally or deploy to Cloudflare Workers
+# Preview locally
 cd apps/kube-kats
 npx wrangler dev
-npx wrangler deploy
 ```
+
+`kats.k8sec.dev` deploys itself: Cloudflare Workers Builds is connected to this repo and, on every push to `main` that touches `apps/kube-kats`, `shared` or the workspace `Cargo` files, runs `bash scripts/cloudflare-build.sh` followed by `npx wrangler deploy` from `apps/kube-kats`. The build script installs the Rust toolchain, the matching `wasm-bindgen` CLI and Binaryen 133 before calling `build-web.sh`.
 
 ### 6. Build From Source (Native)
 

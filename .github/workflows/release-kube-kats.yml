@@ -143,18 +143,6 @@ jobs:
           path: |
             apps/kube-kats/dist/web
             apps/kube-kats/dist/*-web.zip
-      - name: Deploy to Cloudflare Workers Static Assets
-        if: startsWith(github.ref, 'refs/tags/kube-kats/v')
-        working-directory: apps/kube-kats
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -n "${CLOUDFLARE_API_TOKEN:-}" ]; then
-            npx --yes wrangler@4 deploy
-          else
-            echo "Skipping Cloudflare Workers deploy (set CLOUDFLARE_API_TOKEN repo secret to enable)."
-          fi
 
   publish-release:
     name: Publish GitHub Release
