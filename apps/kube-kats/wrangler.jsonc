@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Formerly "kcsa-field-manual"; the Worker was renamed in place on Cloudflare,
+  // so this one Worker holds both addresses.
+  "name": "kube-kats",
+  "compatibility_date": "2026-11-28",
+  "routes": [
+    { "pattern": "kats.k8sec.dev", "custom_domain": true },
+    // Former address. index.html forwards visitors (and their saved progress) to kats.k8sec.dev.
+    { "pattern": "kcsa.k8sec.dev", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist/web",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
