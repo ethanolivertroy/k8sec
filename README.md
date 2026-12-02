@@ -77,7 +77,9 @@ git tag -a kube-kats/v0.2.0 -m "Kube-Kats Field Manual v0.2.0"
 git push origin kube-kats/v0.2.0
 ```
 
-Tagging `kube-kats/v*` runs the test suite, builds macOS (arm64 + x64 `.dmg`/`.tar.gz`), Linux x64, Windows x64, and the WebAssembly bundle, publishes a GitHub Release with `CHECKSUMS.txt`, and deploys to Cloudflare Workers when `CLOUDFLARE_API_TOKEN` is set.
+Tagging `kube-kats/v*` runs the test suite, builds macOS (arm64 + x64 `.dmg`/`.tar.gz`), Linux x64, Windows x64, and the WebAssembly bundle, and publishes a GitHub Release with `CHECKSUMS.txt`.
+
+The website is separate from releases: Cloudflare Workers Builds deploys `kats.k8sec.dev` on every push to `main` that touches the app (see [`apps/kube-kats/scripts/cloudflare-build.sh`](apps/kube-kats/scripts/cloudflare-build.sh)).
 
 ## License
 
