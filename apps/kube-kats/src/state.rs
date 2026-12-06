@@ -1,4 +1,8 @@
-use crate::ai::{AiConfig, AiProvider, ChatMessage, ChatRole, build_tutor_system_prompt};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::ai::ChatRole;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::ai::AiProvider;
+use crate::ai::{AiConfig, ChatMessage, HandoffApp};
 use crate::atlas::ATLAS_CHAPTERS;
 use crate::model::{
     KCSA_DOMAINS, Question, SessionMode, StudyProgress, domain_weight, load_question_bank,
@@ -75,23 +79,38 @@ pub struct AppState {
 
     // AI Tutor
     pub ai_config: AiConfig,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub ai_model_edit: TextEdit,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub ai_key_edit: TextEdit,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub ai_endpoint_edit: TextEdit,
     pub ai_prompt_edit: TextEdit,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub ai_chat: HashMap<u32, Vec<ChatMessage>>,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub ai_loading: bool,
     pub ai_error: Option<String>,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub ai_saved_banner: Option<String>,
+    /// Web build: what happened on the last handoff to an outside AI app.
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub ai_handoff_note: Option<String>,
 
     // Runtime handle for background AI calls & exam timer
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub handle: Option<AppHandle<AppState>>,
 }
 
 impl AppState {
     pub fn new(handle: Option<AppHandle<AppState>>) -> Self {
         let bank = load_question_bank();
-        let saved = load_saved_data();
+        let mut saved = load_saved_data();
+        saved.ai.migrate_legacy_model();
+        // The web build no longer calls provider APIs, so drop any API key
+        // an earlier version stored in this browser.
+        #[cfg(target_arch = "wasm32")]
+        saved.ai.api_key.clear();
         let selected_domains: HashSet<String> =
             KCSA_DOMAINS.iter().map(|d| d.name.to_string()).collect();
 
@@ -128,6 +147,7 @@ impl AppState {
             ai_chat: HashMap::new(),
             ai_loading: false,
             ai_error: None,
+            ai_handoff_note: None,
             ai_saved_banner: None,
             handle,
         }
@@ -437,6 +457,7 @@ impl AppState {
         self.screen = Screen::Atlas;
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn set_ai_provider(&mut self, provider: AiProvider) {
         self.ai_config.provider = provider;
         self.ai_config.model = provider.default_model().to_string();
@@ -444,6 +465,13 @@ impl AppState {
         self.ai_saved_banner = None;
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn set_ai_model(&mut self, model: &str) {
+        self.ai_model_edit = TextEdit::new(model);
+        self.ai_saved_banner = None;
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn save_ai_settings(&mut self) {
         self.ai_config.model = self.ai_model_edit.text.trim().to_string();
         self.ai_config.api_key = self.ai_key_edit.text.trim().to_string();
@@ -460,7 +488,55 @@ impl AppState {
         ));
     }
 
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub fn set_handoff_app(&mut self, app: HandoffApp) {
+        self.ai_config.handoff_app = app;
+        self.ai_handoff_note = None;
+        self.persist();
+    }
+
+    /// Ask about the current question: the desktop build answers with the
+    /// built-in tutor, the web build opens the learner's AI app.
     pub fn ask_ai_tutor(&mut self, prompt: String) {
+        #[cfg(target_arch = "wasm32")]
+        self.hand_off_to_ai_app(prompt);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.ask_builtin_tutor(prompt);
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn hand_off_to_ai_app(&mut self, prompt: String) {
+        let ask = prompt.trim();
+        if ask.is_empty() {
+            return;
+        }
+        let Some(q) = self.current_question() else {
+            return;
+        };
+        let selected = self.answers.get(&q.id).cloned().unwrap_or_default();
+        let revealed = self.revealed.contains(&q.id);
+        let full = crate::handoff::build_handoff_prompt(q, &selected, revealed, ask);
+
+        let app = self.ai_config.handoff_app;
+        if !app.prefills() {
+            crate::handoff::copy_to_clipboard(&full);
+        }
+        crate::ai::open_external_url(&app.url(&full));
+
+        self.ai_prompt_edit = TextEdit::new("");
+        self.visual_tab = VisualTab::AiTutor;
+        self.ai_handoff_note = Some(if app.prefills() {
+            format!("Opened {} with your question filled in. Press send there.", app.label())
+        } else {
+            format!(
+                "Copied your question. Paste it into {} to send it.",
+                app.label()
+            )
+        });
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn ask_builtin_tutor(&mut self, prompt: String) {
         let prompt = prompt.trim().to_string();
         if prompt.is_empty() || self.ai_loading {
             return;
@@ -483,35 +559,15 @@ impl AppState {
         self.visual_tab = VisualTab::AiTutor;
 
         let cfg = self.ai_config.clone();
-        let sys = build_tutor_system_prompt(&q, &selected);
+        let sys = crate::ai::build_tutor_system_prompt(&q, &selected);
         let Some(handle) = self.handle.clone() else {
             self.ai_loading = false;
             self.ai_error = Some("Background AI worker is unavailable in headless mode.".into());
             return;
         };
 
-        #[cfg(not(target_arch = "wasm32"))]
         std::thread::spawn(move || {
             let result = crate::ai::send_tutor_request(&cfg, &sys, &history);
-            handle.update(move |s: &mut AppState, _tx| {
-                s.ai_loading = false;
-                match result {
-                    Ok(reply) => {
-                        s.ai_chat.entry(q_id).or_default().push(ChatMessage {
-                            role: ChatRole::Assistant,
-                            content: reply,
-                        });
-                    }
-                    Err(err) => {
-                        s.ai_error = Some(err);
-                    }
-                }
-            });
-        });
-
-        #[cfg(target_arch = "wasm32")]
-        wasm_bindgen_futures::spawn_local(async move {
-            let result = crate::ai::send_tutor_request_wasm(&cfg, &sys, &history).await;
             handle.update(move |s: &mut AppState, _tx| {
                 s.ai_loading = false;
                 match result {

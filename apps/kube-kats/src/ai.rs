@@ -1,3 +1,9 @@
+// The built-in tutor that calls provider APIs with the user's own key only
+// runs in the desktop build; the web build hands questions off to the user's
+// AI app instead (see `HandoffApp`), so much of this module is unused there.
+#![cfg_attr(target_arch = "wasm32", allow(dead_code))]
+
+pub use crate::handoff::HandoffApp;
 use crate::model::Question;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -8,6 +14,11 @@ pub enum AiProvider {
     OpenAI,
     Anthropic,
     Gemini,
+    Grok,
+    /// OpenCode Console (pay-as-you-go credits on an opencode.ai account).
+    OpenCode,
+    /// OpenCode Go (subscription plan on an opencode.ai account).
+    OpenCodeGo,
     Ollama,
 }
 
@@ -16,6 +27,9 @@ impl AiProvider {
         AiProvider::OpenAI,
         AiProvider::Anthropic,
         AiProvider::Gemini,
+        AiProvider::Grok,
+        AiProvider::OpenCode,
+        AiProvider::OpenCodeGo,
         AiProvider::Ollama,
     ];
 
@@ -24,16 +38,76 @@ impl AiProvider {
             Self::OpenAI => "OpenAI",
             Self::Anthropic => "Anthropic Claude",
             Self::Gemini => "Google Gemini",
+            Self::Grok => "xAI Grok",
+            Self::OpenCode => "OpenCode Console",
+            Self::OpenCodeGo => "OpenCode Go",
             Self::Ollama => "Ollama (Local)",
         }
     }
 
-    pub fn default_model(self) -> &'static str {
+    /// Curated model presets shown in AI Settings as `(model id, display name)`.
+    /// The first entry is the default. IDs are checked against models.dev;
+    /// the model field still accepts any ID the provider supports.
+    pub fn models(self) -> &'static [(&'static str, &'static str)] {
         match self {
-            Self::OpenAI => "gpt-4o-mini",
-            Self::Anthropic => "claude-sonnet-4-20250514",
-            Self::Gemini => "gemini-2.5-flash",
-            Self::Ollama => "llama3.2",
+            Self::OpenAI => &[
+                ("gpt-6.1-terra", "GPT-6.1 Terra"),
+                ("gpt-6.2-sol", "GPT-6.2 Sol"),
+                ("gpt-6-luna", "GPT-6 Luna"),
+                ("gpt-6.2-astra", "GPT-6.2 Astra"),
+            ],
+            Self::Anthropic => &[
+                ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
+                ("claude-haiku-5-5", "Claude Haiku 5.5"),
+                ("claude-opus-5-5", "Claude Opus 5.5"),
+                ("claude-fable-5-2", "Claude Fable 5.2"),
+            ],
+            Self::Gemini => &[
+                ("gemini-3.8-flash", "Gemini 3.8 Flash"),
+                ("gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite"),
+                ("gemini-4-neon", "Gemini 4 Neon"),
+            ],
+            Self::Grok => &[
+                ("grok-4.7", "Grok 4.7"),
+                ("grok-4.6", "Grok 4.6"),
+                ("grok-4.3", "Grok 4.3"),
+            ],
+            // OpenCode translates every text model onto the OpenAI chat API.
+            // Its free models only work inside OpenCode itself, so they're omitted.
+            Self::OpenCode => &[
+                ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
+                ("claude-haiku-5-5", "Claude Haiku 5.5"),
+                ("gpt-6.2-sol", "GPT-6.2 Sol"),
+                ("gemini-3.8-flash", "Gemini 3.8 Flash"),
+                ("grok-4.7", "Grok 4.7"),
+            ],
+            Self::OpenCodeGo => &[
+                ("claude-haiku-5-5", "Claude Haiku 5.5"),
+                ("kimi-k3", "Kimi K3"),
+                ("gpt-6-luna", "GPT-6 Luna"),
+                ("grok-4.7", "Grok 4.7"),
+                ("glm-5.3", "GLM-5.3"),
+            ],
+            Self::Ollama => &[
+                ("llama3.2", "Llama 3.2"),
+                ("qwen3", "Qwen 3"),
+                ("gpt-oss", "gpt-oss"),
+            ],
+        }
+    }
+
+    pub fn default_model(self) -> &'static str {
+        self.models()[0].0
+    }
+
+    /// Previous hard-coded defaults. A saved config still pointing at one of
+    /// these is upgraded to the current default on load.
+    fn legacy_default_models(self) -> &'static [&'static str] {
+        match self {
+            Self::OpenAI => &["gpt-4o-mini"],
+            Self::Anthropic => &["claude-sonnet-4-20250514"],
+            Self::Gemini => &["gemini-2.5-flash"],
+            Self::Grok | Self::OpenCode | Self::OpenCodeGo | Self::Ollama => &[],
         }
     }
 
@@ -42,6 +116,9 @@ impl AiProvider {
             Self::OpenAI => "https://api.openai.com/v1/chat/completions",
             Self::Anthropic => "https://api.anthropic.com/v1/messages",
             Self::Gemini => "https://generativelanguage.googleapis.com/v1beta/models",
+            Self::Grok => "https://api.x.ai/v1/chat/completions",
+            Self::OpenCode => "https://opencode.ai/inference/openai/v1/chat/completions",
+            Self::OpenCodeGo => "https://opencode.ai/inference/go/openai/v1/chat/completions",
             Self::Ollama => "http://localhost:11434/v1/chat/completions",
         }
     }
@@ -51,7 +128,21 @@ impl AiProvider {
             Self::OpenAI => "OPENAI_API_KEY",
             Self::Anthropic => "ANTHROPIC_API_KEY",
             Self::Gemini => "GEMINI_API_KEY",
+            Self::Grok => "XAI_API_KEY",
+            Self::OpenCode | Self::OpenCodeGo => "OPENCODE_API_KEY",
             Self::Ollama => "OLLAMA_API_KEY",
+        }
+    }
+
+    /// Where the user signs in to create or copy an API key.
+    pub fn key_url(self) -> &'static str {
+        match self {
+            Self::OpenAI => "https://platform.openai.com/api-keys",
+            Self::Anthropic => "https://console.anthropic.com/settings/keys",
+            Self::Gemini => "https://aistudio.google.com/apikey",
+            Self::Grok => "https://console.x.ai/",
+            Self::OpenCode | Self::OpenCodeGo => "https://opencode.ai/console",
+            Self::Ollama => "https://ollama.com/download",
         }
     }
 
@@ -66,6 +157,9 @@ pub struct AiConfig {
     pub model: String,
     pub api_key: String,
     pub custom_endpoint: String,
+    /// The AI app the web build opens questions in.
+    #[serde(default)]
+    pub handoff_app: HandoffApp,
 }
 
 impl Default for AiConfig {
@@ -75,6 +169,7 @@ impl Default for AiConfig {
             model: AiProvider::OpenAI.default_model().to_string(),
             api_key: String::new(),
             custom_endpoint: String::new(),
+            handoff_app: HandoffApp::default(),
         };
         cfg.hydrate_from_env();
         cfg
@@ -106,11 +201,35 @@ impl AiConfig {
             self.provider = AiProvider::Gemini;
             self.model = AiProvider::Gemini.default_model().to_string();
             self.api_key = k;
+            return;
+        }
+        if let Ok(k) = std::env::var("XAI_API_KEY")
+            && !k.trim().is_empty()
+        {
+            self.provider = AiProvider::Grok;
+            self.model = AiProvider::Grok.default_model().to_string();
+            self.api_key = k;
+            return;
+        }
+        if let Ok(k) = std::env::var("OPENCODE_API_KEY")
+            && !k.trim().is_empty()
+        {
+            self.provider = AiProvider::OpenCode;
+            self.model = AiProvider::OpenCode.default_model().to_string();
+            self.api_key = k;
         }
     }
 
     #[cfg(target_arch = "wasm32")]
     pub fn hydrate_from_env(&mut self) {}
+
+    /// Upgrade a saved model that is one of the old built-in defaults.
+    pub fn migrate_legacy_model(&mut self) {
+        let model = self.model.trim();
+        if self.provider.legacy_default_models().contains(&model) {
+            self.model = self.provider.default_model().to_string();
+        }
+    }
 
     pub fn is_ready(&self) -> bool {
         !self.provider.requires_key() || !self.api_key.trim().is_empty()
@@ -130,36 +249,23 @@ pub enum ChatRole {
 }
 
 pub fn build_tutor_system_prompt(q: &Question, user_selected: &[usize]) -> String {
-    let options_text: String = q
-        .options
-        .iter()
-        .enumerate()
-        .map(|(i, o)| format!("{}. {}", (b'A' + i as u8) as char, o))
+    let options_text = (0..q.options.len())
+        .filter_map(|i| lettered(q, i))
         .collect::<Vec<_>>()
         .join("\n");
-
     let selected_text = if user_selected.is_empty() {
         "None yet".to_string()
     } else {
         user_selected
             .iter()
-            .filter_map(|&i| {
-                q.options
-                    .get(i)
-                    .map(|o| format!("{}. {}", (b'A' + i as u8) as char, o))
-            })
+            .filter_map(|&i| lettered(q, i))
             .collect::<Vec<_>>()
             .join(", ")
     };
-
     let correct_text = q
         .correct_answers
         .iter()
-        .filter_map(|&i| {
-            q.options
-                .get(i)
-                .map(|o| format!("{}. {}", (b'A' + i as u8) as char, o))
-        })
+        .filter_map(|&i| lettered(q, i))
         .collect::<Vec<_>>()
         .join(", ");
 
@@ -184,6 +290,12 @@ pub fn build_tutor_system_prompt(q: &Question, user_selected: &[usize]) -> Strin
         explanation = q.explanation,
         diagram = q.diagram_mermaid,
     )
+}
+
+pub(crate) fn lettered(q: &Question, i: usize) -> Option<String> {
+    q.options
+        .get(i)
+        .map(|o| format!("{}. {}", (b'A' + i as u8) as char, o))
 }
 
 struct TutorRequestSpec {
@@ -212,7 +324,11 @@ fn build_request_spec(
     };
 
     match cfg.provider {
-        AiProvider::OpenAI | AiProvider::Ollama => {
+        AiProvider::OpenAI
+        | AiProvider::Grok
+        | AiProvider::OpenCode
+        | AiProvider::OpenCodeGo
+        | AiProvider::Ollama => {
             let url = if cfg.custom_endpoint.trim().is_empty() {
                 cfg.provider.default_endpoint().to_string()
             } else {
@@ -234,6 +350,12 @@ fn build_request_spec(
             let mut headers = vec![("Content-Type", "application/json".to_string())];
             if !cfg.api_key.trim().is_empty() {
                 headers.push(("Authorization", format!("Bearer {}", cfg.api_key.trim())));
+            }
+            if matches!(cfg.provider, AiProvider::OpenCodeGo) {
+                // Go asks clients to send a stable per-conversation session ID
+                // for routing and prompt caching. The system prompt is fixed for
+                // a question's chat, so its hash serves as one.
+                headers.push(("x-opencode-session", session_id(system_prompt)));
             }
             Ok(TutorRequestSpec { url, headers, body })
         }
@@ -258,14 +380,11 @@ fn build_request_spec(
                 "system": system_prompt,
                 "messages": msgs
             });
-            #[allow(unused_mut)]
-            let mut headers = vec![
+            let headers = vec![
                 ("Content-Type", "application/json".to_string()),
                 ("x-api-key", cfg.api_key.trim().to_string()),
                 ("anthropic-version", "2023-06-01".to_string()),
             ];
-            #[cfg(target_arch = "wasm32")]
-            headers.push(("anthropic-dangerous-direct-browser-access", "true".to_string()));
             Ok(TutorRequestSpec { url, headers, body })
         }
         AiProvider::Gemini => {
@@ -294,12 +413,44 @@ fn build_request_spec(
     }
 }
 
+fn session_id(system_prompt: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    system_prompt.hash(&mut h);
+    format!("kcsa-{:016x}", h.finish())
+}
+
+/// Open a provider's sign-in / key page in the user's browser.
+#[cfg(target_arch = "wasm32")]
+pub fn open_external_url(url: &str) {
+    if let Some(w) = web_sys::window() {
+        let _ = w.open_with_url_and_target(url, "_blank");
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub fn open_external_url(url: &str) {
+    use std::process::Command;
+    #[cfg(target_os = "macos")]
+    let r = Command::new("open").arg(url).spawn();
+    #[cfg(target_os = "windows")]
+    let r = Command::new("cmd").args(["/C", "start", "", url]).spawn();
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let r = Command::new("xdg-open").arg(url).spawn();
+    let _ = r;
+}
+
 fn parse_provider_response(provider: AiProvider, resp: &Value) -> Result<String, String> {
     match provider {
-        AiProvider::OpenAI | AiProvider::Ollama => resp["choices"][0]["message"]["content"]
+        AiProvider::OpenAI
+        | AiProvider::Grok
+        | AiProvider::OpenCode
+        | AiProvider::OpenCodeGo
+        | AiProvider::Ollama => resp["choices"][0]["message"]
+            ["content"]
             .as_str()
             .map(|s| s.to_string())
-            .ok_or_else(|| format!("Unexpected OpenAI response: {resp}")),
+            .ok_or_else(|| format!("Unexpected {} response: {resp}", provider.label())),
         AiProvider::Anthropic => resp["content"][0]["text"]
             .as_str()
             .map(|s| s.to_string())
@@ -337,46 +488,4 @@ pub fn send_tutor_request(
         .map_err(|e| format!("Invalid {} JSON response: {e}", cfg.provider.label()))?;
 
     parse_provider_response(cfg.provider, &resp)
-}
-
-#[cfg(target_arch = "wasm32")]
-pub async fn send_tutor_request_wasm(
-    cfg: &AiConfig,
-    system_prompt: &str,
-    history: &[ChatMessage],
-) -> Result<String, String> {
-    use wasm_bindgen::{JsCast, JsValue};
-    use wasm_bindgen_futures::JsFuture;
-
-    let spec = build_request_spec(cfg, system_prompt, history)?;
-    let window = web_sys::window().ok_or_else(|| "No browser window available".to_string())?;
-    let headers = web_sys::Headers::new().map_err(|e| format!("{e:?}"))?;
-    for (k, v) in &spec.headers {
-        headers.set(k, v).map_err(|e| format!("{e:?}"))?;
-    }
-    let body_str = serde_json::to_string(&spec.body).map_err(|e| format!("Serialize error: {e}"))?;
-    let init = web_sys::RequestInit::new();
-    init.set_method("POST");
-    #[allow(deprecated)]
-    init.set_headers(headers.as_ref());
-    init.set_body(&JsValue::from_str(&body_str));
-
-    let promise: js_sys::Promise = window.fetch_with_str_and_init(&spec.url, &init);
-    let resp: web_sys::Response = JsFuture::from(promise)
-        .await
-        .map_err(|e| format!("{} fetch failed (check CORS or key): {e:?}", cfg.provider.label()))?
-        .dyn_into()
-        .map_err(|_| "Unexpected fetch response".to_string())?;
-    if !resp.ok() {
-        return Err(format!("{} HTTP {}", cfg.provider.label(), resp.status()));
-    }
-    let text_promise = resp.text().map_err(|e| format!("Read failed: {e:?}"))?;
-    let raw = JsFuture::from(text_promise)
-        .await
-        .map_err(|e| format!("Body failed: {e:?}"))?
-        .as_string()
-        .ok_or_else(|| "Non-string response body".to_string())?;
-    let value: Value =
-        serde_json::from_str(&raw).map_err(|e| format!("Invalid JSON response: {e}"))?;
-    parse_provider_response(cfg.provider, &value)
 }

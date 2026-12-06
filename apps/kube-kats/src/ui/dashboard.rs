@@ -569,6 +569,24 @@ fn ledger_sheets(s: &AppState, t: &WorkbenchTheme) -> (El, El, El, El, El) {
             .w_full(),
         );
 
+    #[cfg(target_arch = "wasm32")]
+    let (tutor_ok, tutor_status, tutor_blurb, tutor_button) = (
+        true,
+        format!("Opens in {}", s.ai_config.handoff_app.label()),
+        "Ask about any question in Claude, ChatGPT, Grok, or Gemini, signed in to your own account. The desktop app adds a built-in tutor.",
+        "CHOOSE AI APP",
+    );
+    #[cfg(not(target_arch = "wasm32"))]
+    let (tutor_ok, tutor_status, tutor_blurb, tutor_button) = {
+        let ready = s.ai_config.is_ready();
+        (
+            ready,
+            if ready { "Connected" } else { "Not linked" }.to_string(),
+            "Connect OpenAI, Claude, Gemini, Grok, OpenCode, or local Ollama to discuss any Kubernetes diagram or YAML diff.",
+            if ready { "MANAGE AI TUTOR" } else { "CONNECT AI KEY" },
+        )
+    };
+
     let tutor_sheet = col()
         .w_full()
         .padding(18.0)
@@ -587,36 +605,22 @@ fn ledger_sheets(s: &AppState, t: &WorkbenchTheme) -> (El, El, El, El, El) {
                         .child(text("AI TUTOR").font(small_caps(10.5)).color(t.ink)),
                 )
                 .child(
-                    text(if s.ai_config.is_ready() {
-                        "Connected"
-                    } else {
-                        "Not linked"
-                    })
-                    .font(italic_num(12.0, 500.0))
-                    .color(if s.ai_config.is_ready() {
-                        t.sage
-                    } else {
-                        t.ink_muted
-                    }),
+                    text(tutor_status)
+                        .font(italic_num(12.0, 500.0))
+                        .color(if tutor_ok { t.sage } else { t.ink_muted }),
                 ),
         )
         .child(
-            text("Connect OpenAI, Claude, Gemini, or local Ollama to discuss any Kubernetes diagram or YAML diff.")
+            text(tutor_blurb)
                 .font(serif(12.5, 400.0).lh(18.0))
                 .color(t.ink_muted)
                 .w_full()
                 .wrap(),
         )
         .child(
-            paper_secondary_btn(
-                if s.ai_config.is_ready() {
-                    "MANAGE AI TUTOR"
-                } else {
-                    "CONNECT AI KEY"
-                },
-                t,
-                |s: &mut AppState| s.screen = Screen::AiSettings,
-            )
+            paper_secondary_btn(tutor_button, t, |s: &mut AppState| {
+                s.screen = Screen::AiSettings
+            })
             .w_full(),
         );
 

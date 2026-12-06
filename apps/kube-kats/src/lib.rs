@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod ai;
+mod handoff;
 mod art;
 mod atlas;
 mod memes;

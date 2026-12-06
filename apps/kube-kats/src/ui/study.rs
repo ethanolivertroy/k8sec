@@ -1,3 +1,4 @@
+#[cfg(not(target_arch = "wasm32"))]
 use crate::ai::ChatRole;
 use crate::art::art;
 use crate::memes::{comic_for_question, correct_quip, wrong_quip};
@@ -764,35 +765,28 @@ fn bottom_action_dock(
         })
 }
 
-fn ai_tutor_tab(
-    s: &AppState,
-    q: &Question,
-    t: &WorkbenchTheme,
-    k: &Kit,
-    side_by_side: bool,
-) -> El {
-    let quick_prompts = [
-        (
-            "EXPLAIN SIMPLY",
-            "Explain this Kubernetes security concept simply with a concrete mental model.",
-        ),
-        (
-            "WHY OTHERS FAIL",
-            "Break down why the correct answer is right and why each incorrect option is wrong.",
-        ),
-        (
-            "WALK DIAGRAM",
-            "Walk me step-by-step through the architecture diagram for this question.",
-        ),
-        (
-            "YAML LAB",
-            "Give me a short hands-on YAML manifest or kubectl command to see this in action.",
-        ),
-    ];
+const QUICK_PROMPTS: [(&str, &str); 4] = [
+    (
+        "EXPLAIN SIMPLY",
+        "Explain this Kubernetes security concept simply with a concrete mental model.",
+    ),
+    (
+        "WHY OTHERS FAIL",
+        "Break down why the correct answer is right and why each incorrect option is wrong.",
+    ),
+    (
+        "WALK DIAGRAM",
+        "Walk me step-by-step through the architecture diagram for this question.",
+    ),
+    (
+        "YAML LAB",
+        "Give me a short hands-on YAML manifest or kubectl command to see this in action.",
+    ),
+];
 
+fn quick_prompt_chips(t: &WorkbenchTheme) -> El {
     let mut chips = row().w_full().gap(6.0).flex_wrap();
-    for (label, prompt) in quick_prompts {
-        let p = prompt.to_string();
+    for (label, prompt) in QUICK_PROMPTS {
         chips = chips.child(
             el().key(format!("qp-{label}"))
                 .px(10.0)
@@ -801,10 +795,115 @@ fn ai_tutor_tab(
                 .fill(t.page)
                 .border(1.0, t.ink_cut.alpha(0.55))
                 .paper_press()
-                .on_press(move |s: &mut AppState| s.ask_ai_tutor(p.clone()))
+                .on_press(move |s: &mut AppState| s.ask_ai_tutor(prompt.to_string()))
                 .child(text(label).font(small_caps(9.5)).color(t.ink)),
         );
     }
+    chips
+}
+
+/// Web build: no built-in chat. Pick an AI app, then a quick prompt or a typed
+/// question opens that app with the question's context filled in.
+#[cfg(target_arch = "wasm32")]
+fn ai_tutor_tab(
+    s: &AppState,
+    _q: &Question,
+    t: &WorkbenchTheme,
+    k: &Kit,
+    _side_by_side: bool,
+) -> El {
+    let app = s.ai_config.handoff_app;
+    let mut c = col()
+        .w_full()
+        .gap(12.0)
+        .child(
+            col()
+                .w_full()
+                .padding(16.0)
+                .gap(10.0)
+                .paper_card_nested(t)
+                .fill(t.page)
+                .child(
+                    row()
+                        .gap(10.0)
+                        .center_y()
+                        .child(cut_paper_icon(PaperIconKind::Lantern, t.teal, t, 22.0))
+                        .child(
+                            text("Ask in your AI app")
+                                .font(serif(15.5, 700.0))
+                                .color(t.ink),
+                        ),
+                )
+                .child(
+                    text("Opens a new chat with this question, its options, and your ask already filled in.")
+                        .font(serif(12.5, 400.0).lh(18.0))
+                        .color(t.ink_muted)
+                        .w_full()
+                        .wrap(),
+                )
+                .child(crate::ui::ai_settings::handoff_app_picker(s, t)),
+        )
+        .child(quick_prompt_chips(t));
+
+    if let Some(note) = &s.ai_handoff_note {
+        c = c.child(
+            row()
+                .w_full()
+                .padding(12.0)
+                .radius(4.0)
+                .fill(t.sage_tint)
+                .border(1.0, t.sage)
+                .child(
+                    text(note.clone())
+                        .font(serif(12.5, 500.0))
+                        .color(t.sage)
+                        .w_full()
+                        .wrap(),
+                ),
+        );
+    }
+
+    c.child(
+        row()
+            .w_full()
+            .gap(8.0)
+            .center_y()
+            .child(
+                TextInput::new(&s.ai_prompt_edit)
+                    .placeholder("Ask about RBAC, Admission, NetworkPolicy, etcd...")
+                    .on_edit(|s: &mut AppState| &mut s.ai_prompt_edit)
+                    .on_submit(|s: &mut AppState, _tx| {
+                        let prompt = s.ai_prompt_edit.text.clone();
+                        s.ask_ai_tutor(prompt);
+                    })
+                    .build(k)
+                    .key("ai-prompt-input")
+                    .grow(1.0)
+                    .min_w(0.0),
+            )
+            .child(paper_primary_btn(
+                format!("ASK {} ↗", app.label().to_uppercase()),
+                t.teal,
+                t.teal_dark,
+                t,
+                false,
+                |s: &mut AppState| {
+                    let prompt = s.ai_prompt_edit.text.clone();
+                    s.ask_ai_tutor(prompt);
+                },
+            )),
+    )
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn ai_tutor_tab(
+    s: &AppState,
+    q: &Question,
+    t: &WorkbenchTheme,
+    k: &Kit,
+    side_by_side: bool,
+) -> El {
+    let chips = quick_prompt_chips(t);
 
     let mut history_col = col().w_full().gap(10.0);
 
@@ -828,7 +927,7 @@ fn ai_tutor_tab(
                         ),
                 )
                 .child(
-                    text("Add your OpenAI, Claude, Gemini, or local Ollama key to chat with full question and diagram context.")
+                    text("Add your OpenAI, Claude, Gemini, Grok, OpenCode, or local Ollama key to chat with full question and diagram context.")
                         .font(serif(13.0, 400.0).lh(19.0))
                         .color(t.ink_muted)
                         .w_full()

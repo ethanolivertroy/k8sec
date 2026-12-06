@@ -325,7 +325,7 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> El {
         .child(nav_tab(
             if compact {
                 "AI"
-            } else if s.ai_config.is_ready() {
+            } else if cfg!(not(target_arch = "wasm32")) && s.ai_config.is_ready() {
                 "TUTOR"
             } else {
                 "AI TUTOR"
