@@ -16,6 +16,14 @@ pub struct ArtCatalog {
     pub comic_runtime_isolation: Pixels,
     pub comic_threat_model: Pixels,
     pub comic_audit_compliance: Pixels,
+    pub diag_four_cs: Pixels,
+    pub diag_api_pipeline: Pixels,
+    pub diag_control_plane: Pixels,
+    pub diag_pod_security: Pixels,
+    pub diag_rbac: Pixels,
+    pub diag_network_mesh: Pixels,
+    pub diag_threat_model: Pixels,
+    pub diag_supply_chain: Pixels,
 }
 
 impl ArtCatalog {
@@ -34,6 +42,14 @@ impl ArtCatalog {
             ArtKey::ComicRuntimeIsolation => &self.comic_runtime_isolation,
             ArtKey::ComicThreatModel => &self.comic_threat_model,
             ArtKey::ComicAuditCompliance => &self.comic_audit_compliance,
+            ArtKey::DiagFourCs => &self.diag_four_cs,
+            ArtKey::DiagApiPipeline => &self.diag_api_pipeline,
+            ArtKey::DiagControlPlane => &self.diag_control_plane,
+            ArtKey::DiagPodSecurity => &self.diag_pod_security,
+            ArtKey::DiagRbac => &self.diag_rbac,
+            ArtKey::DiagNetworkMesh => &self.diag_network_mesh,
+            ArtKey::DiagThreatModel => &self.diag_threat_model,
+            ArtKey::DiagSupplyChain => &self.diag_supply_chain,
         }
     }
 }
@@ -84,6 +100,30 @@ pub fn art() -> &'static ArtCatalog {
         )),
         comic_audit_compliance: decode_jpeg(include_bytes!(
             "../../../shared/art/kube-kat/comic_audit_compliance.jpg"
+        )),
+        diag_four_cs: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_four_cs.jpg"
+        )),
+        diag_api_pipeline: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_api_pipeline.jpg"
+        )),
+        diag_control_plane: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_control_plane.jpg"
+        )),
+        diag_pod_security: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_pss_psa.jpg"
+        )),
+        diag_rbac: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_rbac.jpg"
+        )),
+        diag_network_mesh: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_network_mesh.jpg"
+        )),
+        diag_threat_model: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_threat_model.jpg"
+        )),
+        diag_supply_chain: decode_jpeg(include_bytes!(
+            "../../../shared/art/diagrams/diag_supply_chain.jpg"
         )),
     })
 }

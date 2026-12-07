@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 fn domain_guidebook_id(domain: &str) -> &'static str {
     match domain {
-        "Cloud Native Security" => "four-cs",
+        "Overview of Cloud Native Security" => "four-cs",
         "Kubernetes Cluster Component Security" => "control-plane",
         "Kubernetes Security Fundamentals" => "api-pipeline",
         "Kubernetes Threat Model" => "threat-model",
@@ -243,7 +243,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, _k: &Kit, ly: LayoutCtx) -> El {
         let unit_actions = row()
             .gap(8.0)
             .child(paper_secondary_btn(
-                "ATLAS",
+                "STUDY GUIDE",
                 t,
                 move |s: &mut AppState| s.open_atlas_chapter(guidebook_id),
             ))
@@ -648,7 +648,7 @@ fn ledger_metric(label: &str, value: String, color: rune::Color, t: &WorkbenchTh
 
 fn short_name(name: &str) -> &'static str {
     match name {
-        "Cloud Native Security" => "Cloud Native",
+        "Overview of Cloud Native Security" => "Cloud Native",
         "Kubernetes Cluster Component Security" => "Cluster Components",
         "Kubernetes Security Fundamentals" => "Fundamentals",
         "Kubernetes Threat Model" => "Threat Model",

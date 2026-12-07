@@ -1,0 +1,1716 @@
+{
+  "scope": "Live question IDs 255–310; proposals only, bank not modified",
+  "reviewed_on": "2026-11-28",
+  "coverage": [
+    {
+      "id": 255,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ],
+      "notes": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise."
+    },
+    {
+      "id": 256,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "A Trojan describes an attack mechanism, not one unique STRIDE outcome; specify integrity modification. Read-only root FS does not block writable-volume malware; seccomp plus non-root does not block all kernel exploits."
+    },
+    {
+      "id": 257,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ],
+      "notes": "API access crosses a workload/control-plane boundary; legitimate cross-namespace RBAC does not inherently bypass authorization. Namespace membership does not establish a universal trust boundary. Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags."
+    },
+    {
+      "id": 258,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ],
+      "notes": "hostNetwork shares a network namespace; it does not by itself grant host filesystem writes or arbitrary packet capture. RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise."
+    },
+    {
+      "id": 259,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/storage/volumes/"
+      ],
+      "notes": "Container writable layers and volume lifetimes differ; data exfiltration was a second non-persistence answer."
+    },
+    {
+      "id": 260,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ],
+      "notes": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise."
+    },
+    {
+      "id": 261,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ],
+      "notes": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise."
+    },
+    {
+      "id": 262,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags."
+    },
+    {
+      "id": 263,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "Read-only root FS does not block writable-volume malware; seccomp plus non-root does not block all kernel exploits."
+    },
+    {
+      "id": 264,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "Unauthorized access is not synonymous with spoofing. Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags."
+    },
+    {
+      "id": 265,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "The explanation incorrectly classified denying an action as denial of service. Metadata endpoint blocking is environment-dependent; volumeMounts and volumes were incorrectly at the same object scope."
+    },
+    {
+      "id": 266,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "The explanation incorrectly classified denying an action as denial of service. RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise."
+    },
+    {
+      "id": 267,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags."
+    },
+    {
+      "id": 268,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+        "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "PodDisruptionBudget governs voluntary disruptions rather than preventing resource exhaustion."
+    },
+    {
+      "id": 269,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags."
+    },
+    {
+      "id": 270,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise."
+    },
+    {
+      "id": 271,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags."
+    },
+    {
+      "id": 272,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "Encryption does not keep data confidential from a principal authorized to obtain plaintext or from an attacker controlling the application or keys. Metadata endpoint blocking is environment-dependent; volumeMounts and volumes were incorrectly at the same object scope."
+    },
+    {
+      "id": 273,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/",
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+      ],
+      "notes": "An untrusted checksum can be replaced with the malicious artifact and does not establish publisher authenticity. Read-only root FS does not block writable-volume malware; seccomp plus non-root does not block all kernel exploits."
+    },
+    {
+      "id": 274,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/overview/components/",
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ],
+      "notes": "etcd contains Kubernetes API state, not every byte of application data or logs. Metadata endpoint blocking is environment-dependent; volumeMounts and volumes were incorrectly at the same object scope."
+    },
+    {
+      "id": 275,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/overview/components/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ],
+      "notes": "Remove unresolvable inline citation markers and avoid implying anonymous request handling does not exist. Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags."
+    },
+    {
+      "id": 276,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/",
+        "https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/"
+      ],
+      "notes": "Remove phantom citations and unqualified always-mTLS requirement; dashboard access needs authentication, least privilege and limited exposure. API server TLS version is configurable, not intrinsically TLS1.3-only."
+    },
+    {
+      "id": 277,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/"
+      ],
+      "notes": "Certificates bind public keys to identities; they do not themselves encrypt data. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 278,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://grafana.com/docs/grafana/latest/datasources/elasticsearch/",
+        "https://grafana.com/docs/grafana/latest/datasources/prometheus/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 279,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/"
+      ],
+      "notes": "kubeadm renewal applies to kubeadm-managed certificates and requires component reload/restart; excludes automatic kubelet rotation. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 280,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://grafana.com/docs/grafana/latest/datasources/elasticsearch/",
+        "https://grafana.com/docs/grafana/latest/datasources/prometheus/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ],
+      "notes": "Elasticsearch is a valid Grafana data source including time-series aggregations, so the generic original wording had another plausible answer. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 281,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "Multi-container Pods may need explicit container selection. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 282,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 283,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "kubectl get can return full detail with output flags; distinguish human-readable description. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 284,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/using-api/health-checks/"
+      ],
+      "notes": "readyz reports API-server readiness, not comprehensive cluster component health. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 285,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "describe nodes also checks conditions; original generic wording ambiguous. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 286,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 287,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/",
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_events/"
+      ],
+      "notes": "get events and describe events are valid; events is dedicated command, not uniquely valid/latest-recommended. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 288,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 289,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://github.com/aquasecurity/kube-bench",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 290,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 291,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "kubectl get node NAME can return detailed API data with output flags; clarify default format. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 292,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 293,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 294,
+      "status": "corrected",
+      "source_urls": [
+        "https://docs.openssl.org/master/man1/openssl-genrsa/",
+        "https://docs.openssl.org/master/man1/openssl-req/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/"
+      ],
+      "notes": "req -newkey also generates a valid RSA key; original question had multiple correct possibilities. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 295,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/"
+      ],
+      "notes": "Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 296,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://manpages.debian.org/testing/apparmor/aa-status.8.en.html",
+        "https://manpages.debian.org/testing/apparmor/apparmor_parser.8.en.html"
+      ],
+      "notes": "apparmor_parser -L sets cache location, not a load/list command. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 297,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/tutorials/security/apparmor/"
+      ],
+      "notes": "Current PodSecurityContext supports appArmorProfile; deprecated annotations are not preferred and original options were wrong. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 298,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/"
+      ],
+      "notes": "CertificateRequest/Certificate may exist as CRDs, so scope to built-in API. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 299,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/"
+      ],
+      "notes": "Approving a CSR and signing it are distinct operations and approval does not instruct a signer to approve. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 300,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+        "https://man7.org/linux/man-pages/man8/netstat.8.html"
+      ],
+      "notes": "lsof -i also includes listening sockets and PIDs; specify netstat filtering to disambiguate. The original Ingress rule lacked required routing fields; TLS configuration alone does not guarantee redirect or backend mTLS."
+    },
+    {
+      "id": 301,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+        "https://man7.org/linux/man-pages/man1/kill.1.html"
+      ],
+      "notes": "SIGTERM requests termination; a process may handle/ignore it and a service manager can restart it. The original Ingress rule lacked required routing fields; TLS configuration alone does not guarantee redirect or backend mTLS."
+    },
+    {
+      "id": 302,
+      "status": "corrected",
+      "source_urls": [
+        "https://kyverno.io/docs/policy-types/cluster-policy/verify-images/",
+        "https://manpages.debian.org/testing/apt/apt-get.8.en.html",
+        "https://manpages.debian.org/testing/apt/apt.8.en.html"
+      ],
+      "notes": "Kyverno ClusterPolicy is now deprecated, sample contains placeholder key material and needs version-specific enforcement configuration."
+    },
+    {
+      "id": 303,
+      "status": "corrected",
+      "source_urls": [
+        "https://kyverno.io/docs/policy-types/cluster-policy/verify-images/",
+        "https://manpages.debian.org/testing/apt/apt-get.8.en.html",
+        "https://manpages.debian.org/testing/apt/apt.8.en.html"
+      ],
+      "notes": "APT lists installed dpkg-managed packages, not only packages originally installed through apt. Kyverno ClusterPolicy is now deprecated, sample contains placeholder key material and needs version-specific enforcement configuration."
+    },
+    {
+      "id": 304,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://man7.org/linux/man-pages/man1/strace.1.html"
+      ],
+      "notes": "strace -c summarizes system CPU time by default, not elapsed syscall time. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 305,
+      "status": "corrected",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://man7.org/linux/man-pages/man1/strace.1.html"
+      ],
+      "notes": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee."
+    },
+    {
+      "id": 306,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/"
+      ],
+      "notes": "Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 307,
+      "status": "corrected",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/"
+      ],
+      "notes": "A bare checksum establishes integrity against a trusted value, not independent publisher authenticity. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload."
+    },
+    {
+      "id": 308,
+      "status": "corrected",
+      "source_urls": [
+        "https://istio.io/latest/docs/overview/dataplane-modes/",
+        "https://istio.io/latest/docs/reference/config/security/authorization-policy/"
+      ],
+      "notes": "Service meshes need not use per-Pod sidecars; modern Istio supports ambient mode. Mesh capabilities are implementation-specific; Istio AuthorizationPolicy is not a generic API shared by every listed mesh."
+    },
+    {
+      "id": 309,
+      "status": "corrected",
+      "source_urls": [
+        "https://istio.io/latest/docs/overview/dataplane-modes/",
+        "https://istio.io/latest/docs/reference/config/security/authorization-policy/"
+      ],
+      "notes": "mTLS and telemetry benefits depend on configuration; tracing requires context propagation and observability is not comprehensive by default. Mesh capabilities are implementation-specific; Istio AuthorizationPolicy is not a generic API shared by every listed mesh."
+    },
+    {
+      "id": 310,
+      "status": "verified",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+      ],
+      "notes": "Reviewed question, choices, answer indices, explanation and associated enrichment; no factual correction proposed."
+    }
+  ],
+  "corrections": [
+    {
+      "id": 255,
+      "changes": {
+        "key_takeaways": [
+          "Exam Anchor: An attack where an attacker escapes container isolation to gain access to the host system",
+          "`allowPrivilegeEscalation: false` sets Linux `no_new_privs`, blocking setuid/setgid binary escalation.",
+          "RBAC permissions like `pods/exec`, Secret access, the `escalate` verb on roles, or Pod creation are common escalation paths."
+        ],
+        "diagram_mermaid": "flowchart LR\n    Comp[\"Compromised App\"] --> Path1[\"Privileged / hostPath -> Possible Host Compromise\"]\n    Comp --> Path2[\"Overprivileged SA Token -> RBAC Create Pod/Exec\"]\n    Path1 --> Takeover[\"Cluster Compromise\"]\n    Path2 --> Takeover\n    Def[\"Defenses: Restricted PSA + Drop ALL + Least-Privilege RBAC\"] -.->|Reduces Risk| Takeover"
+      },
+      "reason": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+      ]
+    },
+    {
+      "id": 256,
+      "changes": {
+        "question": "A Trojan on a build server modifies the produced application binaries without authorization. Which STRIDE category describes this integrity violation?",
+        "explanation": "Tampering is unauthorized modification of data or software. The stated binary modification is an integrity violation; a Trojan could also support other STRIDE threats depending on what it does.",
+        "diagram_mermaid": "flowchart LR\n    RCE[\"App Vulnerability (RCE)\"] --> C1{\"readOnlyRootFilesystem?\"}\n    C1 -->|Yes| B1[\"Root Filesystem Writes Blocked\"]\n    RCE --> C2{\"Seccomp + Non-Root?\"}\n    C2 -->|Yes| B2[\"Reduced Syscall / Privilege Exposure\"]\n    RCE --> Falco[\"Falco Runtime eBPF Alert\"]",
+        "key_takeaways": [
+          "Exam Anchor: Tampering",
+          "Runtime threat detection (e.g., Falco via eBPF) catches unexpected shells, sensitive file reads, and outbound connections.",
+          "A read-only root filesystem restricts root-layer writes; writable volumes, memory-only execution and allowed syscalls remain attack surfaces."
+        ]
+      },
+      "reason": "A Trojan describes an attack mechanism, not one unique STRIDE outcome; specify integrity modification. Read-only root FS does not block writable-volume malware; seccomp plus non-root does not block all kernel exploits.",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats",
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": 257,
+      "changes": {
+        "question": "Which actions cross a workload boundary into the host, control plane, another namespace’s authorized resources, or an external software source? (Select all that apply)",
+        "options": [
+          "Calling the Kubernetes API from a workload",
+          "Reading a local variable within the same application process",
+          "Mounting a hostPath volume into a Pod",
+          "Granting a ServiceAccount RBAC access to resources in another namespace",
+          "Pulling an image from an external public registry"
+        ],
+        "correct_answers": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "explanation": "API requests cross into the control plane, hostPath exposes host files, cross-namespace grants extend an identity’s authorized scope, and external images cross a software-supply-chain boundary. These operations can be legitimate but need suitable controls. Reading an in-process variable does not cross one of the stated boundaries.",
+        "key_takeaways": [
+          "Exam Anchors (4 correct): Calling the Kubernetes API from a workload • Mounting a hostPath volume into a Pod • Granting a ServiceAccount RBAC access to resources in another namespace • Pulling an image from an external public registry",
+          "A trust boundary is where data crosses between components with different privilege levels.",
+          "Always authenticate, authorize, and encrypt traffic crossing trust boundaries."
+        ],
+        "yaml_diff": {
+          "title": "Enforce Trust Boundary with NodeRestriction + PSA",
+          "insecure": "# Weak boundaries: anonymous kubelet, no PSA, flat network",
+          "secure": "# Example controls at different boundaries; configure to match the cluster:\n# API: authenticate clients and authorize with Node/RBAC as appropriate.\n# Node: configure kubelet authentication/authorization and NodeRestriction.\n# Pod: enable PodSecurity admission AND set namespace enforcement labels.\n# Network: enforce default-deny and explicit allowances with a supporting plugin."
+        }
+      },
+      "reason": "API access crosses a workload/control-plane boundary; legitimate cross-namespace RBAC does not inherently bypass authorization. Namespace membership does not establish a universal trust boundary. Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": 258,
+      "changes": {
+        "question": "Which configurations weaken workload isolation by exposing host privileges, files, or the host network namespace? (Select all that apply)",
+        "explanation": "Privileged containers receive broad host-related powers; host filesystem mounts expose host files according to mount mode and permissions; hostNetwork shares the host network namespace. Sharing the network namespace alone does not grant unrestricted host filesystem access. Dropping capabilities and using a non-root identity are restrictions rather than these exposures.",
+        "key_takeaways": [
+          "Exam Anchors (3 correct): Running the pod in privileged mode • Mounting the host filesystem into the pod • Using host networking in the pod",
+          "`allowPrivilegeEscalation: false` sets Linux `no_new_privs`, blocking setuid/setgid binary escalation.",
+          "RBAC permissions like `pods/exec`, Secret access, the `escalate` verb on roles, or Pod creation are common escalation paths."
+        ],
+        "diagram_mermaid": "flowchart LR\n    Comp[\"Compromised App\"] --> Path1[\"Privileged / hostPath -> Possible Host Compromise\"]\n    Comp --> Path2[\"Overprivileged SA Token -> RBAC Create Pod/Exec\"]\n    Path1 --> Takeover[\"Cluster Compromise\"]\n    Path2 --> Takeover\n    Def[\"Defenses: Restricted PSA + Drop ALL + Least-Privilege RBAC\"] -.->|Reduces Risk| Takeover"
+      },
+      "reason": "hostNetwork shares a network namespace; it does not by itself grant host filesystem writes or arbitrary packet capture. RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+      ]
+    },
+    {
+      "id": 259,
+      "changes": {
+        "question": "A compromised container is recreated from the same clean image. Which attacker change is lost if it existed only in that container’s writable layer and was not copied to a volume or external object?",
+        "options": [
+          "Changing a container image in the registry",
+          "Installing a malicious file only in the container writable layer",
+          "Creating a malicious CronJob object",
+          "Changing data on a mounted PersistentVolume",
+          "Changing a ConfigMap object"
+        ],
+        "explanation": "A newly created container starts with a fresh writable layer from its image. PersistentVolumes and API objects have separate lifetimes. Even emptyDir, although ephemeral at Pod deletion, survives a container restart within the same Pod; it must not be confused with the container writable layer.",
+        "key_takeaways": [
+          "Exam Anchor: Installing a malicious file only in the container writable layer",
+          "Watch for persistence in Static Pods (`/etc/kubernetes/manifests`), CronJobs, DaemonSets, and MutatingWebhooks."
+        ]
+      },
+      "reason": "Container writable layers and volume lifetimes differ; data exfiltration was a second non-persistence answer.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/storage/volumes/"
+      ]
+    },
+    {
+      "id": 260,
+      "changes": {
+        "key_takeaways": [
+          "Exam Anchors (3 correct): Using minimal base images to reduce attack surface • Applying the principle of least privilege to container permissions • Regularly updating container runtimes and dependencies",
+          "`allowPrivilegeEscalation: false` sets Linux `no_new_privs`, blocking setuid/setgid binary escalation.",
+          "RBAC permissions like `pods/exec`, Secret access, the `escalate` verb on roles, or Pod creation are common escalation paths."
+        ],
+        "diagram_mermaid": "flowchart LR\n    Comp[\"Compromised App\"] --> Path1[\"Privileged / hostPath -> Possible Host Compromise\"]\n    Comp --> Path2[\"Overprivileged SA Token -> RBAC Create Pod/Exec\"]\n    Path1 --> Takeover[\"Cluster Compromise\"]\n    Path2 --> Takeover\n    Def[\"Defenses: Restricted PSA + Drop ALL + Least-Privilege RBAC\"] -.->|Reduces Risk| Takeover"
+      },
+      "reason": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+      ]
+    },
+    {
+      "id": 261,
+      "changes": {
+        "key_takeaways": [
+          "Exam Anchor: Container gaining unrestricted access to host resources, posing security risks",
+          "`allowPrivilegeEscalation: false` sets Linux `no_new_privs`, blocking setuid/setgid binary escalation.",
+          "RBAC permissions like `pods/exec`, Secret access, the `escalate` verb on roles, or Pod creation are common escalation paths."
+        ],
+        "diagram_mermaid": "flowchart LR\n    Comp[\"Compromised App\"] --> Path1[\"Privileged / hostPath -> Possible Host Compromise\"]\n    Comp --> Path2[\"Overprivileged SA Token -> RBAC Create Pod/Exec\"]\n    Path1 --> Takeover[\"Cluster Compromise\"]\n    Path2 --> Takeover\n    Def[\"Defenses: Restricted PSA + Drop ALL + Least-Privilege RBAC\"] -.->|Reduces Risk| Takeover"
+      },
+      "reason": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+      ]
+    },
+    {
+      "id": 262,
+      "changes": {
+        "yaml_diff": {
+          "title": "Enforce Trust Boundary with NodeRestriction + PSA",
+          "insecure": "# Weak boundaries: anonymous kubelet, no PSA, flat network",
+          "secure": "# Example controls at different boundaries; configure to match the cluster:\n# API: authenticate clients and authorize with Node/RBAC as appropriate.\n# Node: configure kubelet authentication/authorization and NodeRestriction.\n# Pod: enable PodSecurity admission AND set namespace enforcement labels.\n# Network: enforce default-deny and explicit allowances with a supporting plugin."
+        }
+      },
+      "reason": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 263,
+      "changes": {
+        "diagram_mermaid": "flowchart LR\n    RCE[\"App Vulnerability (RCE)\"] --> C1{\"readOnlyRootFilesystem?\"}\n    C1 -->|Yes| B1[\"Root Filesystem Writes Blocked\"]\n    RCE --> C2{\"Seccomp + Non-Root?\"}\n    C2 -->|Yes| B2[\"Reduced Syscall / Privilege Exposure\"]\n    RCE --> Falco[\"Falco Runtime eBPF Alert\"]",
+        "key_takeaways": [
+          "Exam Anchor: Tampering",
+          "Runtime threat detection (e.g., Falco via eBPF) catches unexpected shells, sensitive file reads, and outbound connections.",
+          "A read-only root filesystem restricts root-layer writes; writable volumes, memory-only execution and allowed syscalls remain attack surfaces."
+        ]
+      },
+      "reason": "Read-only root FS does not block writable-volume malware; seccomp plus non-root does not block all kernel exploits.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": 264,
+      "changes": {
+        "explanation": "Repudiation is denying an action when the system lacks sufficient evidence to establish who performed it. Audit trails can support accountability. Information disclosure concerns unauthorized exposure; denial of service concerns availability; elevation of privilege concerns unauthorized increases in rights.",
+        "yaml_diff": {
+          "title": "Enforce Trust Boundary with NodeRestriction + PSA",
+          "insecure": "# Weak boundaries: anonymous kubelet, no PSA, flat network",
+          "secure": "# Example controls at different boundaries; configure to match the cluster:\n# API: authenticate clients and authorize with Node/RBAC as appropriate.\n# Node: configure kubelet authentication/authorization and NodeRestriction.\n# Pod: enable PodSecurity admission AND set namespace enforcement labels.\n# Network: enforce default-deny and explicit allowances with a supporting plugin."
+        }
+      },
+      "reason": "Unauthorized access is not synonymous with spoofing. Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags.",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 265,
+      "changes": {
+        "explanation": "Information Disclosure is exposure of information to an unauthorized recipient. Unauthorized reading fits this category. Unauthorized deletion is tampering; denying a destructive action is repudiation; gaining root privileges is elevation of privilege; flooding a service targets availability through denial of service.",
+        "diagram_mermaid": "flowchart TD\n    Secrets[\"Sensitive Data (Keys / Creds)\"] --> V1[\"etcd Unencrypted -> Fix: KMS/AES Encryption\"]\n    Secrets --> V2[\"RBAC Wildcard -> Fix: Least-Privilege Role\"]\n    Secrets --> V3[\"Cloud IMDS -> Mitigate: Provider Controls + Supported NetworkPolicy\"]\n    Secrets --> V4[\"Baked in Image -> Fix: Runtime Secret Injection\"]",
+        "yaml_diff": {
+          "title": "Mount a Secret Without Hardcoding Its Value (Pod Fragment)",
+          "insecure": "env:\n  - name: API_KEY\n    value: \"sk-live-hardcoded-secret\" # Plaintext in Git & etcd!",
+          "secure": "spec:\n  containers:\n    - name: app\n      image: registry.k8s.io/pause:3.10\n      volumeMounts:\n        - name: api-key\n          mountPath: /run/secrets\n          readOnly: true\n  volumes:\n    - name: api-key\n      secret:\n        secretName: api-key-secret\n# Also configure encryption at rest and least-privilege access."
+        }
+      },
+      "reason": "The explanation incorrectly classified denying an action as denial of service. Metadata endpoint blocking is environment-dependent; volumeMounts and volumes were incorrectly at the same object scope.",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+      ]
+    },
+    {
+      "id": 266,
+      "changes": {
+        "explanation": "Elevation of Privilege means acquiring unauthorized higher access rights. Impersonating another identity is spoofing, changing data is tampering, and denying an action is repudiation. Accessing a service during maintenance is not by itself a STRIDE category.",
+        "key_takeaways": [
+          "Exam Anchor: Gaining unauthorized access rights that one should not have",
+          "`allowPrivilegeEscalation: false` sets Linux `no_new_privs`, blocking setuid/setgid binary escalation.",
+          "RBAC permissions like `pods/exec`, Secret access, the `escalate` verb on roles, or Pod creation are common escalation paths."
+        ],
+        "diagram_mermaid": "flowchart LR\n    Comp[\"Compromised App\"] --> Path1[\"Privileged / hostPath -> Possible Host Compromise\"]\n    Comp --> Path2[\"Overprivileged SA Token -> RBAC Create Pod/Exec\"]\n    Path1 --> Takeover[\"Cluster Compromise\"]\n    Path2 --> Takeover\n    Def[\"Defenses: Restricted PSA + Drop ALL + Least-Privilege RBAC\"] -.->|Reduces Risk| Takeover"
+      },
+      "reason": "The explanation incorrectly classified denying an action as denial of service. RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise.",
+      "source_urls": [
+        "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+      ]
+    },
+    {
+      "id": 267,
+      "changes": {
+        "yaml_diff": {
+          "title": "Enforce Trust Boundary with NodeRestriction + PSA",
+          "insecure": "# Weak boundaries: anonymous kubelet, no PSA, flat network",
+          "secure": "# Example controls at different boundaries; configure to match the cluster:\n# API: authenticate clients and authorize with Node/RBAC as appropriate.\n# Node: configure kubelet authentication/authorization and NodeRestriction.\n# Pod: enable PodSecurity admission AND set namespace enforcement labels.\n# Network: enforce default-deny and explicit allowances with a supporting plugin."
+        }
+      },
+      "reason": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 268,
+      "changes": {
+        "diagram_mermaid": "flowchart LR\n    Flood[\"Resource / API Flood\"] --> APF[\"API Priority & Fairness (APF)\"]\n    Flood --> RQ[\"ResourceQuota & LimitRange\"]\n    Flood --> HPA[\"Resource Requests / Limits\"]\n    APF --> Healthy[\"Stable Control Plane\"]"
+      },
+      "reason": "PodDisruptionBudget governs voluntary disruptions rather than preventing resource exhaustion.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/",
+        "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/"
+      ]
+    },
+    {
+      "id": 269,
+      "changes": {
+        "yaml_diff": {
+          "title": "Enforce Trust Boundary with NodeRestriction + PSA",
+          "insecure": "# Weak boundaries: anonymous kubelet, no PSA, flat network",
+          "secure": "# Example controls at different boundaries; configure to match the cluster:\n# API: authenticate clients and authorize with Node/RBAC as appropriate.\n# Node: configure kubelet authentication/authorization and NodeRestriction.\n# Pod: enable PodSecurity admission AND set namespace enforcement labels.\n# Network: enforce default-deny and explicit allowances with a supporting plugin."
+        }
+      },
+      "reason": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 270,
+      "changes": {
+        "key_takeaways": [
+          "Exam Anchor: Elevation of Privileges",
+          "`allowPrivilegeEscalation: false` sets Linux `no_new_privs`, blocking setuid/setgid binary escalation.",
+          "RBAC permissions like `pods/exec`, Secret access, the `escalate` verb on roles, or Pod creation are common escalation paths."
+        ],
+        "diagram_mermaid": "flowchart LR\n    Comp[\"Compromised App\"] --> Path1[\"Privileged / hostPath -> Possible Host Compromise\"]\n    Comp --> Path2[\"Overprivileged SA Token -> RBAC Create Pod/Exec\"]\n    Path1 --> Takeover[\"Cluster Compromise\"]\n    Path2 --> Takeover\n    Def[\"Defenses: Restricted PSA + Drop ALL + Least-Privilege RBAC\"] -.->|Reduces Risk| Takeover"
+      },
+      "reason": "RBAC escalate is a verb on roles/clusterroles, not the roles/escalate subresource. Not every hostPath gives node root; defense in depth reduces rather than guarantees elimination of compromise.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+      ]
+    },
+    {
+      "id": 271,
+      "changes": {
+        "yaml_diff": {
+          "title": "Enforce Trust Boundary with NodeRestriction + PSA",
+          "insecure": "# Weak boundaries: anonymous kubelet, no PSA, flat network",
+          "secure": "# Example controls at different boundaries; configure to match the cluster:\n# API: authenticate clients and authorize with Node/RBAC as appropriate.\n# Node: configure kubelet authentication/authorization and NodeRestriction.\n# Pod: enable PodSecurity admission AND set namespace enforcement labels.\n# Network: enforce default-deny and explicit allowances with a supporting plugin."
+        }
+      },
+      "reason": "Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 272,
+      "changes": {
+        "explanation": "Encryption protects stored data and network traffic from parties without the required keys or authorized plaintext access. It should be combined with authentication, authorization, key protection, and careful application handling. It does not prevent disclosure through an authorized API request or a compromised application that can read the data.",
+        "diagram_mermaid": "flowchart TD\n    Secrets[\"Sensitive Data (Keys / Creds)\"] --> V1[\"etcd Unencrypted -> Fix: KMS/AES Encryption\"]\n    Secrets --> V2[\"RBAC Wildcard -> Fix: Least-Privilege Role\"]\n    Secrets --> V3[\"Cloud IMDS -> Mitigate: Provider Controls + Supported NetworkPolicy\"]\n    Secrets --> V4[\"Baked in Image -> Fix: Runtime Secret Injection\"]",
+        "yaml_diff": {
+          "title": "Mount a Secret Without Hardcoding Its Value (Pod Fragment)",
+          "insecure": "env:\n  - name: API_KEY\n    value: \"sk-live-hardcoded-secret\" # Plaintext in Git & etcd!",
+          "secure": "spec:\n  containers:\n    - name: app\n      image: registry.k8s.io/pause:3.10\n      volumeMounts:\n        - name: api-key\n          mountPath: /run/secrets\n          readOnly: true\n  volumes:\n    - name: api-key\n      secret:\n        secretName: api-key-secret\n# Also configure encryption at rest and least-privilege access."
+        }
+      },
+      "reason": "Encryption does not keep data confidential from a principal authorized to obtain plaintext or from an attacker controlling the application or keys. Metadata endpoint blocking is environment-dependent; volumeMounts and volumes were incorrectly at the same object scope.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 273,
+      "changes": {
+        "explanation": "Signatures verified against a trusted signing identity can detect unauthorized changes and authenticate the signer. Checksums detect changes only when compared with a trusted expected value. A checksum downloaded from the same compromised location as an artifact does not independently establish authenticity.",
+        "diagram_mermaid": "flowchart LR\n    RCE[\"App Vulnerability (RCE)\"] --> C1{\"readOnlyRootFilesystem?\"}\n    C1 -->|Yes| B1[\"Root Filesystem Writes Blocked\"]\n    RCE --> C2{\"Seccomp + Non-Root?\"}\n    C2 -->|Yes| B2[\"Reduced Syscall / Privilege Exposure\"]\n    RCE --> Falco[\"Falco Runtime eBPF Alert\"]",
+        "key_takeaways": [
+          "Exam Anchor: Using digital signatures and checksums",
+          "Runtime threat detection (e.g., Falco via eBPF) catches unexpected shells, sensitive file reads, and outbound connections.",
+          "A read-only root filesystem restricts root-layer writes; writable volumes, memory-only execution and allowed syscalls remain attack surfaces."
+        ]
+      },
+      "reason": "An untrusted checksum can be replaced with the malicious artifact and does not establish publisher authenticity. Read-only root FS does not block writable-volume malware; seccomp plus non-root does not block all kernel exploits.",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/",
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": 274,
+      "changes": {
+        "options": [
+          "Because etcd stores all application log files",
+          "Because etcd stores Kubernetes API state, including Secrets, and compromise can expose or alter cluster state",
+          "Because etcd runs application code",
+          "Because etcd directly enforces Pod network traffic rules",
+          "Because etcd is not important and can be ignored"
+        ],
+        "explanation": "etcd stores Kubernetes API state, including Secret objects. An attacker with sufficient etcd access can expose or modify sensitive cluster state. It does not generally store application filesystem data or all application logs.",
+        "key_takeaways": [
+          "Exam Anchor: Because etcd stores Kubernetes API state, including Secrets, and compromise can expose or alter cluster state",
+          "Never hardcode credentials in manifests, ConfigMaps, or container images.",
+          "Combine etcd encryption at rest, tight Secret RBAC, and `Metadata`-level audit logging."
+        ],
+        "diagram_mermaid": "flowchart TD\n    Secrets[\"Sensitive Data (Keys / Creds)\"] --> V1[\"etcd Unencrypted -> Fix: KMS/AES Encryption\"]\n    Secrets --> V2[\"RBAC Wildcard -> Fix: Least-Privilege Role\"]\n    Secrets --> V3[\"Cloud IMDS -> Mitigate: Provider Controls + Supported NetworkPolicy\"]\n    Secrets --> V4[\"Baked in Image -> Fix: Runtime Secret Injection\"]",
+        "yaml_diff": {
+          "title": "Mount a Secret Without Hardcoding Its Value (Pod Fragment)",
+          "insecure": "env:\n  - name: API_KEY\n    value: \"sk-live-hardcoded-secret\" # Plaintext in Git & etcd!",
+          "secure": "spec:\n  containers:\n    - name: app\n      image: registry.k8s.io/pause:3.10\n      volumeMounts:\n        - name: api-key\n          mountPath: /run/secrets\n          readOnly: true\n  volumes:\n    - name: api-key\n      secret:\n        secretName: api-key-secret\n# Also configure encryption at rest and least-privilege access."
+        }
+      },
+      "reason": "etcd contains Kubernetes API state, not every byte of application data or logs. Metadata endpoint blocking is environment-dependent; volumeMounts and volumes were incorrectly at the same object scope.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+        "https://kubernetes.io/docs/concepts/overview/components/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 275,
+      "changes": {
+        "explanation": "kube-apiserver exposes the Kubernetes API and is the front end of the control plane. It processes API requests through configured authentication, authorization, and admission mechanisms before persisting applicable state to etcd.",
+        "yaml_diff": {
+          "title": "Enforce Trust Boundary with NodeRestriction + PSA",
+          "insecure": "# Weak boundaries: anonymous kubelet, no PSA, flat network",
+          "secure": "# Example controls at different boundaries; configure to match the cluster:\n# API: authenticate clients and authorize with Node/RBAC as appropriate.\n# Node: configure kubelet authentication/authorization and NodeRestriction.\n# Pod: enable PodSecurity admission AND set namespace enforcement labels.\n# Network: enforce default-deny and explicit allowances with a supporting plugin."
+        }
+      },
+      "reason": "Remove unresolvable inline citation markers and avoid implying anonymous request handling does not exist. Enabling PodSecurity admission alone does not select a restrictive namespace enforcement level; API flags are not kubelet flags.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/overview/components/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": 276,
+      "changes": {
+        "explanation": "Use authenticated access with least-privilege RBAC and restrict network exposure of the Dashboard. Do not grant cluster-admin merely to make the UI work; use the minimum permissions required by each operator.",
+        "key_takeaways": [
+          "Exam Anchor: Use Role-Based Access Control (RBAC) and restrict access",
+          "Require authentication, apply least privilege, and restrict exposure of administrative interfaces."
+        ],
+        "diagram_mermaid": "flowchart LR\n    MitM[\"Attacker on Network\"] -. \"Blocked by mTLS\" .-> Link[\"Service A <==> Service B\"]\n    MitM -. \"Blocked by NetworkPolicy\" .-> Pod[\"Internal Pod\"]\n    API[\"kube-apiserver (TLS)\"] --> Etcd[(\"etcd (mTLS)\")]"
+      },
+      "reason": "Remove phantom citations and unqualified always-mTLS requirement; dashboard access needs authentication, least privilege and limited exposure. API server TLS version is configurable, not intrinsically TLS1.3-only.",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/",
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/"
+      ]
+    },
+    {
+      "id": 277,
+      "changes": {
+        "explanation": "PKI manages certificates, trust anchors, and related key lifecycles. A certificate binds a public key to a subject under a signing authority. Protocols such as TLS use validated certificates and keys for authentication and protected communication; the certificate itself does not encrypt application data.",
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        },
+        "key_takeaways": [
+          "Exam Anchor: Issuing and managing digital certificates and encryption keys",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ]
+      },
+      "reason": "Certificates bind public keys to identities; they do not themselves encrypt data. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 278,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: Visualizing and monitoring metrics through dashboards",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 279,
+      "changes": {
+        "question": "Which kubeadm command family manually renews kubeadm-managed control-plane leaf certificates before restarting the affected components?",
+        "explanation": "Use kubeadm certs renew with a certificate subcommand or all. For a replicated control plane, follow the procedure on each control-plane node and restart affected static Pods so they load the renewed certificates. Update copied administrator kubeconfigs if needed. Kubelet client certificate rotation and CA rotation are separate workflows.",
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        },
+        "key_takeaways": [
+          "Exam Anchor: Use the 'kubeadm certs renew' command to renew certificates",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ]
+      },
+      "reason": "kubeadm renewal applies to kubeadm-managed certificates and requires component reload/restart; excludes automatic kubelet rotation. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 280,
+      "changes": {
+        "question": "Which listed system scrapes time-series metrics from Kubernetes targets and exposes PromQL queries that Grafana can use?",
+        "explanation": "Prometheus scrapes and stores time-series metrics and provides PromQL queries to Grafana. Grafana also supports Elasticsearch for logs and metrics aggregations, so Prometheus is identified here by its scraping and PromQL capabilities rather than by a claim that it is the only possible data source.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: Prometheus",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Elasticsearch is a valid Grafana data source including time-series aggregations, so the generic original wording had another plausible answer. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://grafana.com/docs/grafana/latest/datasources/prometheus/",
+        "https://grafana.com/docs/grafana/latest/datasources/elasticsearch/",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 281,
+      "changes": {
+        "question": "Which command retrieves logs for a single-container Pod named 'my-pod'?",
+        "explanation": "kubectl logs my-pod retrieves the container’s standard-output and standard-error logs. For a multi-container Pod, select a container with -c or use an appropriate all-containers option. describe shows resource details and events rather than the application log stream.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl logs my-pod",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Multi-container Pods may need explicit container selection. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/",
+        "https://falco.org/docs/reference/rules/default-macros/"
+      ]
+    },
+    {
+      "id": 282,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl top pod <pod-name>",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 283,
+      "changes": {
+        "question": "Which kubectl command provides a human-readable description with resource status, selected configuration details, and related events?",
+        "explanation": "kubectl describe <resource> provides a human-readable description. kubectl get normally shows a summary, but can also return full resource data using -o yaml or -o json; it is not inherently limited to summaries.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl describe <resource>",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "kubectl get can return full detail with output flags; distinguish human-readable description. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 284,
+      "changes": {
+        "question": "Which command requests verbose readiness checks from the Kubernetes API server?",
+        "explanation": "kubectl get --raw='/readyz?verbose' requests the API server’s readiness checks, including configured internal checks and dependencies. It does not replace health checks for every scheduler, controller, kubelet, or application. The legacy ComponentStatus API is deprecated.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl get --raw='/readyz?verbose'",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "readyz reports API-server readiness, not comprehensive cluster component health. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/using-api/health-checks/",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 285,
+      "changes": {
+        "question": "Which command displays a compact table of all registered nodes, including their Ready or NotReady status?",
+        "explanation": "kubectl get nodes displays a compact node-status table. kubectl describe nodes also provides conditions and events, but in a detailed description rather than the requested summary table.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl get nodes",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "describe nodes also checks conditions; original generic wording ambiguous. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 286,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl get pod <pod-name> -o yaml",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 287,
+      "changes": {
+        "question": "Which dedicated kubectl subcommand displays recent events and supports event-focused options such as --for and --types?",
+        "explanation": "kubectl events is the dedicated event command. kubectl get events and kubectl describe events are also valid ways to inspect Event resources. The dedicated command provides convenient filtering and watch options; kubectl list events is not built-in, and kubectl get logs is not the Pod log command.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl events",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "get events and describe events are valid; events is dedicated command, not uniquely valid/latest-recommended. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_events/",
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 288,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl get nodes",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 289,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kube-bench",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 290,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: HorizontalPodAutoscaler",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 291,
+      "changes": {
+        "explanation": "kubectl describe node <node-name> produces a human-readable description including conditions, capacity, allocations and events. kubectl get node normally shows a summary table, but -o yaml or -o json can return the complete API object. Pod logs are a separate resource-specific operation.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl describe node <node-name>",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "kubectl get node NAME can return detailed API data with output flags; clarify default format. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/",
+        "https://kubernetes.io/docs/reference/kubectl/quick-reference/",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 292,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: --dry-run=client -o yaml",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 293,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl apply -f deployment.yaml",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 294,
+      "changes": {
+        "question": "Which listed OpenSSL command directly generates only a 2048-bit RSA private key in 'user.key', without also requesting a CSR?",
+        "explanation": "openssl genrsa -out user.key 2048 generates the requested private key. openssl req -newkey rsa:2048 also generates a key, but additionally creates a certificate signing request, which the question excludes. openssl rsa processes an existing key; kubectl create secret tls does not generate one. SSH and TLS workflows use different key encodings and tooling.",
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        },
+        "key_takeaways": [
+          "Exam Anchor: openssl genrsa -out user.key 2048",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ]
+      },
+      "reason": "req -newkey also generates a valid RSA key; original question had multiple correct possibilities. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://docs.openssl.org/master/man1/openssl-genrsa/",
+        "https://docs.openssl.org/master/man1/openssl-req/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 295,
+      "changes": {
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl config set-credentials alice --client-certificate=alice.crt --client-key=alice.key",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ]
+      },
+      "reason": "Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 296,
+      "changes": {
+        "question": "On a Linux distribution providing both command names, which commands report loaded AppArmor profiles and their enforcement modes? (Select all that apply)",
+        "explanation": "aa-status reports loaded AppArmor profiles and confinement state; apparmor_status is a compatibility command name on distributions that provide it. aa-enforce changes profile mode. apparmor_parser -L sets the profile cache location and requires an argument; it does not list loaded profiles. systemctl status apparmor reports service state rather than serving as the profile-listing interface.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchors (2 correct): sudo apparmor_status • sudo aa-status",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "apparmor_parser -L sets cache location, not a load/list command. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://manpages.debian.org/testing/apparmor/aa-status.8.en.html",
+        "https://manpages.debian.org/testing/apparmor/apparmor_parser.8.en.html",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 297,
+      "changes": {
+        "question": "In current Kubernetes, how can you set a default AppArmor profile for every container in a Pod, assuming no container-level override?",
+        "options": [
+          "Set spec.securityContext.appArmorProfile in the Pod",
+          "Set the profile only in Deployment metadata",
+          "Add appArmorProfile directly beside the container image field",
+          "Set spec.serviceAccountName to the profile name",
+          "Use a ConfigMap label to enable the profile"
+        ],
+        "correct_answers": [
+          0
+        ],
+        "question_type": "single-choice",
+        "explanation": "Set spec.securityContext.appArmorProfile to establish the Pod default. A container’s securityContext.appArmorProfile overrides that default. A Localhost profile must be preloaded on the node. The old per-container annotation API is deprecated.",
+        "key_takeaways": [
+          "Exam Anchor: Set spec.securityContext.appArmorProfile in the Pod",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ],
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        }
+      },
+      "reason": "Current PodSecurityContext supports appArmorProfile; deprecated annotations are not preferred and original options were wrong. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://kubernetes.io/docs/tutorials/security/apparmor/",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 298,
+      "changes": {
+        "question": "Which built-in Kubernetes API object requests issuance of an X.509 certificate from a named signer?",
+        "explanation": "CertificateSigningRequest in certificates.k8s.io is the built-in request resource. spec.request contains a PEM-encoded PKCS#10 request, represented as base64 in YAML/JSON, and spec.signerName identifies the signer. Approval and issuance are distinct. Products such as cert-manager can add other certificate-related resource kinds using CRDs.",
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        },
+        "key_takeaways": [
+          "Exam Anchor: CertificateSigningRequest",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ]
+      },
+      "reason": "CertificateRequest/Certificate may exist as CRDs, so scope to built-in API. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 299,
+      "changes": {
+        "explanation": "kubectl certificate approve <csr-name> marks an eligible CSR approved, subject to authorization. A configured signer must still process it and issue a certificate. Approval alone does not guarantee issuance or replace the signer’s validation.",
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        },
+        "key_takeaways": [
+          "Exam Anchor: kubectl certificate approve <csr-name>",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ]
+      },
+      "reason": "Approving a CSR and signing it are distinct operations and approval does not instruct a signer to approve. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 300,
+      "changes": {
+        "question": "Which listed netstat invocation filters to listening TCP and UDP sockets and includes numeric addresses plus process IDs/names?",
+        "explanation": "sudo netstat -tulpn uses -t for TCP, -u for UDP, -l for listening/bound sockets, -p for PID/program information, and -n for numeric output. lsof -i can also show network sockets and process IDs but is not the requested netstat invocation. ss is a modern alternative, commonly ss -tulpn; the offered ss command lacks -p.",
+        "yaml_diff": {
+          "title": "Ingress TLS Configuration (Spec Fragment)",
+          "insecure": "# No TLS configuration for api.example.com",
+          "secure": "spec:\n  tls:\n    - hosts: [\"api.example.com\"]\n      secretName: api-tls-cert\n  rules:\n    - host: api.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: api\n                port:\n                  number: 80\n# Configure the ingress controller separately to require HTTPS redirects."
+        },
+        "diagram_caption": "Configure TLS at the gateway and, where required, independently protect gateway-to-backend traffic.",
+        "diagram_mermaid": "flowchart LR\n    Client[\"Client\"] -->|\"HTTPS (Configured TLS)\"| GW[\"Ingress / Gateway API\"]\n    GW -->|\"Configured Backend TLS/mTLS\"| Svc[\"Internal Service\"]\n    Svc --> Pod[\"Backend Pod\"]"
+      },
+      "reason": "lsof -i also includes listening sockets and PIDs; specify netstat filtering to disambiguate. The original Ingress rule lacked required routing fields; TLS configuration alone does not guarantee redirect or backend mTLS.",
+      "source_urls": [
+        "https://man7.org/linux/man-pages/man8/netstat.8.html",
+        "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+      ]
+    },
+    {
+      "id": 301,
+      "changes": {
+        "question": "Which command sends the default SIGTERM termination request to one process identified by PID?",
+        "explanation": "sudo kill <pid> sends SIGTERM by default. A process may catch or ignore SIGTERM, so sending it does not guarantee immediate termination. A supervisor may also restart the process. killall selects by process name; disabling a service changes startup behavior without necessarily stopping it.",
+        "yaml_diff": {
+          "title": "Ingress TLS Configuration (Spec Fragment)",
+          "insecure": "# No TLS configuration for api.example.com",
+          "secure": "spec:\n  tls:\n    - hosts: [\"api.example.com\"]\n      secretName: api-tls-cert\n  rules:\n    - host: api.example.com\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: api\n                port:\n                  number: 80\n# Configure the ingress controller separately to require HTTPS redirects."
+        },
+        "diagram_caption": "Configure TLS at the gateway and, where required, independently protect gateway-to-backend traffic.",
+        "diagram_mermaid": "flowchart LR\n    Client[\"Client\"] -->|\"HTTPS (Configured TLS)\"| GW[\"Ingress / Gateway API\"]\n    GW -->|\"Configured Backend TLS/mTLS\"| Svc[\"Internal Service\"]\n    Svc --> Pod[\"Backend Pod\"]"
+      },
+      "reason": "SIGTERM requests termination; a process may handle/ignore it and a service manager can restart it. The original Ingress rule lacked required routing fields; TLS configuration alone does not guarantee redirect or backend mTLS.",
+      "source_urls": [
+        "https://man7.org/linux/man-pages/man1/kill.1.html",
+        "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+      ]
+    },
+    {
+      "id": 302,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Legacy Kyverno ClusterPolicy for Image Verification",
+          "insecure": "# Cluster pulls any unverified image from public registries",
+          "secure": "# ClusterPolicy is deprecated in newer Kyverno releases; prefer the\n# ImageValidatingPolicy API for new deployments. Replace key material.\napiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: verify-image-signatures\nspec:\n  validationFailureAction: Enforce # Legacy setting; check installed version.\n  rules:\n    - name: check-cosign\n      match:\n        any:\n          - resources:\n              kinds: [\"Pod\"]\n      verifyImages:\n        - imageReferences: [\"registry.corp.io/*\"]\n          required: true\n          verifyDigest: true\n          attestors:\n            - entries:\n                - keys:\n                    publicKeys: |\n                      -----BEGIN PUBLIC KEY-----\n                      REPLACE_WITH_VALID_PUBLIC_KEY\n                      -----END PUBLIC KEY-----\n# Set enforcement according to the installed Kyverno version."
+        }
+      },
+      "reason": "Kyverno ClusterPolicy is now deprecated, sample contains placeholder key material and needs version-specific enforcement configuration.",
+      "source_urls": [
+        "https://kyverno.io/docs/policy-types/cluster-policy/verify-images/"
+      ]
+    },
+    {
+      "id": 303,
+      "changes": {
+        "explanation": "apt list --installed lists installed packages known to the Debian package database. It can include packages installed through dpkg or another APT frontend. dpkg -l is another valid package-listing interface, but is not an apt subcommand; the other listed tools belong to other package systems.",
+        "yaml_diff": {
+          "title": "Illustrative Legacy Kyverno ClusterPolicy for Image Verification",
+          "insecure": "# Cluster pulls any unverified image from public registries",
+          "secure": "# ClusterPolicy is deprecated in newer Kyverno releases; prefer the\n# ImageValidatingPolicy API for new deployments. Replace key material.\napiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: verify-image-signatures\nspec:\n  validationFailureAction: Enforce # Legacy setting; check installed version.\n  rules:\n    - name: check-cosign\n      match:\n        any:\n          - resources:\n              kinds: [\"Pod\"]\n      verifyImages:\n        - imageReferences: [\"registry.corp.io/*\"]\n          required: true\n          verifyDigest: true\n          attestors:\n            - entries:\n                - keys:\n                    publicKeys: |\n                      -----BEGIN PUBLIC KEY-----\n                      REPLACE_WITH_VALID_PUBLIC_KEY\n                      -----END PUBLIC KEY-----\n# Set enforcement according to the installed Kyverno version."
+        }
+      },
+      "reason": "APT lists installed dpkg-managed packages, not only packages originally installed through apt. Kyverno ClusterPolicy is now deprecated, sample contains placeholder key material and needs version-specific enforcement configuration.",
+      "source_urls": [
+        "https://manpages.debian.org/testing/apt/apt.8.en.html",
+        "https://kyverno.io/docs/policy-types/cluster-policy/verify-images/"
+      ]
+    },
+    {
+      "id": 304,
+      "changes": {
+        "question": "Which strace option prints per-system-call summary statistics on exit, including call counts and system CPU time by default?",
+        "explanation": "strace -c suppresses the usual per-call trace and reports aggregate counts, errors, and system CPU time per syscall. Use -w with summary mode for wall-clock duration. -p attaches to a PID, -t adds timestamps, and -s controls string length; those do not request summary statistics.",
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: -c",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "strace -c summarizes system CPU time by default, not elapsed syscall time. Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://man7.org/linux/man-pages/man1/strace.1.html",
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 305,
+      "changes": {
+        "yaml_diff": {
+          "title": "Illustrative Falco Rule for Shell Process Execution",
+          "insecure": "# No runtime monitoring: attacker runs /bin/sh inside pod undetected",
+          "secure": "- rule: Shell process in container\n  desc: Detect a shell process started in a container\n  condition: >\n    spawned_process and container and\n    proc.name in (bash, sh, zsh, ash)\n  output: \"Shell process in container (container=%container.id command=%proc.cmdline)\"\n  priority: WARNING\n# Requires the standard spawned_process and container macros.\n# Add a terminal condition if interactive shells specifically are required."
+        },
+        "key_takeaways": [
+          "Exam Anchor: strace -p 1234",
+          "Three pillars of observability: Logs, Metrics, and Traces — plus eBPF syscall monitoring for runtime security.",
+          "Forward logs promptly to a protected off-node backend to reduce the risk of local evidence loss; protect the backend and forwarding path too."
+        ]
+      },
+      "reason": "Original rule detects shell execution, not specifically an interactive terminal; Kubernetes output fields require enrichment. Off-node forwarding is not an absolute anti-tampering guarantee.",
+      "source_urls": [
+        "https://falco.org/docs/reference/rules/default-macros/",
+        "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+      ]
+    },
+    {
+      "id": 306,
+      "changes": {
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        },
+        "key_takeaways": [
+          "Exam Anchor: sha256sum /usr/bin/kubelet",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ]
+      },
+      "reason": "Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 307,
+      "changes": {
+        "options": [
+          "To ensure they are the latest version",
+          "To check downloaded bytes against a trusted expected digest for integrity",
+          "To improve their performance",
+          "To check for syntax errors",
+          "To enable automatic updates"
+        ],
+        "explanation": "Comparing a computed digest with a trusted expected digest detects corrupted or changed bytes. The trustworthiness of that expected digest matters: an attacker who can replace both the binary and checksum can make them match. Publisher authenticity requires a trusted distribution channel and, where available, signature or attestation verification.",
+        "key_takeaways": [
+          "Exam Anchor: To check downloaded bytes against a trusted expected digest for integrity",
+          "kubeadm normally manages distinct trust material for cluster, etcd and front-proxy communication; other distributions can differ.",
+          "Never leave private keys (`ca.key`) with broad file permissions; rotate certificates before expiration."
+        ],
+        "diagram_caption": "Example kubeadm PKI: separate certificate authorities support authenticated TLS for API clients, etcd, and aggregation.",
+        "diagram_mermaid": "flowchart TD\n    CA[\"Kubernetes Root CA (/etc/kubernetes/pki/ca.crt)\"] --> API[\"apiserver.crt\"]\n    CA --> Kubelet[\"kubelet-client.crt\"]\n    CA --> Admin[\"admin.conf client (kubeadm:cluster-admins)\"]\n    EtcdCA[\"etcd CA\"] --> EtcdCert[\"etcd server & peer certs\"]\n    FPCA[\"front-proxy CA\"] --> Agg[\"Aggregation Layer\"]",
+        "yaml_diff": {
+          "title": "Inspect & Rotate Cluster Certificates with kubeadm",
+          "insecure": "# Expired certificates can disrupt authenticated component communication",
+          "secure": "# kubeadm-managed certificates, using locally managed CA keys\nkubeadm certs check-expiration\nkubeadm certs renew all\n# Repeat on each control-plane node as applicable.\n# Restart affected static Pods to load renewed certificates.\n# Update copied admin kubeconfigs; kubelet client rotation is separate."
+        }
+      },
+      "reason": "A bare checksum establishes integrity against a trusted value, not independent publisher authenticity. Modern kubeadm admin group differs from system:masters; not every component pair uses mutual TLS, and renewal needs reload.",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/",
+        "https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/",
+        "https://kubernetes.io/docs/reference/setup-tools/kubeadm/implementation-details/"
+      ]
+    },
+    {
+      "id": 308,
+      "changes": {
+        "explanation": "A service mesh is an infrastructure layer for managing service-to-service communication, including configurable traffic policies, security and telemetry. Implementations can use sidecar proxies or sidecarless/ambient data planes. Capabilities and application instrumentation requirements depend on the implementation and enabled features.",
+        "diagram_title": "Example Istio Sidecar mTLS Architecture",
+        "diagram_caption": "Example sidecar data plane: configured workload identity, mutual TLS, and HTTP authorization policies.",
+        "key_takeaways": [
+          "Exam Anchor: An infrastructure layer for handling service-to-service communication",
+          "A configured service mesh can provide workload identity, mTLS and traffic policy; exact capabilities depend on its implementation and data plane.",
+          "Complement L3/L4 NetworkPolicies with L7 Service Mesh policies for defense in depth."
+        ]
+      },
+      "reason": "Service meshes need not use per-Pod sidecars; modern Istio supports ambient mode. Mesh capabilities are implementation-specific; Istio AuthorizationPolicy is not a generic API shared by every listed mesh.",
+      "source_urls": [
+        "https://istio.io/latest/docs/overview/dataplane-modes/",
+        "https://istio.io/latest/docs/reference/config/security/authorization-policy/"
+      ]
+    },
+    {
+      "id": 309,
+      "changes": {
+        "explanation": "A properly configured service mesh can supply traffic telemetry, offload networking concerns and protect communication with mTLS and authorization policies. Feature coverage depends on the data plane and configuration; end-to-end distributed traces may still require application context propagation. Meshes introduce operational complexity and some overhead, so neither zero expertise nor a fixed significant latency cost is guaranteed.",
+        "diagram_title": "Example Istio Sidecar mTLS Architecture",
+        "diagram_caption": "Example sidecar data plane: configured workload identity, mutual TLS, and HTTP authorization policies.",
+        "key_takeaways": [
+          "Exam Anchors (3 correct): Built-in observability through metrics, logs, and traces • Simplifies application code by offloading cross-cutting concerns • Enhanced security through mutual TLS encryption",
+          "A configured service mesh can provide workload identity, mTLS and traffic policy; exact capabilities depend on its implementation and data plane.",
+          "Complement L3/L4 NetworkPolicies with L7 Service Mesh policies for defense in depth."
+        ]
+      },
+      "reason": "mTLS and telemetry benefits depend on configuration; tracing requires context propagation and observability is not comprehensive by default. Mesh capabilities are implementation-specific; Istio AuthorizationPolicy is not a generic API shared by every listed mesh.",
+      "source_urls": [
+        "https://istio.io/latest/docs/overview/dataplane-modes/",
+        "https://istio.io/latest/docs/reference/config/security/authorization-policy/"
+      ]
+    }
+  ],
+  "limitations": [
+    "Primary documentation and command references were used for factual review. Illustrative policies with placeholder keys require installed-version validation before execution. No live cluster or Falco/Kyverno environment was available, so snippets were not integration-tested.",
+    "Coverage status corrected includes factual fixes to repeated enrichment even when the core selected answer was already right. Existing legacy source URLs were not exhaustively link-checked."
+  ]
+}

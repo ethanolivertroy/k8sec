@@ -271,7 +271,7 @@ cat > "$OUT_DIR/index.html" <<HTML
     <div class="card">
       <div class="badge">k8sec.dev · Kubernetes Security Atlas</div>
       <h1>Kube-Kats Field Manual</h1>
-      <p id="status">Unfolding 310 KCSA drills, diagrams &amp; Kube-Kat comics…</p>
+      <p id="status">Unfolding 367 KCSA drills, diagrams &amp; Kube-Kat comics…</p>
       <div id="error" class="err" hidden></div>
     </div>
   </div>

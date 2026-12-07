@@ -373,7 +373,7 @@ fn visual_page(
                         s.zoomed_mermaid = Some((zoom_title.clone(), zoom_src.clone()));
                     },
                 ))
-                .child(paper_secondary_btn("ATLAS ↗", t, move |s: &mut AppState| {
+                .child(paper_secondary_btn("STUDY GUIDE ↗", t, move |s: &mut AppState| {
                     s.open_atlas_chapter(&atlas_id);
                 })),
         );

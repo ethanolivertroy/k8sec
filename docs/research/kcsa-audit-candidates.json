@@ -1,0 +1,721 @@
+{
+  "scope": "64 existing candidates plus 20 new documentation-based candidates",
+  "checked_on": "2026-11-28",
+  "basis": "Primary documentation reviewed by topic; each row identifies supporting references. Scenario answers assume the stated prerequisites and do not guarantee universal security.",
+  "corrections": [
+    {
+      "id": "kcsa-candidate-014",
+      "changes": {
+        "question": "A user lacks get permission on Secrets but has list permission on Secrets in the same namespace. Are Secret values protected from this user?"
+      },
+      "reason": "Use missing permission rather than an explicit deny; RBAC has additive grants and no deny rules."
+    },
+    {
+      "id": "kcsa-candidate-016",
+      "changes": {
+        "question": "An RBAC role permits all verbs on all resources within its specified API groups. Why can adding a new resource type within those groups expand this role\u2019s access?"
+      },
+      "reason": "Make API-group scope explicit; a resource wildcard does not automatically match an unlisted API group."
+    },
+    {
+      "id": "kcsa-candidate-039",
+      "changes": {
+        "question": "Admission checks verify image signatures. A Pod using an approved image requests privileged container execution. What additional control addresses this request?"
+      },
+      "reason": "Privileged execution is requested by the Pod/container configuration, not by the image artifact itself."
+    }
+  ],
+  "coverage": [
+    {
+      "id": "kcsa-candidate-001",
+      "status": "verified",
+      "learning_objective": "Understand additive network policy rules",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-002",
+      "status": "verified",
+      "learning_objective": "Preserve required DNS access",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-003",
+      "status": "verified",
+      "learning_objective": "Identify network policy enforcement prerequisites",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-004",
+      "status": "verified",
+      "learning_objective": "Evaluate ingress and egress together",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-005",
+      "status": "verified",
+      "learning_objective": "Understand combined peer selectors",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-006",
+      "status": "verified",
+      "learning_objective": "Distinguish network filtering from encryption",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-007",
+      "status": "verified",
+      "learning_objective": "Prefer time-limited workload credentials",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/service-accounts/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-008",
+      "status": "verified",
+      "learning_objective": "Understand projected token rotation",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/service-accounts/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-009",
+      "status": "verified",
+      "learning_objective": "Validate intended token audiences",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/service-accounts/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-010",
+      "status": "verified",
+      "learning_objective": "Scope cross-namespace RBAC access",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/service-accounts/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-011",
+      "status": "verified",
+      "learning_objective": "Distinguish warning from enforcement",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-012",
+      "status": "verified",
+      "learning_objective": "Understand Pod admission for workload controllers",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-013",
+      "status": "verified",
+      "learning_objective": "Apply least privilege within a namespace",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-014",
+      "status": "corrected",
+      "learning_objective": "Recognize sensitive read permissions",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-015",
+      "status": "verified",
+      "learning_objective": "Recognize indirect access through workloads",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-016",
+      "status": "corrected",
+      "learning_objective": "Understand wildcard permission risks",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-017",
+      "status": "verified",
+      "learning_objective": "Review permissions over time",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-018",
+      "status": "verified",
+      "learning_objective": "Distinguish encoding from encryption",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-019",
+      "status": "verified",
+      "learning_objective": "Limit exposure within a Pod",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-020",
+      "status": "verified",
+      "learning_objective": "Protect credentials after retrieval",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-021",
+      "status": "verified",
+      "learning_objective": "Understand external secret stores",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-022",
+      "status": "verified",
+      "learning_objective": "Use namespace boundaries for differing trust levels",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-023",
+      "status": "verified",
+      "learning_objective": "Understand container-level security settings",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-024",
+      "status": "verified",
+      "learning_objective": "Identify syscall filtering",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-025",
+      "status": "verified",
+      "learning_objective": "Choose a runtime-provided seccomp profile",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-026",
+      "status": "verified",
+      "learning_objective": "Understand custom profile prerequisites",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-027",
+      "status": "verified",
+      "learning_objective": "Distinguish filesystem group from process UID",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-028",
+      "status": "verified",
+      "learning_objective": "Understand encryption migration",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-029",
+      "status": "verified",
+      "learning_objective": "Understand transparent decryption",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-030",
+      "status": "verified",
+      "learning_objective": "Distinguish API storage from application storage",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-031",
+      "status": "verified",
+      "learning_objective": "Understand encryption configuration order",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-032",
+      "status": "verified",
+      "learning_objective": "Protect encryption key material",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-033",
+      "status": "verified",
+      "learning_objective": "Distinguish provider and customer responsibilities",
+      "source_urls": [
+        "https://aws.amazon.com/compliance/shared-responsibility-model/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-034",
+      "status": "verified",
+      "learning_objective": "Identify customer configuration responsibilities",
+      "source_urls": [
+        "https://aws.amazon.com/compliance/shared-responsibility-model/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-035",
+      "status": "verified",
+      "learning_objective": "Distinguish image authenticity from vulnerability status",
+      "source_urls": [
+        "https://docs.sigstore.dev/cosign/verifying/verify/",
+        "https://kubernetes.io/docs/concepts/security/security-checklist/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-036",
+      "status": "verified",
+      "learning_objective": "Separate registry pull and push permissions",
+      "source_urls": [
+        "https://docs.docker.com/docker-hub/repos/manage/access/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-037",
+      "status": "verified",
+      "learning_objective": "Recognize ongoing dependency management",
+      "source_urls": [
+        "https://docs.docker.com/build/building/best-practices/",
+        "https://kubernetes.io/docs/concepts/security/security-checklist/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-038",
+      "status": "verified",
+      "learning_objective": "Connect base-image maintenance to deployed artifacts",
+      "source_urls": [
+        "https://docs.docker.com/build/building/best-practices/",
+        "https://kubernetes.io/docs/concepts/security/security-checklist/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-039",
+      "status": "corrected",
+      "learning_objective": "Apply independent controls for independent risks",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/pod-security-admission/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-040",
+      "status": "verified",
+      "learning_objective": "Choose enforcement for custom workload requirements",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/pod-security-admission/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-041",
+      "status": "verified",
+      "learning_objective": "Understand the limits of namespace separation",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-042",
+      "status": "verified",
+      "learning_objective": "Limit lateral movement",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+        "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-043",
+      "status": "verified",
+      "learning_objective": "Distinguish request filtering from secure application code",
+      "source_urls": [
+        "https://community.owasp.org/Web_Application_Firewall"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-044",
+      "status": "verified",
+      "learning_objective": "Identify controls at the container layer",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-045",
+      "status": "verified",
+      "learning_objective": "Distinguish resource isolation from resource limits",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-046",
+      "status": "verified",
+      "learning_objective": "Recognize the shared-kernel boundary",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/",
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-047",
+      "status": "verified",
+      "learning_objective": "Secure direct node API access independently",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/security-checklist/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-048",
+      "status": "verified",
+      "learning_objective": "Understand the limits of vulnerability scanning",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/security-checklist/",
+        "https://kubernetes.io/docs/concepts/security/controlling-access/",
+        "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-049",
+      "status": "verified",
+      "learning_objective": "Treat kubeconfig as executable trust input",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/",
+        "https://kubernetes.io/docs/reference/access-authn-authz/authentication/#client-go-credential-plugins"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-050",
+      "status": "verified",
+      "learning_objective": "Protect control-plane identities",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/controlling-access/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-051",
+      "status": "verified",
+      "learning_objective": "Understand security consequences of a Pod boundary",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/workloads/pods/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-052",
+      "status": "verified",
+      "learning_objective": "Evaluate additive RBAC grants",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-053",
+      "status": "verified",
+      "learning_objective": "Distinguish identity checks from permission checks",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/controlling-access/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-054",
+      "status": "verified",
+      "learning_objective": "Separate a policy standard from its enforcement",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-055",
+      "status": "verified",
+      "learning_objective": "Investigate controller-backed persistence",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-056",
+      "status": "verified",
+      "learning_objective": "Recognize credential theft from a compromised workload",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/service-accounts/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-057",
+      "status": "verified",
+      "learning_objective": "Understand the scope of resource limits",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-058",
+      "status": "verified",
+      "learning_objective": "Use a component inventory during vulnerability response",
+      "source_urls": [
+        "https://www.cisa.gov/sites/default/files/2024-10/SBOM%20Framing%20Software%20Component%20Transparency%202024.pdf",
+        "https://tools.spdx.org/app/about/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-059",
+      "status": "verified",
+      "learning_objective": "Use build provenance to investigate artifact origin",
+      "source_urls": [
+        "https://slsa.dev/spec/v1.2/provenance"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-060",
+      "status": "verified",
+      "learning_objective": "Combine artifact assessment with behavioral detection",
+      "source_urls": [
+        "https://falco.org/docs/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-061",
+      "status": "verified",
+      "learning_objective": "Separate secure transport from service authorization",
+      "source_urls": [
+        "https://istio.io/latest/docs/concepts/security/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-062",
+      "status": "verified",
+      "learning_objective": "Interpret a hardening assessment within its scope",
+      "source_urls": [
+        "https://www.cisecurity.org/benchmark/kubernetes"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-063",
+      "status": "verified",
+      "learning_objective": "Recognize governance in NIST CSF 2.0",
+      "source_urls": [
+        "https://www.nist.gov/news-events/news/2024/02/nist-releases-version-20-landmark-cybersecurity-framework"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-064",
+      "status": "verified",
+      "learning_objective": "Distinguish supply-chain assurance from runtime hardening",
+      "source_urls": [
+        "https://slsa.dev/spec/v1.2/about"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-065",
+      "status": "verified",
+      "learning_objective": "Protect confidential request bodies",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-066",
+      "status": "verified",
+      "learning_objective": "Evaluate audit policy rule order",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-067",
+      "status": "verified",
+      "learning_objective": "Distinguish operational Events from audit history",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-068",
+      "status": "verified",
+      "learning_objective": "Understand fail-closed admission",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-069",
+      "status": "verified",
+      "learning_objective": "Distinguish webhook errors from explicit rejections",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-070",
+      "status": "verified",
+      "learning_objective": "Distinguish mutation from validation",
+      "source_urls": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-071",
+      "status": "verified",
+      "learning_objective": "Limit API object proliferation",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-072",
+      "status": "verified",
+      "learning_objective": "Supply default resource requirements",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-073",
+      "status": "verified",
+      "learning_objective": "Understand quota changes and existing workloads",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-074",
+      "status": "verified",
+      "learning_objective": "Understand namespace quota scope",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-075",
+      "status": "verified",
+      "learning_objective": "Recognize Secret subPath refresh limits",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/configuration/secret/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-076",
+      "status": "verified",
+      "learning_objective": "Plan immutable Secret rotation",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/configuration/secret/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-077",
+      "status": "verified",
+      "learning_objective": "Account for eventual credential projection",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/configuration/secret/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-078",
+      "status": "verified",
+      "learning_objective": "Evaluate ServiceAccount token mount precedence",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/service-accounts/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-079",
+      "status": "verified",
+      "learning_objective": "Understand user namespace UID mappings",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-080",
+      "status": "verified",
+      "learning_objective": "Recognize privileged-mode overrides",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-081",
+      "status": "verified",
+      "learning_objective": "Distinguish AppArmor observation from blocking",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-082",
+      "status": "verified",
+      "learning_objective": "Understand toleration semantics",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-083",
+      "status": "verified",
+      "learning_objective": "Combine controls for dedicated placement",
+      "source_urls": [
+        "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/"
+      ]
+    },
+    {
+      "id": "kcsa-candidate-084",
+      "status": "verified",
+      "learning_objective": "Understand root filesystem scope",
+      "source_urls": [
+        "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+      ]
+    }
+  ]
+}

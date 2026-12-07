@@ -1,30 +1,24 @@
 use crate::art::art;
 use crate::atlas::{ATLAS_CHAPTERS, find_chapter};
-use crate::memes::comic_for_atlas;
+use crate::memes::{comic_for_atlas, diagram_for_atlas};
 use crate::paper::{PaperIconKind, cut_paper_icon, neatline_rule};
 use crate::state::AppState;
 use crate::theme::{PaperExt, WorkbenchTheme, italic_num, serif, small_caps};
 use crate::ui::{LayoutCtx, paper_primary_btn, paper_secondary_btn, paper_stamp};
 use rune::{El, ScrollSpec, SurfaceFit, col, el, row, text};
-use rune_kit::markdown::MarkdownStyle;
 use rune_kit::{Kit, Markdown};
 
-/// Papercraft Architecture Atlas — open field guide with chapter index sheets and full Mermaid diagrams.
+/// Papercraft Study Guides — open field guide with chapter index sheets, Kube-Kat comics, and Eraser diagrams.
 pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
     let chapter = find_chapter(&s.atlas_chapter_id);
-    let md_style = MarkdownStyle::from_kit(k);
     let side_rail = ly.width >= 1020.0;
     let compact = ly.is_compact();
 
-    let diagram_el =
-        rune_kit::mermaid::render(chapter.diagram_mermaid, &md_style).unwrap_or_else(|| {
-            text(chapter.diagram_mermaid)
-                .font(serif(12.5, 400.0))
-                .color(t.ink_muted)
-        });
-
-    let zoom_title = chapter.title.to_string();
-    let zoom_src = chapter.diagram_mermaid.to_string();
+    let diag_key = diagram_for_atlas(chapter.id);
+    let diag_title = chapter.title.to_string();
+    let diag_sub = chapter.subtitle.to_string();
+    let diag_title_btn = diag_title.clone();
+    let diag_sub_btn = diag_sub.clone();
     let drill_domain = chapter.domain;
 
     let comic = comic_for_atlas(chapter.id);
@@ -38,6 +32,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
         (ly.width - ly.page_px() * 2.0 - ly.card_pad() * 2.0 - 8.0).clamp(240.0, 680.0)
     };
     let comic_h = avail_w * (9.0 / 16.0);
+    let diag_h = avail_w * 0.54;
 
     let title_block = col()
         .grow(1.0)
@@ -68,7 +63,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
     let action_btns = row()
         .gap(8.0)
         .child(paper_secondary_btn("ZOOM", t, move |s: &mut AppState| {
-            s.zoomed_mermaid = Some((zoom_title.clone(), zoom_src.clone()));
+            s.zoomed_comic = Some((diag_title_btn.clone(), diag_sub_btn.clone(), diag_key));
         }))
         .child(paper_primary_btn(
             "DRILL DOMAIN",
@@ -148,7 +143,46 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
                 ),
         )
         .child(neatline_rule(t))
-        .child(col().w_full().items_center().child(diagram_el))
+        .child(
+            col()
+                .w_full()
+                .gap(8.0)
+                .child(
+                    row()
+                        .w_full()
+                        .gap(8.0)
+                        .justify_between()
+                        .center_y()
+                        .child(
+                            text("ARCHITECTURE DIAGRAM")
+                                .font(small_caps(9.5))
+                                .color(t.teal)
+                                .grow(1.0)
+                                .min_w(0.0),
+                        )
+                        .child(
+                            text(if compact { "Tap to zoom" } else { "Click to zoom" })
+                                .font(italic_num(11.0, 500.0))
+                                .color(t.ink_muted),
+                        ),
+                )
+                .child(
+                    col()
+                        .w_full()
+                        .items_center()
+                        .paper_tile_press()
+                        .on_press(move |s: &mut AppState| {
+                            s.zoomed_comic =
+                                Some((diag_title.clone(), diag_sub.clone(), diag_key));
+                        })
+                        .child(
+                            el().w(avail_w)
+                                .h(diag_h)
+                                .radius(5.0)
+                                .pixels_fit(art().get(diag_key), SurfaceFit::Fit),
+                        ),
+                ),
+        )
         .child(neatline_rule(t))
         .child(
             Markdown::new(chapter.deep_dive_markdown)
@@ -172,7 +206,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
                     .pb(4.0)
                     .child(cut_paper_icon(PaperIconKind::Compass, t.teal, t, 20.0))
                     .child(
-                        text("ATLAS CHAPTERS")
+                        text("STUDY GUIDES")
                             .font(small_caps(10.5))
                             .color(t.ink_muted),
                     ),
@@ -259,7 +293,7 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
                     .center_y()
                     .child(cut_paper_icon(PaperIconKind::Compass, t.teal, t, 18.0))
                     .child(
-                        text("ATLAS CHAPTERS")
+                        text("STUDY GUIDES")
                             .font(small_caps(10.0))
                             .color(t.ink_muted),
                     ),

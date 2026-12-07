@@ -311,7 +311,7 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> El {
             Screen::Practice,
         ))
         .child(nav_tab(
-            "ATLAS",
+            "GUIDES",
             PaperIconKind::Compass,
             s.screen == Screen::Atlas,
             Screen::Atlas,

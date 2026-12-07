@@ -12,7 +12,7 @@ Part of the [**k8sec.dev**](../../README.md) monorepo. Built in Rust with [Rune]
 
 ## Highlights
 
-- **310 KCSA Practice Questions** across all **6 official exam domains** and **47 subdomains**, weighted to match the real KCSA blueprint.
+- **367 KCSA Practice Questions** across all **6 official exam domains** and **44 blueprint subdomains**, weighted to match the real KCSA blueprint.
 - **Visual Understanding on Every Single Question**:
   - **GPU-Rendered Mermaid Diagrams** showing the exact control-plane, admission, network, or supply-chain flow.
   - **Kube-Kat Manga 2-Panel Strips** mapped to every drill question so concepts stick (inspired by *Learn Kubernetes the Manga Way*).
@@ -91,7 +91,7 @@ From the monorepo root:
 # Run directly
 cargo run --release -p kube-kats
 
-# Run test suite (all 310 questions, comics & Mermaid diagrams)
+# Run test suite (all 367 questions, comics & Mermaid diagrams)
 cargo test -p kube-kats
 
 # Build a macOS .app + .dmg locally (add --install to copy to ~/Applications)

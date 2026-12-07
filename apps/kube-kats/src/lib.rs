@@ -120,17 +120,62 @@ mod tests {
     use crate::art::art;
     use crate::atlas::ATLAS_CHAPTERS;
     use crate::memes::{comic_for_atlas, comic_for_question};
-    use crate::model::load_question_bank;
+    use crate::model::{KCSA_DOMAINS, load_question_bank};
     use crate::theme::WorkbenchTheme;
     use rune_kit::markdown::MarkdownStyle;
+    use std::collections::HashSet;
 
     #[test]
-    fn all_310_questions_comics_and_atlas_diagrams_render_cleanly() {
+    fn every_question_has_named_references_in_its_deep_dive() {
+        for q in load_question_bank() {
+            assert!(!q.sources.is_empty(), "question {} has no references", q.id);
+            let markdown = q.rich_deep_dive_markdown();
+            for source in &q.sources {
+                assert!(
+                    !source.name.trim().is_empty() && source.url.starts_with("https://"),
+                    "question {} has an invalid reference",
+                    q.id
+                );
+                assert!(
+                    markdown.contains(&format!("[{}]({})", source.name, source.url)),
+                    "question {} reference is missing from its deep dive",
+                    q.id
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn all_questions_comics_and_atlas_diagrams_render_cleanly() {
         let bank = load_question_bank();
-        assert_eq!(bank.len(), 310, "expected all 310 KCSA questions");
+        assert_eq!(bank.len(), 367, "expected all 367 KCSA questions");
         let catalog = art();
 
+        let valid_domains: HashSet<&str> = KCSA_DOMAINS.iter().map(|d| d.name).collect();
+        let valid_atlas_ids: HashSet<&str> = ATLAS_CHAPTERS.iter().map(|c| c.id).collect();
+        let mut seen_ids = HashSet::new();
+
         for q in &bank {
+            assert!(seen_ids.insert(q.id), "duplicate question id {}", q.id);
+            assert!(
+                valid_domains.contains(q.domain.as_str()),
+                "question {} has non-blueprint domain '{}'",
+                q.id,
+                q.domain
+            );
+            assert!(
+                valid_atlas_ids.contains(q.atlas_topic_id.as_str()),
+                "question {} has invalid atlas_topic_id '{}'",
+                q.id,
+                q.atlas_topic_id
+            );
+            assert!(
+                !q.correct_answers.is_empty()
+                    && q.correct_answers.iter().all(|&i| i < q.options.len()),
+                "question {} has invalid correct_answers",
+                q.id
+            );
+
             let c = comic_for_question(q);
             assert!(
                 c.art_key.is_wide_comic(),

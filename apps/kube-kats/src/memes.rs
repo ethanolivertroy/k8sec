@@ -1,7 +1,7 @@
 use crate::model::Question;
 
 /// Authentic Kubernetes Security manga comics, Kube-Kat commentary, and witty exam-anchor quips!
-/// All 310 KCSA questions map cleanly to one of 10 illustrated 2-panel Kube-Kat manga comics.
+/// All 367 KCSA questions map cleanly to one of 10 illustrated 2-panel Kube-Kat manga comics.
 
 pub struct ComicStripInfo {
     pub id: &'static str,
@@ -27,6 +27,14 @@ pub enum ArtKey {
     ComicRuntimeIsolation,
     ComicThreatModel,
     ComicAuditCompliance,
+    DiagFourCs,
+    DiagApiPipeline,
+    DiagControlPlane,
+    DiagPodSecurity,
+    DiagRbac,
+    DiagNetworkMesh,
+    DiagThreatModel,
+    DiagSupplyChain,
 }
 
 impl ArtKey {
@@ -79,7 +87,7 @@ pub const COMIC_STRIPS: &[ComicStripInfo] = &[
     ComicStripInfo {
         id: "four-cs",
         title: "The 4C's of Cloud Native Security & Blocking IMDS",
-        domain: "Cloud Native Security",
+        domain: "Overview of Cloud Native Security",
         caption: "Security nests inward (Cloud → Cluster → Container → Code). Always block Pod egress to `169.254.169.254`!",
         punchline: "Hardening Code won't save you if a compromised Pod steals your Cloud IAM role from IMDS.",
         art_key: ArtKey::ComicFourCs,
@@ -87,7 +95,7 @@ pub const COMIC_STRIPS: &[ComicStripInfo] = &[
     ComicStripInfo {
         id: "supply-chain",
         title: "Supply Chain: Bloated :latest vs. Distroless + Cosign + SBOM",
-        domain: "Cloud Native Security",
+        domain: "Overview of Cloud Native Security",
         caption: "Scan with Trivy, build minimal distroless images, attach an SPDX/CycloneDX SBOM, sign with Cosign, and pin `@sha256`.",
         punchline: "Friends don't let friends deploy unsigned `:latest` images to production.",
         art_key: ArtKey::ComicSupplyChain,
@@ -95,7 +103,7 @@ pub const COMIC_STRIPS: &[ComicStripInfo] = &[
     ComicStripInfo {
         id: "runtime-isolation",
         title: "Shared Host Kernel (runc) vs. Sandboxed Runtimes (gVisor / Kata)",
-        domain: "Cloud Native Security",
+        domain: "Overview of Cloud Native Security",
         caption: "Standard containers share the host Linux kernel; RuntimeClass sandboxes (gVisor/Kata) + Seccomp add real isolation.",
         punchline: "Namespaces isolate visibility; cgroups cap resources; Seccomp & gVisor protect the kernel.",
         art_key: ArtKey::ComicRuntimeIsolation,
@@ -127,7 +135,7 @@ pub const COMIC_STRIPS: &[ComicStripInfo] = &[
     ComicStripInfo {
         id: "hardened-victory",
         title: "Passing `kubectl auth can-i` with Least Privilege",
-        domain: "Cloud Native Security",
+        domain: "Overview of Cloud Native Security",
         caption: "Distroless image, pinned SHA256 digest, encrypted etcd, Restricted PSA, and Default-Deny NetworkPolicy.",
         punchline: "Kube-Kat approves. Zero wildcards (`*`), zero `:latest` tags, zero regrets.",
         art_key: ArtKey::CatVictory,
@@ -141,7 +149,7 @@ pub fn find_comic(id: &str) -> &'static ComicStripInfo {
         .unwrap_or(&COMIC_STRIPS[0])
 }
 
-/// Maps EVERY SINGLE ONE of the 310 KCSA questions to its most relevant 2-panel Kube-Kat manga comic!
+/// Maps EVERY SINGLE ONE of the 367 KCSA questions to its most relevant 2-panel Kube-Kat manga comic!
 pub fn comic_for_question(q: &Question) -> &'static ComicStripInfo {
     let sub = q.subdomain.as_str();
     let q_lower = q.question.to_lowercase();
@@ -179,7 +187,7 @@ pub fn comic_for_question(q: &Question) -> &'static ComicStripInfo {
         | "Workload and Application Code Security" => find_comic("four-cs"),
 
         "Artifact Repository and Image Security"
-        | "Image Security"
+        | "Image Repository"
         | "Supply Chain Security"
         | "Supply Chain Compliance" => find_comic("supply-chain"),
 
@@ -188,7 +196,7 @@ pub fn comic_for_question(q: &Question) -> &'static ComicStripInfo {
         "Etcd" | "Secrets" | "Access to Sensitive Data" => find_comic("etcd-secrets"),
 
         "Network Policy"
-        | "Network Isolation and Segmentation"
+        | "Isolation and Segmentation"
         | "Container Networking"
         | "KubeProxy"
         | "Service Mesh"
@@ -197,9 +205,8 @@ pub fn comic_for_question(q: &Question) -> &'static ComicStripInfo {
 
         "Pod Security Standards"
         | "Pod Security Admissions"
-        | "Pod"
-        | "Pod Management"
-        | "Resource Management and Isolation" => find_comic("admission-control"),
+        | "Admission Control"
+        | "Pod" => find_comic("admission-control"),
 
         "Authentication" | "Authorization" | "Client Security" | "PKI" => find_comic("authn-authz"),
 
@@ -215,16 +222,30 @@ pub fn comic_for_question(q: &Question) -> &'static ComicStripInfo {
         | "Malicious Code Execution and Compromised Applications in Containers"
         | "Persistence"
         | "Denial of Service"
-        | "Threat Modelling Frameworks" => find_comic("threat-model"),
+        | "Threat Modeling Frameworks" => find_comic("threat-model"),
 
         "Audit Logging"
-        | "Auditing"
         | "Observability"
         | "Compliance Frameworks"
         | "Controls and Frameworks"
         | "Automation and Tooling" => find_comic("audit-compliance"),
 
         _ => find_comic("authn-authz"),
+    }
+}
+
+/// Maps each of the 8 Study Guide chapters to its Eraser architecture diagram!
+pub fn diagram_for_atlas(chapter_id: &str) -> ArtKey {
+    match chapter_id {
+        "four-cs" => ArtKey::DiagFourCs,
+        "api-pipeline" => ArtKey::DiagApiPipeline,
+        "control-plane" => ArtKey::DiagControlPlane,
+        "pod-security" => ArtKey::DiagPodSecurity,
+        "rbac-identity" => ArtKey::DiagRbac,
+        "network-security" => ArtKey::DiagNetworkMesh,
+        "threat-model" => ArtKey::DiagThreatModel,
+        "supply-chain" => ArtKey::DiagSupplyChain,
+        _ => ArtKey::DiagFourCs,
     }
 }
 
@@ -264,7 +285,7 @@ pub fn mascot_greeting(mastered: usize, streak: u32) -> (&'static str, &'static 
 
 pub fn correct_quip(question_id: u32, domain: &str) -> &'static str {
     let pool: &[&str] = match domain {
-        "Cloud Native Security" => &[
+        "Overview of Cloud Native Security" => &[
             "Defense-in-depth unlocked! Your containers are now officially distroless and unbothered.",
             "No `:latest` tag in sight. Supply chain secured, Kube-Kat approves!",
             "Cloud, Cluster, Container, Code — all 4 C's nodding in respect.",
@@ -322,7 +343,7 @@ pub fn wrong_quip(question_id: u32, subdomain: &str) -> &'static str {
 
 pub fn domain_meme_tip(domain: &str) -> &'static str {
     match domain {
-        "Cloud Native Security" => "Meme rule: Putting a vulnerable app in a container does not magically make it secure (looking at you, Dilbert's boss).",
+        "Overview of Cloud Native Security" => "Meme rule: Putting a vulnerable app in a container does not magically make it secure (looking at you, Dilbert's boss).",
         "Kubernetes Cluster Component Security" => "Meme rule: Whoever owns `etcd` owns the whole cluster — never skip mTLS or EncryptionConfiguration.",
         "Kubernetes Security Fundamentals" => "Meme rule: `PodSecurityPolicy` (PSP) died in v1.25 so `PodSecurityAdmission` (PSA) could live.",
         "Kubernetes Threat Model" => "Meme rule: Mounting `/var/run/docker.sock` in a Pod is just handing out free root shells.",

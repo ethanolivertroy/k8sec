@@ -5,6 +5,7 @@ pub struct AtlasChapter {
     pub domain: &'static str,
     pub exam_weight: &'static str,
     pub subtitle: &'static str,
+    #[allow(dead_code)]
     pub diagram_mermaid: &'static str,
     pub deep_dive_markdown: &'static str,
 }
@@ -13,7 +14,7 @@ pub const ATLAS_CHAPTERS: &[AtlasChapter] = &[
     AtlasChapter {
         id: "four-cs",
         title: "The 4C's of Cloud Native Security",
-        domain: "Cloud Native Security",
+        domain: "Overview of Cloud Native Security",
         exam_weight: "14% of KCSA",
         subtitle: "Layered defense-in-depth from Cloud infrastructure inward to Application Code.",
         diagram_mermaid: r#"flowchart TD
@@ -107,7 +108,7 @@ Every API call goes through **kube-apiserver** in strict sequence:
 - **etcd:** The crown jewels. Only `kube-apiserver` should talk to it. Require `--client-cert-auth=true`, `--peer-client-cert-auth=true`, and encrypt Secrets at rest with `EncryptionConfiguration`.
 - **kube-controller-manager:** Bind to `127.0.0.1`, set `--profiling=false`, and enable `--use-service-account-credentials=true` for per-controller RBAC isolation.
 - **kube-scheduler:** Bind to `127.0.0.1`, set `--profiling=false`, and use Taints/Tolerations to isolate sensitive workloads.
-- **Kubelet:** Set `authentication.anonymous.enabled: false`, `authorization.mode: Webhook`, and `readOnlyPort: 0` (disable port 10255!).
+- **Kubelet (`systemd` service, NOT a static pod):** Runs directly on the host via `kubelet.service` (find its live config with `ps aux | grep kubelet` → `--config=/var/lib/kubelet/config.yaml`; reload with `systemctl restart kubelet`). Set `authentication.anonymous.enabled: false`, `authorization.mode: Webhook`, `readOnlyPort: 0` (disable port 10255!), and `rotateCertificates: true`.
 - **PKI:** Separate CAs for Cluster (`ca.crt`), etcd (`etcd/ca.crt`), and front-proxy. Check expiry with `kubeadm certs check-expiration`."#,
     },
     AtlasChapter {

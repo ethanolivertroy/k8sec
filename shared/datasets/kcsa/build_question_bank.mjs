@@ -144,7 +144,7 @@ spec:
   },
 
   "Isolation Techniques": {
-    atlas_topic_id: "runtime-isolation",
+    atlas_topic_id: "supply-chain",
     diagram_title: "Container Isolation Spectrum (Shared Kernel vs. Sandboxed)",
     diagram_caption: "Standard containers share the host Linux kernel; gVisor and Kata Containers add stronger isolation boundaries.",
     diagram_mermaid: `flowchart TD
@@ -225,7 +225,7 @@ spec:
   },
 
   "Controls and Frameworks": {
-    atlas_topic_id: "compliance",
+    atlas_topic_id: "supply-chain",
     diagram_title: "Kubernetes Security Controls & Frameworks Map",
     diagram_caption: "CIS Benchmarks, NSA/CISA Hardening Guide, and NIST SP 800-190 translate principles into testable checks.",
     diagram_mermaid: `flowchart TD
@@ -414,7 +414,7 @@ protectKernelDefaults: true`,
   },
 
   "Container Runtime": {
-    atlas_topic_id: "runtime-isolation",
+    atlas_topic_id: "supply-chain",
     diagram_title: "CRI Container Runtime Security Boundary",
     diagram_caption: "Kubelet communicates with containerd/CRI-O over a protected Unix socket; never mount the runtime socket into Pods.",
     diagram_mermaid: `flowchart LR
@@ -1116,7 +1116,7 @@ spec:
   },
 
   "Observability": {
-    atlas_topic_id: "compliance",
+    atlas_topic_id: "supply-chain",
     diagram_title: "Kubernetes Security Observability Stack",
     diagram_caption: "Combine Audit Logs, eBPF runtime detection (Falco/Tetragon), Prometheus metrics, and distributed tracing.",
     diagram_mermaid: `flowchart LR
@@ -1288,7 +1288,7 @@ kube-linter lint ./manifests/`,
   },
 
   "Compliance Frameworks": {
-    atlas_topic_id: "compliance",
+    atlas_topic_id: "supply-chain",
     diagram_title: "Compliance Frameworks for Kubernetes Workloads",
     diagram_caption: "Map regulatory requirements (PCI-DSS, HIPAA, SOC 2, GDPR, NIST 800-53) to concrete Kubernetes technical controls.",
     diagram_mermaid: `flowchart TD
@@ -1308,7 +1308,7 @@ kube-linter lint ./manifests/`,
     ],
   },
 
-  "Threat Modelling Frameworks": {
+  "Threat Modeling Frameworks": {
     atlas_topic_id: "threat-model",
     diagram_title: "STRIDE & MITRE ATT&CK Threat Modeling for Kubernetes",
     diagram_caption: "STRIDE classifies threats systematically; MITRE ATT&CK for Containers maps real-world adversary tactics.",
@@ -1358,7 +1358,7 @@ cosign attest --predicate sbom.spdx.json --type spdxjson registry.corp.io/app@sh
   },
 
   "Automation and Tooling": {
-    atlas_topic_id: "compliance",
+    atlas_topic_id: "supply-chain",
     diagram_title: "Kubernetes Security Automation & Policy-as-Code",
     diagram_caption: "Automate compliance and vulnerability checks across CI/CD, Admission Control, and Runtime.",
     diagram_mermaid: `flowchart LR

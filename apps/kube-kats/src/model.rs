@@ -105,7 +105,7 @@ pub struct DomainInfo {
 
 pub const KCSA_DOMAINS: &[DomainInfo] = &[
     DomainInfo {
-        name: "Cloud Native Security",
+        name: "Overview of Cloud Native Security",
         exam_weight_pct: 14,
         description: "The 4C's, cloud & infra security, container isolation, artifact & image security",
     },
