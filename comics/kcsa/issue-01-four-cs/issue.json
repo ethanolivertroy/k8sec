@@ -1,0 +1,138 @@
+{
+  "series": {
+    "slug": "kcsa",
+    "title": "Learn KCSA Security: The Manga Way",
+    "subtitle": "Kubernetes & Cloud Native Security Associate Study Manga",
+    "author": "k8sec.dev",
+    "cast": [
+      "Sora",
+      "Kube-Kat",
+      "Bao",
+      "The gremlin"
+    ]
+  },
+  "issue": {
+    "number": 1,
+    "slug": "issue-01-four-cs",
+    "output_slug": "kcsa-manga-issue-01-four-cs",
+    "title": "Issue 1 · The 4Cs of Cloud Native Security",
+    "domain": "Overview of Cloud Native Security",
+    "exam_weight": "14%",
+    "description": "The moving tag leads Sora from a miner alert to an airport carousel. Can four suitcases fit inside each other?",
+    "quiz": "quiz.json",
+    "study": "study.json",
+    "postcard": "pages/postcard.jpg"
+  },
+  "pages": [
+    {
+      "number": 1,
+      "file": "pages/page-01-cover.png",
+      "title": "The 4Cs of Cloud Native Security",
+      "kind": "cover",
+      "objectives": [
+        1
+      ],
+      "alt": "Kube-Kat waves as Sora opens her laptop. A miner alert is about to interrupt her first release."
+    },
+    {
+      "number": 2,
+      "file": "pages/page-02.jpg",
+      "title": "Oh No! Production Got Pwned?!",
+      "kind": "manga",
+      "objectives": [
+        5,
+        6
+      ],
+      "mono_file": "pages/page-02.png",
+      "alt": "Sora deploys a web image tagged latest, running as root. A miner alert appears five minutes later. Kube-Kat climbs in through the window. What actually ran?"
+    },
+    {
+      "number": 3,
+      "file": "pages/page-03.jpg",
+      "title": "The Case of the Moving Tag",
+      "kind": "manga",
+      "objectives": [
+        5
+      ],
+      "mono_file": "pages/page-03-moving-tag.png",
+      "alt": "On-call isolated the Pod and preserved evidence. The approved digest was A, but the deployed digest was B. A log shows the tag moved. The lab finds the miner in image B."
+    },
+    {
+      "number": 4,
+      "file": "pages/page-04.jpg",
+      "title": "The 4Cs of Cloud Native Security",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "mono_file": "pages/page-04-layers.png",
+      "alt": "Kube-Kat draws four nested layers. From outside in they are Cloud, Cluster, Container and Code. Locking a vault inside a broken castle leaves the outer wall exposed."
+    },
+    {
+      "number": 5,
+      "file": "pages/page-05.jpg",
+      "title": "Outer Layers — Cloud & Cluster",
+      "kind": "manga",
+      "objectives": [
+        2,
+        3
+      ],
+      "mono_file": "pages/page-05-cloud-cluster.png",
+      "alt": "At the cloud fortress Sora checks access to the EC2 node’s credentials. In the cluster she checks TLS, encryption for Secrets at rest, API permissions, Pod admission, network policy and auditing."
+    },
+    {
+      "number": 6,
+      "file": "pages/page-06.jpg",
+      "title": "Two Doors, Two Locks",
+      "kind": "manga",
+      "objectives": [
+        4
+      ],
+      "mono_file": "pages/page-06-two-doors.png",
+      "alt": "A letter travels from dev to prod despite separate namespaces. API permissions and Pod traffic use different controls. Kube-Kat reminds Sora to check that the network enforces the policy."
+    },
+    {
+      "number": 7,
+      "file": "pages/page-07.jpg",
+      "title": "Inner Layers — Container & Code",
+      "kind": "manga",
+      "objectives": [
+        5,
+        6
+      ],
+      "mono_file": "pages/page-07-container-code.png",
+      "alt": "Choose a minimal scanned image, verify its signature, pin the approved digest and run as a non-root user. Sora will validate input, patch dependencies and keep credentials out of Git."
+    },
+    {
+      "number": 8,
+      "file": "pages/page-08.jpg",
+      "title": "Defense in Depth in Action!",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "mono_file": "pages/page-08-defense.png",
+      "alt": "Four layers slow the gremlin down. Over tea and dumplings, Kube-Kat explains how one defense can limit damage when another fails."
+    },
+    {
+      "number": 9,
+      "file": "pages/page-09.jpg",
+      "title": "The carousel of the four Cs",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "At baggage claim a trunk labeled Cloud opens to reveal a Cluster case, a Container lunchbox and a Code purse. Bao, a dumpling with a boarding pass, pops out. Sora’s lunch has a flight to catch."
+    },
+    {
+      "number": 10,
+      "file": "pages/page-10.jpg",
+      "title": "Your baggage test",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "Locking the purse still helps, even when the trunk is open. Name the four layers with your eyes shut. A trolley carries Kube-Kat away inside a pet carrier. “I thought it was the lounge.”"
+    }
+  ]
+}

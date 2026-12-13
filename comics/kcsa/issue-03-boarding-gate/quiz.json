@@ -1,0 +1,80 @@
+[
+  {
+    "topic": "Oversize baggage",
+    "question": "A valid identity may create Pods, yet one Pod violates an enforced standard. Which check turns it away?",
+    "choices": [
+      "Authentication",
+      "Authorization",
+      "Admission"
+    ],
+    "answer": "C",
+    "explanation": "The passport and ticket passed. Pod Security Admission rejects a Pod that violates the enforced level, absent an exemption.",
+    "source": "Pod Security Admission",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+  },
+  {
+    "topic": "Local ticket",
+    "question": "A RoleBinding in gate-a uses a ClusterRole that grants list on Pods. What does this binding grant?",
+    "choices": [
+      "List Pods in gate-a",
+      "List Pods everywhere",
+      "Get individual Pods anywhere"
+    ],
+    "answer": "A",
+    "explanation": "The binding scopes the grant to gate-a. The ClusterRole is reusable. The verb is list.",
+    "source": "RBAC authorization",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+  },
+  {
+    "topic": "Two cats",
+    "question": "A namespace enforces Baseline and warns at Restricted. A Pod meets Baseline only. What does PSA do?",
+    "choices": [
+      "Rejects it with no warning",
+      "Warns and allows it",
+      "Rejects it for failing Restricted"
+    ],
+    "answer": "B",
+    "explanation": "Warn shows the stricter violation. The Pod meets the enforced level. Other admission checks can still apply.",
+    "source": "Pod Security Admission",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+  },
+  {
+    "topic": "Lock the log",
+    "question": "An auditor needs actor, verb and time for Secret requests without recording bodies. Pick the least detailed suitable level.",
+    "choices": [
+      "Request",
+      "None",
+      "Metadata"
+    ],
+    "answer": "C",
+    "explanation": "Metadata records the request details while avoiding request and response bodies. None would omit the event.",
+    "source": "Auditing",
+    "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+  },
+  {
+    "topic": "The clear lid",
+    "question": "Existing Secrets are unencrypted in etcd. Which change brings those records under API server encryption at rest?",
+    "choices": [
+      "Enable encryption for new writes only",
+      "Enable encryption and rewrite them",
+      "Require TLS for the etcd connection"
+    ],
+    "answer": "B",
+    "explanation": "The encryption configuration applies on writes. Existing records need rewriting. TLS protects the connection during transfer.",
+    "source": "Encryption at rest",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+  },
+  {
+    "topic": "Two turnstiles",
+    "question": "A peer has both a namespaceSelector and a podSelector in one entry. What matches?",
+    "choices": [
+      "Selected Pods in selected namespaces",
+      "Every Pod in either set",
+      "All Pods in the policy’s namespace"
+    ],
+    "answer": "A",
+    "explanation": "In one peer the selectors intersect. Separate entries are alternatives and can permit much more traffic.",
+    "source": "Network policies",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  }
+]

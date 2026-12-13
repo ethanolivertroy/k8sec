@@ -1,0 +1,131 @@
+{
+  "series": {
+    "slug": "kcsa",
+    "title": "Learn KCSA Security: The Manga Way",
+    "subtitle": "Kubernetes & Cloud Native Security Associate Study Manga",
+    "author": "k8sec.dev",
+    "cast": [
+      "Sora",
+      "Kube-Kat",
+      "Bao",
+      "The gremlin"
+    ]
+  },
+  "issue": {
+    "number": 5,
+    "slug": "issue-05-flight-kitchen",
+    "output_slug": "kcsa-manga-issue-05-flight-kitchen",
+    "title": "Issue 5 · Who Signed My Lunch?",
+    "domain": "Platform Security",
+    "exam_weight": "16%",
+    "description": "The crew needs to verify a sandwich, identify two cooks and explain why a perfectly signed lunch is squeaking.",
+    "quiz": "quiz.json",
+    "study": "study.json",
+    "postcard": "pages/postcard.jpg"
+  },
+  "pages": [
+    {
+      "number": 1,
+      "file": "pages/page-01.jpg",
+      "title": "Who Signed My Lunch?",
+      "kind": "cover",
+      "objectives": [
+        1
+      ],
+      "alt": "Kube-Kat presents a handsome signed sandwich. A rubber duck peeks out of it."
+    },
+    {
+      "number": 2,
+      "file": "pages/page-02.jpg",
+      "title": "Order up!",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "A sandwich bears a seal verified against the approved chef’s key. A duck squeaks from between the layers. A valid signature is no guarantee of safe contents. “Today’s special is a quacker club.”"
+    },
+    {
+      "number": 3,
+      "file": "pages/page-03.jpg",
+      "title": "The receipt isn’t the recipe",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "Two sandwiches wear the same tag. A digest identifies content. Verify provenance for builder and inputs, then scan for known vulnerabilities. The cucumber is just a little pickled."
+    },
+    {
+      "number": 4,
+      "file": "pages/page-04.jpg",
+      "title": "Who stocks the fridge?",
+      "kind": "manga",
+      "objectives": [
+        2
+      ],
+      "alt": "The registry fridge is stocked with images. Give consumers the pull access they need and limit who can publish. The gremlin points to the fridge door. “Then why does it say push?”"
+    },
+    {
+      "number": 5,
+      "file": "pages/page-05.jpg",
+      "title": "Two cooks, two badges",
+      "kind": "manga",
+      "objectives": [
+        4,
+        5
+      ],
+      "alt": "Two cooks show each other ID. A service mesh can use mutual TLS to authenticate both peers and encrypt traffic. Check coverage and permissions. Bao paid six dollars for the photo."
+    },
+    {
+      "number": 6,
+      "file": "pages/page-06.jpg",
+      "title": "Who issued the badge?",
+      "kind": "manga",
+      "objectives": [
+        5
+      ],
+      "alt": "A certificate authority signs a certificate binding an identity to a public key. Keep the private key secret. Check trust, validity and the expected identity. Bao’s baby photo has expired."
+    },
+    {
+      "number": 7,
+      "file": "pages/page-07.jpg",
+      "title": "The soup is late",
+      "kind": "manga",
+      "objectives": [
+        3
+      ],
+      "alt": "Metrics quantify how many orders are slow. Logs record events. A trace follows one order to the gremlin napping on a ladle. “I’m a slow cooker.”"
+    },
+    {
+      "number": 8,
+      "file": "pages/page-08.jpg",
+      "title": "Table for two",
+      "kind": "manga",
+      "objectives": [
+        6
+      ],
+      "alt": "A Service helps clients reach changing backends. An Ingress controller can route web requests to Services. Check exposure before opening the airplane kitchen window."
+    },
+    {
+      "number": 9,
+      "file": "pages/page-09.jpg",
+      "title": "The final taste test",
+      "kind": "manga",
+      "objectives": [
+        7
+      ],
+      "alt": "Mutation can add a default. Validation can reject a violation without editing it. The gremlin brandishes a stamp. Can it make the lunch compliant? Time for customs."
+    },
+    {
+      "number": 10,
+      "file": "pages/page-10.jpg",
+      "title": "Leftovers for the flight",
+      "kind": "manga",
+      "objectives": [
+        1,
+        3,
+        4
+      ],
+      "alt": "Visualize the seal, badge and bell. What did the signature prove? Who is on the other end? Where did the request go? A river of ducks rushes through customs holding stamps from duty-free."
+    }
+  ]
+}

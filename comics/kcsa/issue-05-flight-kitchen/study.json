@@ -1,0 +1,192 @@
+{
+  "walk": "Enter the galley. Crack the wax seal on a sandwich, compare the cooks’ badges, then ring the service bell. Follow one order all the way to the sleepy gremlin.",
+  "punch": "The sandwich was signed. The duck was a surprise.",
+  "props": [
+    "Wax seal",
+    "Duck in a sandwich",
+    "Two badges",
+    "Service bell"
+  ],
+  "recall": [
+    "Does a verified signature tell you whether the sandwich contains a duck?",
+    "What does mutual TLS establish? Can either cook order anything?",
+    "Which signal follows one slow request through several services?"
+  ],
+  "reveal": [
+    "It ties a signing key or verified identity to the artifact. Inspect the ingredients, build evidence and vulnerability findings separately.",
+    "Both peers authenticate and traffic is protected. Authorization still decides what a caller may do.",
+    "A distributed trace links spans for one request. Metrics show trends. Logs supply recorded events."
+  ],
+  "pages": [
+    {
+      "title": "Check the ingredients",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Seal, label and receipt",
+          "text": "Pin a digest. Verify the signature against the expected key or identity and issuer. Verify provenance for this artifact, including builder and inputs. Scan packages for known vulnerabilities with a tool such as Trivy. Fix and rebuild.",
+          "refs": [
+            "image",
+            "sign",
+            "slsa",
+            "scanrepo",
+            "trivy",
+            "check"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "Who stocks the fridge?",
+          "text": "A registry hosts repositories of images. Separate permission to push from permission to pull. Restrict changes to release tags. For a private registry, a Pod can reference imagePullSecrets in its own namespace.",
+          "refs": [
+            "registry",
+            "privreg",
+            "repo",
+            "image"
+          ]
+        },
+        {
+          "topic": 7,
+          "cue": "Inspect at the counter",
+          "text": "A policy can require image verification. Mutation may change a matching request. Validation can reject it without editing. A ValidatingAdmissionPolicy uses Common Expression Language (CEL) rules. A binding sets scope and actions.",
+          "refs": [
+            "cs",
+            "adm",
+            "policy"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Check both cooks",
+      "cards": [
+        {
+          "topic": 5,
+          "cue": "Public key infrastructure",
+          "text": "A certificate authority (CA) signs certificates. A certificate can link a public key to a service identity. Check the trusted chain, validity period and expected identity. Protect private keys, especially the CA’s signing key. Rotate before expiry.",
+          "refs": [
+            "cert",
+            "pki",
+            "certtls",
+            "tls"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "The service mesh",
+          "text": "A mesh such as Istio can manage identity, traffic policy and telemetry. With mutual Transport Layer Security (mTLS) both peers authenticate. Authorization policy decides which calls to allow. Confirm which traffic the mesh covers.",
+          "refs": [
+            "mesh",
+            "multi",
+            "observ"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "Read the fine print",
+          "text": "In Istio, PERMISSIVE can accept plaintext as well as mesh mTLS. STRICT requires mTLS for covered traffic. Check scopes and exceptions. A valid peer certificate alone does not entitle the caller to every operation.",
+          "refs": [
+            "mesh",
+            "meshauth"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Follow one order",
+      "cards": [
+        {
+          "topic": 6,
+          "cue": "Find the kitchen",
+          "text": "A normal ClusterIP Service provides an internal virtual IP and can direct traffic to changing backends. DNS helps clients find the Service. A headless Service has no cluster IP. Check external exposure for NodePort and LoadBalancer.",
+          "refs": [
+            "svc",
+            "dns"
+          ]
+        },
+        {
+          "topic": 6,
+          "cue": "Find the front door",
+          "text": "An Ingress describes HTTP or HTTPS routing to backends. It needs a controller to implement those rules. Check TLS termination and the next hop separately. Restrict reachability between workloads with enforced NetworkPolicies.",
+          "refs": [
+            "ingress",
+            "net"
+          ]
+        },
+        {
+          "topic": 3,
+          "cue": "Why is the soup late?",
+          "text": "Metrics quantify behavior such as error rate or latency. Logs capture events. A trace links spans for a request as it moves through services. Correlate signals with deployments and API audit events before assigning a cause.",
+          "refs": [
+            "otel",
+            "sys",
+            "observ",
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Before the lunch rush",
+      "cards": [
+        {
+          "topic": 5,
+          "cue": "Request, approve, sign",
+          "text": "A certificate signing request (CSR) carries a public key. Keep the matching private key secret. In Kubernetes, an approver can approve a CSR. A signer must still issue the certificate. A stamped order is no sandwich.",
+          "refs": [
+            "csr",
+            "certgood",
+            "csrspec"
+          ]
+        },
+        {
+          "topic": 6,
+          "cue": "Can I reach the kitchen?",
+          "text": "DNS resolves the name. A Service can direct the connection. NetworkPolicy can limit reachability. TLS can authenticate the server and protect the exchange. A menu that loads is no proof that every diner may place orders.",
+          "refs": [
+            "dns",
+            "svc",
+            "net",
+            "tls",
+            "meshauth"
+          ]
+        },
+        {
+          "topic": 7,
+          "cue": "Which admission rule?",
+          "text": "LimitRanger can supply resource defaults and enforce bounds. ResourceQuota checks aggregate budgets. Pod Security Admission checks the Pod Security Standards. A custom team label needs a separate policy.",
+          "refs": [
+            "adm",
+            "lrange",
+            "quota",
+            "psa",
+            "policy"
+          ]
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "title": "When the bell goes silent",
+    "question": "A matching validating webhook times out. How does its failure policy affect the request?",
+    "blocks": [
+      {
+        "cue": "Close on a call error",
+        "code": "failurePolicy: Fail\ntimeoutSeconds: 2",
+        "text": "A timeout rejects the request. This protects the rule during outages but can disrupt legitimate work. Keep checks narrow and fast.",
+        "refs": [
+          "webhooks",
+          "admbest"
+        ]
+      },
+      {
+        "cue": "Continue on a call error",
+        "code": "failurePolicy: Ignore\ntimeoutSeconds: 2",
+        "text": "The call error is skipped. Other checks still apply. A valid response explicitly denying the request blocks it with either setting.",
+        "refs": [
+          "webhooks"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "series": {
+    "slug": "kcsa",
+    "title": "Learn KCSA Security: The Manga Way",
+    "subtitle": "Kubernetes & Cloud Native Security Associate Study Manga",
+    "author": "k8sec.dev",
+    "cast": [
+      "Sora",
+      "Kube-Kat",
+      "Bao",
+      "The gremlin"
+    ]
+  },
+  "issue": {
+    "number": 3,
+    "slug": "issue-03-boarding-gate",
+    "output_slug": "kcsa-manga-issue-03-boarding-gate",
+    "title": "Issue 3 · The Gate That Said No",
+    "domain": "Kubernetes Security Fundamentals",
+    "exam_weight": "22%",
+    "description": "The gremlin has a valid passport, a real ticket and a suitcase the size of a piano. Which check sends it packing?",
+    "quiz": "quiz.json",
+    "study": "study.json",
+    "postcard": "pages/postcard.jpg"
+  },
+  "pages": [
+    {
+      "number": 1,
+      "file": "pages/page-01.jpg",
+      "title": "The Gate That Said No",
+      "kind": "cover",
+      "objectives": [
+        3,
+        4
+      ],
+      "alt": "A gremlin tries to bring an entire piano through the gate. “It fits if I sit on it!”"
+    },
+    {
+      "number": 2,
+      "file": "pages/page-02.jpg",
+      "title": "Three checks, one piano",
+      "kind": "manga",
+      "objectives": [
+        3,
+        4
+      ],
+      "alt": "Bao parachutes into Sora’s arms. Authentication checks the gremlin’s passport. Authorization checks the ticket. Admission checks whether the proposed Pod fits the rules. The piano hits the bag sizer. “It folds.”"
+    },
+    {
+      "number": 3,
+      "file": "pages/page-03.jpg",
+      "title": "The ticket to everywhere",
+      "kind": "manga",
+      "objectives": [
+        4
+      ],
+      "alt": "A ticket to get Pods at Gate A cannot delete Pods at Gate B. A RoleBinding can use a ClusterRole within its namespace. Get is a different verb from delete. Bao plays a different key."
+    },
+    {
+      "number": 4,
+      "file": "pages/page-04.jpg",
+      "title": "The VIP read lane",
+      "kind": "manga",
+      "objectives": [
+        4
+      ],
+      "alt": "Admission can change or reject a Pod create request. An ordinary list still needs authorization and bypasses admission. The gremlin brought one pianist and a plus eighty-eight."
+    },
+    {
+      "number": 5,
+      "file": "pages/page-05.jpg",
+      "title": "Three sizes of trouble",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "Three arches show Pod Security Standards. Privileged imposes no restrictions. Baseline blocks privileged containers. Restricted adds requirements such as non-root execution. The orchestra is now one tiny triangle."
+    },
+    {
+      "number": 6,
+      "file": "pages/page-06.jpg",
+      "title": "Same rule, three reactions",
+      "kind": "manga",
+      "objectives": [
+        2
+      ],
+      "alt": "Three identical cats demonstrate Pod Security Admission. Warn alerts the user, audit makes a note and enforce rejects a violating Pod. “I’d like to change cats.”"
+    },
+    {
+      "number": 7,
+      "file": "pages/page-07.jpg",
+      "title": "The world’s worst safe",
+      "kind": "manga",
+      "objectives": [
+        5
+      ],
+      "alt": "The gremlin’s clear safe is labeled Base64. That is encoding. Configure encryption at rest and restrict access through the API. Bao puts a transparent dome on the pudding. “I encrypted your pudding.”"
+    },
+    {
+      "number": 8,
+      "file": "pages/page-08.jpg",
+      "title": "The two turnstiles",
+      "kind": "manga",
+      "objectives": [
+        6,
+        8
+      ],
+      "alt": "Bao is a packet. Source egress allows departure but destination ingress blocks arrival. Check both directions and the implementation that enforces the policies. “Please send a postcard next time.”"
+    },
+    {
+      "number": 9,
+      "file": "pages/page-09.jpg",
+      "title": "Who moved the piano?",
+      "kind": "manga",
+      "objectives": [
+        7
+      ],
+      "alt": "The piano is missing. At Metadata level an API audit event can show who, when and what action, without request or response bodies. The suitcase sprouts a mustache. It is going undercover."
+    },
+    {
+      "number": 10,
+      "file": "pages/page-10.jpg",
+      "title": "The gate in your head",
+      "kind": "manga",
+      "objectives": [
+        3,
+        4
+      ],
+      "alt": "Picture a passport, ticket and bag sizer. Name all three checks. Which one does a normal GET skip? The suitcase whistles its way to Lost and Found as the gremlin chases it with a shaving brush."
+    }
+  ]
+}
