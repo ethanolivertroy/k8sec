@@ -114,7 +114,7 @@ mod desktop {
     use semver::Version;
     use serde::Deserialize;
     use sha2::{Digest, Sha256};
-    use std::fs::{self, File};
+    use std::fs::{self, DirBuilder, File, OpenOptions};
     use std::io::{self, Read, Write};
     use std::path::{Component, Path, PathBuf};
     use std::process::Command;
@@ -359,7 +359,45 @@ mod desktop {
         None
     }
 
-    fn format_sha256(bytes: &[u8]) -> String {
+    fn random_hex_token() -> String {
+        let bytes: [u8; 16] = rand::random();
+        format_hex(&bytes)
+    }
+
+    pub fn create_private_temp_dir(base: &Path, prefix: &str) -> io::Result<PathBuf> {
+        let mut builder = DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+
+        for _ in 0..16 {
+            let candidate = base.join(format!("{prefix}-{}", random_hex_token()));
+            match builder.create(&candidate) {
+                Ok(()) => return Ok(candidate),
+                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(e),
+            }
+        }
+        Err(io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            "Could not allocate a unique temporary directory after multiple attempts.",
+        ))
+    }
+
+    fn create_exclusive_file(path: &Path, #[allow(unused_variables)] unix_mode: u32) -> io::Result<File> {
+        let mut opts = OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(unix_mode);
+        }
+        opts.open(path)
+    }
+
+    fn format_hex(bytes: &[u8]) -> String {
         let mut out = String::with_capacity(bytes.len() * 2);
         for b in bytes {
             use std::fmt::Write as _;
@@ -429,8 +467,8 @@ mod desktop {
             .map_err(|e| format!("Archive download failed: {e}"))?;
 
         let mut reader = resp.body_mut().as_reader();
-        let mut file = File::create(dest)
-            .map_err(|e| format!("Could not create temp download file: {e}"))?;
+        let mut file = create_exclusive_file(dest, 0o600)
+            .map_err(|e| format!("Could not create exclusive temp download file: {e}"))?;
         let mut hasher = Sha256::new();
         let mut buf = [0u8; 64 * 1024];
         let mut total: u64 = 0;
@@ -454,7 +492,7 @@ mod desktop {
         file.sync_all()
             .map_err(|e| format!("Error flushing update file: {e}"))?;
 
-        Ok(format_sha256(&hasher.finalize()))
+        Ok(format_hex(&hasher.finalize()))
     }
 
     pub fn detect_macos_app_bundle(exe_path: &Path) -> Option<PathBuf> {
@@ -599,7 +637,7 @@ mod desktop {
             let rel = validate_relative_path(&raw_path)?;
             let rel_str = rel.to_string_lossy().replace('\\', "/");
             if rel_str == target_suffix || rel_str.ends_with(&format!("/{target_suffix}")) {
-                let mut out = File::create(dest_file)
+                let mut out = create_exclusive_file(dest_file, 0o755)
                     .map_err(|e| format!("Could not write staged binary: {e}"))?;
                 io::copy(&mut entry, &mut out)
                     .map_err(|e| format!("Failed extracting binary: {e}"))?;
@@ -645,7 +683,7 @@ mod desktop {
                 .and_then(|n| n.to_str())
                 .is_some_and(|n| n.eq_ignore_ascii_case(target_name));
             if matches_name {
-                let mut out = File::create(dest_file)
+                let mut out = create_exclusive_file(dest_file, 0o755)
                     .map_err(|e| format!("Could not write staged executable: {e}"))?;
                 io::copy(&mut entry, &mut out)
                     .map_err(|e| format!("Failed extracting executable: {e}"))?;
@@ -667,12 +705,7 @@ mod desktop {
         let parent = current_app_bundle
             .parent()
             .ok_or_else(|| "Could not determine parent folder of .app bundle.".to_string())?;
-        let pid = std::process::id();
-        let staging_dir = parent.join(format!(".kube-kats-update-{pid}"));
-        if staging_dir.exists() {
-            let _ = fs::remove_dir_all(&staging_dir);
-        }
-        fs::create_dir_all(&staging_dir).map_err(|e| {
+        let staging_dir = create_private_temp_dir(parent, ".kube-kats-update").map_err(|e| {
             if e.kind() == io::ErrorKind::PermissionDenied {
                 format!(
                     "Cannot write to {} (permission denied). Download the .dmg from GitHub Releases or run `brew upgrade --cask kube-kats`.",
@@ -703,10 +736,7 @@ mod desktop {
                 .status();
         }
 
-        let backup_app = parent.join(format!(".kube-kats-backup-{pid}.app"));
-        if backup_app.exists() {
-            let _ = fs::remove_dir_all(&backup_app);
-        }
+        let backup_app = parent.join(format!(".kube-kats-backup-{}.app", random_hex_token()));
 
         fs::rename(current_app_bundle, &backup_app).map_err(|e| {
             format!(
@@ -733,11 +763,7 @@ mod desktop {
         let parent = current_exe
             .parent()
             .ok_or_else(|| "Could not determine install folder of kube-kats.".to_string())?;
-        let pid = std::process::id();
-        let staged_bin = parent.join(format!(".kube-kats-update-{pid}"));
-        if staged_bin.exists() {
-            let _ = fs::remove_file(&staged_bin);
-        }
+        let staged_bin = parent.join(format!(".kube-kats-update-{}", random_hex_token()));
 
         let extract_res =
             extract_single_file_from_tar_gz(archive_path, archive_entry_suffix, &staged_bin);
@@ -773,11 +799,9 @@ mod desktop {
             .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or(WINDOWS_BIN_NAME);
-        let pid = std::process::id();
-        let staged_exe = parent.join(format!("{file_name}.new-{pid}"));
+        let staged_exe = parent.join(format!("{file_name}.new-{}", random_hex_token()));
         let old_exe = parent.join(format!("{file_name}.old"));
 
-        let _ = fs::remove_file(&staged_exe);
         let _ = fs::remove_file(&old_exe);
 
         if let Err(err) = extract_single_file_from_zip(archive_path, WINDOWS_BIN_NAME, &staged_exe) {
@@ -824,16 +848,8 @@ mod desktop {
                 )
             })?;
 
-        let dl_dir = std::env::temp_dir().join(format!(
-            "kube-kats-dl-{}-{}",
-            release.version,
-            std::process::id()
-        ));
-        if dl_dir.exists() {
-            let _ = fs::remove_dir_all(&dl_dir);
-        }
-        fs::create_dir_all(&dl_dir)
-            .map_err(|e| format!("Could not create temp download folder: {e}"))?;
+        let dl_dir = create_private_temp_dir(&std::env::temp_dir(), "kube-kats-dl")
+            .map_err(|e| format!("Could not create private temp download folder: {e}"))?;
         let _dl_guard = TempDirGuard(dl_dir.clone());
 
         on_stage("Downloading release archive");
@@ -1260,5 +1276,25 @@ mod tests {
         assert!(err.contains("unsafe archive entry path"), "unexpected err: {err}");
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn creates_exclusive_private_temp_dir() {
+        let base = temp_dir("private-dl-dir");
+        let first = create_private_temp_dir(&base, "kube-kats-dl").unwrap();
+        let second = create_private_temp_dir(&base, "kube-kats-dl").unwrap();
+
+        assert_ne!(first, second);
+        assert!(first.is_dir());
+        assert!(second.is_dir());
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&first).unwrap().permissions().mode() & 0o777;
+            assert_eq!(mode, 0o700, "temp dir must be private (0700), got {mode:o}");
+        }
+
+        let _ = fs::remove_dir_all(&base);
     }
 }
