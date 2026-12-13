@@ -22,16 +22,25 @@ pub fn view(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
     #[cfg(not(target_arch = "wasm32"))]
     let sheet = byok_sheet(s, t, k, ly);
 
-    col()
+    #[allow(unused_mut)]
+    let mut page = col()
         .w_full()
         .h_full()
         .pl(ly.page_px() + ly.safe_left())
         .pr(ly.page_px() + ly.safe_right())
         .pt(24.0)
         .pb(24.0 + ly.safe_bottom())
+        .gap(20.0)
         .items_center()
         .scroll(ScrollSpec::default())
-        .child(sheet)
+        .child(sheet);
+
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        page = page.child(desktop_updates_card(s, t, ly));
+    }
+
+    page
 }
 
 /// Card header shared by both versions of the screen.
@@ -415,4 +424,231 @@ fn byok_sheet(s: &AppState, t: &WorkbenchTheme, k: &Kit, ly: LayoutCtx) -> El {
     );
 
     sheet
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn desktop_updates_card(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> El {
+    use crate::updater::{CURRENT_VERSION, InstallKind, UpdateStatus};
+
+    let compact = ly.is_compact();
+    let (stamp_label, stamp_fg, stamp_bg, status_line, detail_line) = match &s.update_status {
+        UpdateStatus::Idle => (
+            format!("v{CURRENT_VERSION}"),
+            t.teal,
+            t.teal_tint,
+            format!(
+                "Running Kube-Kats Field Manual v{CURRENT_VERSION} ({}).",
+                s.install_kind.label()
+            ),
+            Some(
+                "Checks GitHub Releases automatically on launch and verifies SHA-256 checksums before updating."
+                    .to_string(),
+            ),
+        ),
+        UpdateStatus::Checking { .. } => (
+            "CHECKING".to_string(),
+            t.teal,
+            t.teal_tint,
+            "Checking GitHub Releases for a newer version…".to_string(),
+            None,
+        ),
+        UpdateStatus::UpToDate => (
+            "UP TO DATE".to_string(),
+            t.sage,
+            t.sage_tint,
+            format!("You're on the latest version (v{CURRENT_VERSION})."),
+            None,
+        ),
+        UpdateStatus::Available { release, .. } => (
+            format!("v{} AVAILABLE", release.version),
+            t.ochre_dark,
+            t.ochre_tint,
+            format!(
+                "Version {} is ready to install (current: v{CURRENT_VERSION}).",
+                release.version
+            ),
+            release.notes_preview.clone(),
+        ),
+        UpdateStatus::Installing { release, stage } => (
+            "UPDATING".to_string(),
+            t.teal,
+            t.teal_tint,
+            format!("Installing v{} — {stage}…", release.version),
+            Some("Study progress and AI settings are saved outside the app and stay intact.".to_string()),
+        ),
+        UpdateStatus::Installed { version, .. } => (
+            "RESTART READY".to_string(),
+            t.sage,
+            t.sage_tint,
+            format!("Updated to v{version}. Restart to launch the new version."),
+            None,
+        ),
+        UpdateStatus::Error { message, .. } => (
+            "CHECK FAILED".to_string(),
+            t.rose,
+            t.rose_tint,
+            message.clone(),
+            Some("You can still download the latest release directly from GitHub.".to_string()),
+        ),
+    };
+
+    let mut actions = row().w_full().gap(10.0).justify_end().center_y().flex_wrap();
+    actions = actions.child(paper_secondary_btn(
+        "GITHUB RELEASES",
+        t,
+        |s: &mut AppState| s.open_update_release_page(),
+    ));
+
+    match &s.update_status {
+        UpdateStatus::Available { release, .. } => {
+            if release.can_self_update() {
+                actions = actions.child(paper_primary_btn(
+                    format!("UPDATE TO v{}", release.version),
+                    t.terracotta,
+                    t.terracotta_dark,
+                    t,
+                    false,
+                    |s: &mut AppState| s.install_available_update(),
+                ));
+            } else {
+                actions = actions.child(paper_primary_btn(
+                    "DOWNLOAD RELEASE",
+                    t.terracotta,
+                    t.terracotta_dark,
+                    t,
+                    false,
+                    |s: &mut AppState| s.open_update_download_url(),
+                ));
+            }
+        }
+        UpdateStatus::Installed {
+            relaunch_target: Some(_),
+            ..
+        } => {
+            actions = actions.child(paper_primary_btn(
+                "RESTART TO APPLY",
+                t.sage,
+                t.sage_dark,
+                t,
+                false,
+                |s: &mut AppState| s.restart_to_apply_update(),
+            ));
+        }
+        UpdateStatus::Error {
+            release: Some(rel), ..
+        } if rel.can_self_update() => {
+            actions = actions.child(paper_primary_btn(
+                "RETRY UPDATE",
+                t.terracotta,
+                t.terracotta_dark,
+                t,
+                false,
+                |s: &mut AppState| s.install_available_update(),
+            ));
+        }
+        _ => {
+            let busy = s.update_status.is_busy();
+            actions = actions.child(paper_primary_btn(
+                if busy {
+                    "CHECKING..."
+                } else {
+                    "CHECK FOR UPDATES"
+                },
+                t.teal,
+                t.teal_dark,
+                t,
+                busy,
+                |s: &mut AppState| s.check_for_updates(false),
+            ));
+        }
+    }
+
+    let mut card = col()
+        .key("desktop-updates-card")
+        .w_full()
+        .max_w(780.0)
+        .padding(ly.card_pad())
+        .gap(14.0)
+        .paper_card(t)
+        .child(
+            row()
+                .w_full()
+                .gap(14.0)
+                .justify_between()
+                .items_start()
+                .flex_wrap()
+                .child(
+                    row()
+                        .grow(1.0)
+                        .min_w(220.0)
+                        .gap(12.0)
+                        .items_start()
+                        .child(cut_paper_icon(
+                            PaperIconKind::Compass,
+                            t.ochre,
+                            t,
+                            if compact { 26.0 } else { 32.0 },
+                        ))
+                        .child(
+                            col()
+                                .grow(1.0)
+                                .min_w(0.0)
+                                .gap(3.0)
+                                .child(
+                                    text("DESKTOP APP & UPDATES")
+                                        .font(small_caps(10.0))
+                                        .color(t.terracotta),
+                                )
+                                .child(
+                                    text(format!("Kube-Kats v{CURRENT_VERSION}"))
+                                        .font(
+                                            serif(if compact { 18.0 } else { 20.0 }, 700.0)
+                                                .tracking(-0.2),
+                                        )
+                                        .color(t.ink)
+                                        .w_full()
+                                        .wrap(),
+                                )
+                                .child(
+                                    text(status_line)
+                                        .font(serif(13.0, 400.0).lh(19.0))
+                                        .color(t.ink_body)
+                                        .w_full()
+                                        .wrap(),
+                                ),
+                        ),
+                )
+                .child(paper_stamp(stamp_label, stamp_fg, stamp_bg, t)),
+        );
+
+    if let Some(detail) = detail_line {
+        card = card.child(
+            text(detail)
+                .font(italic_num(12.0, 400.0).lh(17.0))
+                .color(t.ink_muted)
+                .w_full()
+                .wrap(),
+        );
+    }
+
+    if s.install_kind == InstallKind::HomebrewCask {
+        card = card.child(
+            row()
+                .w_full()
+                .px(12.0)
+                .py(9.0)
+                .radius(4.0)
+                .fill(t.teal_tint)
+                .border(1.0, t.ink_rule)
+                .child(
+                    text("Homebrew install detected — you can also upgrade from your terminal with: brew upgrade --cask kube-kats")
+                        .font(italic_num(12.0, 500.0).lh(17.0))
+                        .color(t.ink)
+                        .w_full()
+                        .wrap(),
+                ),
+        );
+    }
+
+    card.child(neatline_rule(t)).child(actions)
 }

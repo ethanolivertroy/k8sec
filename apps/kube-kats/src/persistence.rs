@@ -8,6 +8,7 @@ pub struct SavedAppData {
     pub progress: StudyProgress,
     pub ai: AiConfig,
     pub dark_mode: Option<bool>,
+    pub dismissed_update_version: Option<String>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]

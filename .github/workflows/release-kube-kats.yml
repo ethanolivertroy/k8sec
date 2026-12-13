@@ -28,6 +28,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Run test suite
         run: cargo test -p kube-kats
+      - name: Verify release tag matches Cargo.toml version
+        if: startsWith(github.ref, 'refs/tags/kube-kats/v')
+        run: |
+          CARGO_VERSION="$(sed -n 's/^version = "\([^"]*\)"/\1/p' apps/kube-kats/Cargo.toml | head -n 1)"
+          EXPECTED_TAG="kube-kats/v${CARGO_VERSION}"
+          if [ "${GITHUB_REF_NAME}" != "${EXPECTED_TAG}" ]; then
+            echo "Error: tag '${GITHUB_REF_NAME}' does not match apps/kube-kats/Cargo.toml version '${CARGO_VERSION}' (expected '${EXPECTED_TAG}')." >&2
+            exit 1
+          fi
 
   build-macos:
     name: macOS (${{ matrix.arch }})
@@ -161,6 +170,10 @@ jobs:
           rm -rf web
           sha256sum *.dmg *.tar.gz *.zip > CHECKSUMS.txt
           cat CHECKSUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-checksums
+          path: release-artifacts/CHECKSUMS.txt
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -171,3 +184,70 @@ jobs:
             release-artifacts/*.tar.gz
             release-artifacts/*.zip
             release-artifacts/CHECKSUMS.txt
+
+  publish-homebrew-tap:
+    name: Update Homebrew Cask Tap
+    if: startsWith(github.ref, 'refs/tags/kube-kats/v') && !inputs.web_only
+    needs: publish-release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-checksums
+          path: release-checksums
+      - name: Render Casks/kube-kats.rb
+        run: |
+          ./apps/kube-kats/scripts/render-homebrew-cask.sh \
+            --version "${{ github.ref_name }}" \
+            --checksums release-checksums/CHECKSUMS.txt \
+            --out dist/homebrew/Casks/kube-kats.rb
+          cat dist/homebrew/Casks/kube-kats.rb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homebrew-cask
+          path: dist/homebrew/Casks/kube-kats.rb
+      - name: Check Homebrew tap credentials
+        id: tap_auth
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [ -n "$TAP_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout ethanolivertroy/homebrew-tap
+        if: steps.tap_auth.outputs.configured == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ethanolivertroy/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: homebrew-tap
+      - name: Commit and push updated cask to tap
+        if: steps.tap_auth.outputs.configured == 'true'
+        working-directory: homebrew-tap
+        run: |
+          mkdir -p Casks
+          cp ../dist/homebrew/Casks/kube-kats.rb Casks/kube-kats.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- Casks/kube-kats.rb && [ -z "$(git status --porcelain Casks/kube-kats.rb)" ]; then
+            echo "Cask is already up to date."
+            exit 0
+          fi
+          VERSION="${GITHUB_REF_NAME#kube-kats/v}"
+          git add Casks/kube-kats.rb
+          git commit -m "Update kube-kats to v${VERSION}"
+          git push
+      - name: Remind how to enable automatic tap publishing
+        if: steps.tap_auth.outputs.configured != 'true'
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ### Homebrew Tap Not Pushed (`HOMEBREW_TAP_TOKEN` not configured)
+
+          The rendered cask was uploaded as the `homebrew-cask` workflow artifact.
+          To publish automatically on every `kube-kats/v*` tag:
+          1. Create the repository `ethanolivertroy/homebrew-tap`.
+          2. Add a repository secret named `HOMEBREW_TAP_TOKEN` (fine-grained PAT with **Contents: Read and write** on `ethanolivertroy/homebrew-tap`).
+          EOF

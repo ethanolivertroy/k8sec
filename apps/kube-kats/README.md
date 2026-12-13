@@ -55,16 +55,29 @@ curl -fsSL https://raw.githubusercontent.com/ethanolivertroy/k8sec/main/apps/kub
 
 ### 3. Homebrew Cask (macOS)
 
-Once a tap is published (template in [packaging/homebrew/kube-kats.rb](packaging/homebrew/kube-kats.rb)):
+Once the `ethanolivertroy/homebrew-tap` repository is published:
 
 ```sh
 brew tap ethanolivertroy/tap
 brew install --cask kube-kats
+
+# Later, upgrade with:
+brew upgrade --cask kube-kats
 ```
+
+Every `kube-kats/v*` release workflow renders `Casks/kube-kats.rb` from `CHECKSUMS.txt` via [`scripts/render-homebrew-cask.sh`](scripts/render-homebrew-cask.sh) (template in [`packaging/homebrew/kube-kats.rb`](packaging/homebrew/kube-kats.rb)) and pushes it to `ethanolivertroy/homebrew-tap` when the `HOMEBREW_TAP_TOKEN` repository secret is set.
 
 ### 4. Windows
 
 Download `Kube-Kats-Field-Manual-*-windows-x64.zip` from [**GitHub Releases**](https://github.com/ethanolivertroy/k8sec/releases), unzip, and run `kube-kats.exe`.
+
+### Keeping Desktop Installs Up to Date
+
+Desktop builds automatically check GitHub Releases for newer `kube-kats/v*` versions on launch and show an in-app update banner (you can also check manually under **AI Tutor → Desktop App & Updates**):
+
+- **One-click in-app self-update**: Downloads the matching platform archive (`.tar.gz` on macOS/Linux, `.zip` on Windows), verifies its SHA-256 hash against the release's `CHECKSUMS.txt`, swaps the `.app` bundle or binary safely in place, and lets you restart immediately.
+- **Progress stays safe**: Study progress, theme preference, and AI settings live in your OS config folder (`~/Library/Application Support/kube-kats`, `~/.config/kube-kats`, or `%APPDATA%\kube-kats`), never inside the app bundle.
+- **Disable automatic startup checks**: Set `KUBE_KATS_NO_UPDATE_CHECK=1` in your environment.
 
 ### 5. Run in Browser (WebAssembly / Cloudflare Workers — `kats.k8sec.dev`)
 

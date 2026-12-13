@@ -173,19 +173,26 @@ pub fn root_view(s: &AppState, cx: &mut Cx<AppState>) -> El {
                 .page_transition(),
         };
 
-        col()
+        #[allow(unused_mut)]
+        let mut shell = col()
             .key("shell-tabs")
             .w_full()
             .h_full()
             .focus_stage_transition()
-            .child(paper_top_header(s, &t, ly))
-            .child(
-                el().key("tab-content-host")
-                    .w_full()
-                    .grow(1.0)
-                    .min_h(0.0)
-                    .child(content),
-            )
+            .child(paper_top_header(s, &t, ly));
+
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(banner) = desktop_update_banner(s, &t, ly) {
+            shell = shell.child(banner);
+        }
+
+        shell.child(
+            el().key("tab-content-host")
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .child(content),
+        )
     };
 
     let mut root = col()
@@ -426,6 +433,188 @@ fn paper_top_header(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> El {
                     .child(right),
             )
     }
+}
+
+/// Non-intrusive desktop update banner shown beneath the torn header ribbon when a newer release
+/// is available, installing, ready to restart, or failed during an explicit update attempt.
+#[cfg(not(target_arch = "wasm32"))]
+fn desktop_update_banner(s: &AppState, t: &WorkbenchTheme, ly: LayoutCtx) -> Option<El> {
+    use crate::updater::{CURRENT_VERSION, UpdateStatus};
+
+    if !s.update_status.should_show_banner() {
+        return None;
+    }
+
+    let compact = ly.is_compact();
+    let (bg, border, stamp_text, stamp_fg, headline, detail, actions) = match &s.update_status {
+        UpdateStatus::Available { release, .. } => {
+            let mut btns = row().gap(8.0).center_y().flex_wrap();
+            if release.can_self_update() {
+                btns = btns.child(paper_primary_btn(
+                    "UPDATE NOW",
+                    t.terracotta,
+                    t.terracotta_dark,
+                    t,
+                    false,
+                    |s: &mut AppState| s.install_available_update(),
+                ));
+            } else {
+                btns = btns.child(paper_primary_btn(
+                    "DOWNLOAD",
+                    t.terracotta,
+                    t.terracotta_dark,
+                    t,
+                    false,
+                    |s: &mut AppState| s.open_update_download_url(),
+                ));
+            }
+            btns = btns
+                .child(paper_secondary_btn(
+                    if compact { "NOTES" } else { "RELEASE NOTES" },
+                    t,
+                    |s: &mut AppState| s.open_update_release_page(),
+                ))
+                .child(paper_secondary_btn("DISMISS", t, |s: &mut AppState| {
+                    s.dismiss_update_banner();
+                }));
+
+            (
+                t.ochre_tint,
+                t.ochre,
+                format!("UPDATE v{}", release.version),
+                t.ochre_dark,
+                format!(
+                    "Kube-Kats v{} is available (you're on v{}).",
+                    release.version, CURRENT_VERSION
+                ),
+                release.notes_preview.clone(),
+                btns,
+            )
+        }
+        UpdateStatus::Installing { release, stage } => (
+            t.teal_tint,
+            t.teal,
+            "UPDATING".to_string(),
+            t.teal,
+            format!("Updating Kube-Kats to v{} — {}…", release.version, stage),
+            Some("Your study progress and AI settings are preserved safely.".to_string()),
+            row(),
+        ),
+        UpdateStatus::Installed {
+            version,
+            relaunch_target,
+            ..
+        } => {
+            let mut btns = row().gap(8.0).center_y().flex_wrap();
+            if relaunch_target.is_some() {
+                btns = btns.child(paper_primary_btn(
+                    "RESTART NOW",
+                    t.sage,
+                    t.sage_dark,
+                    t,
+                    false,
+                    |s: &mut AppState| s.restart_to_apply_update(),
+                ));
+            }
+            btns = btns.child(paper_secondary_btn("LATER", t, |s: &mut AppState| {
+                s.dismiss_update_banner();
+            }));
+
+            (
+                t.sage_tint,
+                t.sage,
+                format!("v{version} READY"),
+                t.sage,
+                format!("Updated to v{version}. Restart Kube-Kats to launch the new version."),
+                None,
+                btns,
+            )
+        }
+        UpdateStatus::Error {
+            message, release, ..
+        } => {
+            let mut btns = row().gap(8.0).center_y().flex_wrap();
+            if release.as_ref().is_some_and(|r| r.can_self_update()) {
+                btns = btns.child(paper_secondary_btn("RETRY", t, |s: &mut AppState| {
+                    s.install_available_update();
+                }));
+            }
+            btns = btns
+                .child(paper_secondary_btn(
+                    if compact { "RELEASES" } else { "OPEN DOWNLOAD PAGE" },
+                    t,
+                    |s: &mut AppState| s.open_update_download_url(),
+                ))
+                .child(paper_secondary_btn("DISMISS", t, |s: &mut AppState| {
+                    s.dismiss_update_banner();
+                }));
+
+            (
+                t.rose_tint,
+                t.rose,
+                "UPDATE ERROR".to_string(),
+                t.rose,
+                message.clone(),
+                None,
+                btns,
+            )
+        }
+        _ => return None,
+    };
+
+    let mut msg_col = col()
+        .grow(1.0)
+        .min_w(180.0)
+        .gap(2.0)
+        .child(
+            text(headline)
+                .font(serif(if compact { 12.5 } else { 13.5 }, 600.0).lh(18.0))
+                .color(t.ink)
+                .w_full()
+                .wrap(),
+        );
+
+    if let Some(sub) = detail {
+        msg_col = msg_col.child(
+            text(sub)
+                .font(italic_num(11.5, 400.0).lh(16.0))
+                .color(t.ink_muted)
+                .w_full()
+                .wrap(),
+        );
+    }
+
+    let inner = row()
+        .key("desktop-update-banner")
+        .w_full()
+        .px(if compact { 12.0 } else { 16.0 })
+        .py(9.0)
+        .gap(12.0)
+        .radius(4.0)
+        .fill(bg)
+        .border(1.1, border)
+        .justify_between()
+        .center_y()
+        .flex_wrap()
+        .child(
+            row()
+                .grow(1.0)
+                .min_w(200.0)
+                .gap(10.0)
+                .center_y()
+                .flex_wrap()
+                .child(paper_stamp(stamp_text, stamp_fg, t.card, t))
+                .child(msg_col),
+        )
+        .child(actions);
+
+    Some(
+        el().w_full()
+            .pl(ly.page_px() + ly.safe_left())
+            .pr(ly.page_px() + ly.safe_right())
+            .pt(10.0)
+            .child(inner),
+    )
 }
 
 /// Window-level keyboard handler registered on `AppSpec::on_key` (works on Desktop + Web without needing element focus).
