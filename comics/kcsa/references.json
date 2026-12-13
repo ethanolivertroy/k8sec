@@ -1,0 +1,478 @@
+{
+  "access": {
+    "title": "API request stages",
+    "url": "https://kubernetes.io/docs/concepts/security/controlling-access/"
+  },
+  "adm": {
+    "title": "Admission controllers",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/"
+  },
+  "admbest": {
+    "title": "Admission webhook guidance",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/admission-webhooks-good-practices/"
+  },
+  "audit": {
+    "title": "Auditing",
+    "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+  },
+  "authn": {
+    "title": "API authentication",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/authentication/"
+  },
+  "authz": {
+    "title": "Authorization decisions",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/authorization/"
+  },
+  "azmodels": {
+    "title": "Cloud service models",
+    "url": "https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility"
+  },
+  "bench": {
+    "title": "kube-bench",
+    "url": "https://github.com/aquasecurity/kube-bench"
+  },
+  "benchtest": {
+    "title": "kube-bench test types",
+    "url": "https://aquasecurity.github.io/kube-bench/latest/flags-and-commands/"
+  },
+  "cert": {
+    "title": "PKI certificates and requirements",
+    "url": "https://kubernetes.io/docs/setup/best-practices/certificates/"
+  },
+  "certgood": {
+    "title": "Managing TLS certificates",
+    "url": "https://kubernetes.io/docs/tasks/tls/managing-tls-in-a-cluster/"
+  },
+  "certiso": {
+    "title": "ISO/IEC 27001",
+    "url": "https://www.iso.org/standard/27001"
+  },
+  "certtls": {
+    "title": "IETF service identity checks",
+    "url": "https://www.rfc-editor.org/rfc/rfc9525.html"
+  },
+  "cfg": {
+    "title": "ConfigMaps",
+    "url": "https://kubernetes.io/docs/concepts/configuration/configmap/"
+  },
+  "check": {
+    "title": "Kubernetes security checklist",
+    "url": "https://kubernetes.io/docs/concepts/security/security-checklist/"
+  },
+  "cia": {
+    "title": "NIST information security glossary",
+    "url": "https://csrc.nist.gov/glossary/term/information_security"
+  },
+  "cis": {
+    "title": "CIS Kubernetes Benchmarks",
+    "url": "https://www.cisecurity.org/benchmark/kubernetes"
+  },
+  "client": {
+    "title": "Kubeconfig trust and contexts",
+    "url": "https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/"
+  },
+  "clientproxy": {
+    "title": "kubectl proxy reference",
+    "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_proxy/"
+  },
+  "clmgr": {
+    "title": "Cloud controller manager",
+    "url": "https://kubernetes.io/docs/concepts/architecture/cloud-controller/"
+  },
+  "cloud": {
+    "title": "Cloud native security",
+    "url": "https://kubernetes.io/docs/concepts/security/cloud-native-security/"
+  },
+  "cni": {
+    "title": "Kubernetes networking",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/"
+  },
+  "components": {
+    "title": "Kubernetes components",
+    "url": "https://kubernetes.io/docs/concepts/overview/components/"
+  },
+  "controller": {
+    "title": "Controllers",
+    "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+  },
+  "controllermgr": {
+    "title": "Controller manager options",
+    "url": "https://kubernetes.io/docs/reference/command-line-tools-reference/kube-controller-manager/"
+  },
+  "cs": {
+    "title": "Sigstore policy controller",
+    "url": "https://docs.sigstore.dev/policy-controller/overview/"
+  },
+  "csi": {
+    "title": "CSI volumes",
+    "url": "https://kubernetes.io/docs/concepts/storage/volumes/#csi"
+  },
+  "csr": {
+    "title": "Kubernetes CSRs",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/certificate-signing-requests/"
+  },
+  "csrspec": {
+    "title": "PKCS #10 requests",
+    "url": "https://www.rfc-editor.org/rfc/rfc2986.html"
+  },
+  "cyclone": {
+    "title": "CycloneDX software inventory",
+    "url": "https://cyclonedx.org/capabilities/sbom/"
+  },
+  "dcode": {
+    "title": "Dynamic testing",
+    "url": "https://docs.gitlab.com/user/application_security/dast/"
+  },
+  "deployment": {
+    "title": "Deployments",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  },
+  "deps": {
+    "title": "Composition analysis",
+    "url": "https://owasp.org/projects/dependency-check"
+  },
+  "dns": {
+    "title": "DNS for Services and Pods",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/"
+  },
+  "dockersec": {
+    "title": "Linux isolation",
+    "url": "https://docs.docker.com/engine/security/"
+  },
+  "ec2": {
+    "title": "EC2 instance metadata",
+    "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html"
+  },
+  "eks": {
+    "title": "Amazon EKS responsibilities",
+    "url": "https://docs.aws.amazon.com/eks/latest/userguide/security.html"
+  },
+  "enc": {
+    "title": "Encryption at rest",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+  },
+  "envsec": {
+    "title": "Secret delivery",
+    "url": "https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/"
+  },
+  "etcd": {
+    "title": "Operating etcd",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
+  },
+  "falco": {
+    "title": "Falco runtime security",
+    "url": "https://falco.org/docs/"
+  },
+  "flow": {
+    "title": "API priority and fairness",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/flow-control/"
+  },
+  "four": {
+    "title": "The original 4Cs model",
+    "url": "https://raw.githubusercontent.com/kubernetes/website/release-1.27/content/en/docs/concepts/security/overview.md"
+  },
+  "gdpr": {
+    "title": "EU personal data",
+    "url": "https://commission.europa.eu/law/law-topic/data-protection/data-protection-explained_en"
+  },
+  "hipaa": {
+    "title": "HIPAA Security Rule",
+    "url": "https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html"
+  },
+  "image": {
+    "title": "Container images",
+    "url": "https://kubernetes.io/docs/concepts/containers/images/"
+  },
+  "imd": {
+    "title": "Amazon EKS workload roles",
+    "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"
+  },
+  "imds2": {
+    "title": "EKS identity guidance",
+    "url": "https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html"
+  },
+  "incident": {
+    "title": "EKS incident response",
+    "url": "https://aws.github.io/aws-eks-best-practices/security/docs/incidents/"
+  },
+  "ingress": {
+    "title": "Kubernetes Ingress",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+  },
+  "intoto": {
+    "title": "in-toto layout and links",
+    "url": "https://in-toto.io/docs/getting-started/"
+  },
+  "kata": {
+    "title": "RuntimeClass",
+    "url": "https://kubernetes.io/docs/concepts/containers/runtime-class/"
+  },
+  "kubelet": {
+    "title": "Kubelet authentication and authorization",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/"
+  },
+  "limits": {
+    "title": "Resource requests and limits",
+    "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  "linter": {
+    "title": "KubeLinter",
+    "url": "https://github.com/stackrox/kube-linter"
+  },
+  "linux": {
+    "title": "Linux kernel security constraints",
+    "url": "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+  },
+  "logs": {
+    "title": "Container logging",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/logging/"
+  },
+  "lrange": {
+    "title": "Limit ranges",
+    "url": "https://kubernetes.io/docs/concepts/policy/limit-range/"
+  },
+  "mesh": {
+    "title": "Istio security model",
+    "url": "https://istio.io/latest/docs/concepts/security/"
+  },
+  "meshauth": {
+    "title": "Istio PeerAuthentication",
+    "url": "https://istio.io/latest/docs/reference/config/security/peer_authentication/"
+  },
+  "mitre": {
+    "title": "MITRE ATT&CK for containers",
+    "url": "https://attack.mitre.org/matrices/enterprise/containers/"
+  },
+  "model": {
+    "title": "Microsoft data flow diagrams",
+    "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-getting-started"
+  },
+  "multi": {
+    "title": "Kubernetes multi-tenancy",
+    "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+  },
+  "net": {
+    "title": "Network policies",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  },
+  "nistcsf": {
+    "title": "CSF functions",
+    "url": "https://csrc.nist.gov/glossary/term/csf_function"
+  },
+  "nistfaq": {
+    "title": "NIST CSF questions",
+    "url": "https://www.nist.gov/cyberframework/faqs"
+  },
+  "nistguide": {
+    "title": "NIST CSF 2.0",
+    "url": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20"
+  },
+  "nodeauth": {
+    "title": "Node authorization",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/node/"
+  },
+  "ns": {
+    "title": "Namespaces",
+    "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/"
+  },
+  "observ": {
+    "title": "Istio observability",
+    "url": "https://istio.io/latest/docs/concepts/observability/"
+  },
+  "opa": {
+    "title": "Gatekeeper audit",
+    "url": "https://open-policy-agent.github.io/gatekeeper/website/docs/audit/"
+  },
+  "otel": {
+    "title": "OpenTelemetry signals",
+    "url": "https://opentelemetry.io/docs/concepts/signals/"
+  },
+  "owner": {
+    "title": "Owners and dependents",
+    "url": "https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/"
+  },
+  "pci": {
+    "title": "PCI DSS",
+    "url": "https://www.pcisecuritystandards.org/standards/pci-dss/"
+  },
+  "pki": {
+    "title": "IETF X.509 validation",
+    "url": "https://www.rfc-editor.org/rfc/rfc5280.html"
+  },
+  "pod": {
+    "title": "Pods",
+    "url": "https://kubernetes.io/docs/concepts/workloads/pods/"
+  },
+  "policy": {
+    "title": "Validating admission policy",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+  },
+  "privreg": {
+    "title": "ECR repository permissions",
+    "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html"
+  },
+  "proxies": {
+    "title": "Proxies in Kubernetes",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/proxies/"
+  },
+  "psa": {
+    "title": "Pod Security Admission",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+  },
+  "psp": {
+    "title": "PodSecurityPolicy removal",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-policy/"
+  },
+  "pss": {
+    "title": "Pod Security Standards",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+  },
+  "pv": {
+    "title": "Persistent volumes",
+    "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+  },
+  "quota": {
+    "title": "ResourceQuota",
+    "url": "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+  },
+  "rbac": {
+    "title": "RBAC authorization",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+  },
+  "rbacgood": {
+    "title": "RBAC good practices",
+    "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+  },
+  "registry": {
+    "title": "Amazon ECR tag settings",
+    "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html"
+  },
+  "repo": {
+    "title": "Pulling from private registries",
+    "url": "https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/"
+  },
+  "rs": {
+    "title": "ReplicaSets",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+  },
+  "runtime": {
+    "title": "Container Runtime Interface",
+    "url": "https://kubernetes.io/docs/concepts/containers/cri/"
+  },
+  "runtimes": {
+    "title": "Container runtimes",
+    "url": "https://kubernetes.io/docs/setup/production-environment/container-runtimes/"
+  },
+  "sa": {
+    "title": "Service accounts",
+    "url": "https://kubernetes.io/docs/concepts/security/service-accounts/"
+  },
+  "scanrepo": {
+    "title": "Amazon ECR scanning",
+    "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+  },
+  "schedopt": {
+    "title": "Scheduler options",
+    "url": "https://kubernetes.io/docs/reference/command-line-tools-reference/kube-scheduler/"
+  },
+  "scheduler": {
+    "title": "Pod scheduling",
+    "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/"
+  },
+  "scode": {
+    "title": "Static code analysis",
+    "url": "https://community.owasp.org/controls/Static_Code_Analysis"
+  },
+  "scoped": {
+    "title": "Application security checklist",
+    "url": "https://kubernetes.io/docs/concepts/security/application-security-checklist/"
+  },
+  "sec": {
+    "title": "Pod and container security contexts",
+    "url": "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+  },
+  "secrets": {
+    "title": "Kubernetes Secrets",
+    "url": "https://kubernetes.io/docs/concepts/configuration/secret/"
+  },
+  "secretsguide": {
+    "title": "Secret handling",
+    "url": "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+  },
+  "secureload": {
+    "title": "EKS Pod security",
+    "url": "https://aws.github.io/aws-eks-best-practices/security/docs/pods/"
+  },
+  "security": {
+    "title": "Securing a cluster",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/"
+  },
+  "service": {
+    "title": "Service proxy implementations",
+    "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/"
+  },
+  "sign": {
+    "title": "Sigstore verification",
+    "url": "https://docs.sigstore.dev/cosign/verifying/verify/"
+  },
+  "slsa": {
+    "title": "SLSA build provenance",
+    "url": "https://slsa.dev/spec/v1.2/build-provenance"
+  },
+  "slsal": {
+    "title": "SLSA 1.2 Build track",
+    "url": "https://slsa.dev/spec/v1.2/build-track-basics"
+  },
+  "slsaspec": {
+    "title": "SLSA 1.2 specification",
+    "url": "https://slsa.dev/spec/v1.2/"
+  },
+  "spdx": {
+    "title": "SPDX specifications",
+    "url": "https://spdx.dev/use/specifications/"
+  },
+  "sql": {
+    "title": "OWASP SQL injection prevention",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+  },
+  "stride": {
+    "title": "Microsoft STRIDE",
+    "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+  },
+  "svc": {
+    "title": "Kubernetes Services",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/service/"
+  },
+  "sys": {
+    "title": "Kubernetes observability",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/observability/"
+  },
+  "tls": {
+    "title": "OWASP TLS guidance",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+  },
+  "tokenadmin": {
+    "title": "Bound tokens",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/"
+  },
+  "tokenclients": {
+    "title": "Client refresh",
+    "url": "https://docs.aws.amazon.com/eks/latest/userguide/service-accounts.html"
+  },
+  "trivy": {
+    "title": "Trivy vulnerability scanner",
+    "url": "https://trivy.dev/docs/latest/scanner/vulnerability/"
+  },
+  "vms": {
+    "title": "Containers and VMs",
+    "url": "https://docs.docker.com/learn/content/what-is-a-container/"
+  },
+  "vol": {
+    "title": "Volumes and emptyDir",
+    "url": "https://kubernetes.io/docs/concepts/storage/volumes/"
+  },
+  "webhooks": {
+    "title": "Dynamic admission control",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+  }
+}

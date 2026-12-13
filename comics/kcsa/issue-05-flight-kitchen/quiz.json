@@ -1,0 +1,80 @@
+[
+  {
+    "topic": "Wax seal",
+    "question": "The right chef signed a digest. What additional evidence describes the builder and inputs associated with that artifact?",
+    "choices": [
+      "Verified build provenance",
+      "An image tag",
+      "The cluster’s TLS certificate"
+    ],
+    "answer": "A",
+    "explanation": "Check the provenance for the artifact and verify its source. A valid signature on the image alone leaves the build process unspecified.",
+    "source": "SLSA build provenance",
+    "url": "https://slsa.dev/spec/v1.2/build-provenance"
+  },
+  {
+    "topic": "Private fridge",
+    "question": "A Pod uses imagePullSecrets. Where must the referenced registry Secret live?",
+    "choices": [
+      "In the registry’s storage volume",
+      "Only in kube-system",
+      "In the Pod’s namespace"
+    ],
+    "answer": "C",
+    "explanation": "Kubernetes looks up image pull Secrets in the same namespace as the Pod. Give them only the required access.",
+    "source": "Container images",
+    "url": "https://kubernetes.io/docs/concepts/containers/images/"
+  },
+  {
+    "topic": "Dinner invitation",
+    "question": "An authenticated mesh client should only read menus. Which additional check decides whether it may place orders?",
+    "choices": [
+      "A shorter certificate lifetime",
+      "An authorization policy",
+      "An extra image scan"
+    ],
+    "answer": "B",
+    "explanation": "mTLS identifies the peers and protects the connection. Authorization policy separately controls what the client can request.",
+    "source": "Istio security model",
+    "url": "https://istio.io/latest/docs/concepts/security/"
+  },
+  {
+    "topic": "Wobbly badge",
+    "question": "The certificate has a trusted issuer and is within its validity period, but names another service. What should the client do?",
+    "choices": [
+      "Accept any service from that issuer",
+      "Ignore the name until rotation",
+      "Reject the identity mismatch"
+    ],
+    "answer": "C",
+    "explanation": "Trust in the issuer does not establish that the client reached its intended peer. Verify the service identity too.",
+    "source": "IETF service identity checks",
+    "url": "https://www.rfc-editor.org/rfc/rfc9525.html"
+  },
+  {
+    "topic": "Soup queue",
+    "question": "Which signal best shows where a single instrumented order spent time across three services?",
+    "choices": [
+      "A distributed trace",
+      "A daily counter total",
+      "A cluster CPU graph"
+    ],
+    "answer": "A",
+    "explanation": "A trace links spans across operations for that request. Aggregate counters can show scale without identifying the slow hop.",
+    "source": "OpenTelemetry signals",
+    "url": "https://opentelemetry.io/docs/concepts/signals/"
+  },
+  {
+    "topic": "A missing label",
+    "question": "Which component may add a missing default field during admission?",
+    "choices": [
+      "A validating webhook",
+      "A mutating webhook",
+      "A NetworkPolicy"
+    ],
+    "answer": "B",
+    "explanation": "Mutating webhooks can return patches. Validating webhooks decide whether the resulting request is acceptable.",
+    "source": "Dynamic admission control",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+  }
+]

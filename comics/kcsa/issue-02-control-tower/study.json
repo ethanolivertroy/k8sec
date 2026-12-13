@@ -1,0 +1,230 @@
+{
+  "walk": "Answer the ringing phone. Slam the vault. Tap the counting clipboard. Carry the seat map down to the blue cart. Hear the orange engine roar. Say each job out loud.",
+  "punch": "I booked a seat. Nobody said it had to be inside.",
+  "props": [
+    "Phone desk",
+    "Vault",
+    "Clipboard",
+    "Seat map",
+    "Blue cart",
+    "Orange engine"
+  ],
+  "recall": [
+    "Which two tower objects receive API requests and hold state?",
+    "Who requests a missing replica and who assigns its node?",
+    "Who calls the runtime through CRI? Who starts the container?"
+  ],
+  "reveal": [
+    "The API server is the front desk. The etcd vault stores cluster state.",
+    "A controller such as the ReplicaSet controller requests a Pod. The scheduler selects a node.",
+    "The node’s kubelet calls the runtime through CRI. The runtime starts the containers."
+  ],
+  "pages": [
+    {
+      "title": "Inside the tower",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Phone desk · API server",
+          "text": "The API server exposes the Kubernetes API. Restrict its network exposure. Use TLS to protect traffic and verify the server. Check identity, authorize the requested action and apply admission checks to eligible requests.",
+          "refs": [
+            "components",
+            "security",
+            "access"
+          ]
+        },
+        {
+          "topic": 8,
+          "cue": "Vault · etcd",
+          "text": "The API server stores cluster state here. Direct access bypasses API authorization. Isolate the datastore, authenticate peers and clients with mutual TLS, protect snapshots and configure encryption for sensitive API data.",
+          "refs": [
+            "etcd",
+            "security",
+            "enc"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "Clipboard · controller manager",
+          "text": "It runs control loops to reconcile desired and observed state. A ReplicaSet controller requests a Pod when a replica is missing. Use separate service account credentials per controller and grant only the rights each needs.",
+          "refs": [
+            "components",
+            "controller",
+            "deployment",
+            "rbacgood",
+            "rs",
+            "controllermgr",
+            "check"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "From seat to engine",
+      "cards": [
+        {
+          "topic": 3,
+          "cue": "Seat map · scheduler",
+          "text": "It filters feasible nodes, scores candidates and records a binding through the API. Resource requests and placement constraints matter. Restrict access to its serving endpoint. The scheduler does not start containers.",
+          "refs": [
+            "components",
+            "scheduler",
+            "limits",
+            "schedopt",
+            "security"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "Blue cart · kubelet",
+          "text": "This node agent works to keep assigned Pods running. Restrict its HTTPS API. Disable anonymous access where possible, authenticate clients and use webhook authorization to check their permissions.",
+          "refs": [
+            "components",
+            "kubelet"
+          ]
+        },
+        {
+          "topic": 5,
+          "cue": "Engine · runtime",
+          "text": "The kubelet calls a runtime such as containerd through the Container Runtime Interface (CRI). Protect runtime sockets and apply patches. A RuntimeClass can select a sandboxed runtime for stronger isolation at extra cost.",
+          "refs": [
+            "runtime",
+            "components",
+            "security",
+            "check",
+            "kata"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cabin and connections",
+      "cards": [
+        {
+          "topic": 7,
+          "cue": "One cabin · Pod",
+          "text": "A Pod is the smallest deployable unit. Its containers share networking, including localhost and ports. They can share mounted volumes. They do not automatically share one writable root filesystem.",
+          "refs": [
+            "pod",
+            "cni",
+            "vol"
+          ]
+        },
+        {
+          "topic": 9,
+          "cue": "Road crew · networking",
+          "text": "A network implementation provides Pod connectivity, often via Container Network Interface (CNI) plugins. Confirm it supports the policies you use. Creating a NetworkPolicy without enforcement changes no traffic.",
+          "refs": [
+            "cni",
+            "net"
+          ]
+        },
+        {
+          "topic": 6,
+          "cue": "Shuttle · kube-proxy",
+          "text": "Kube-proxy can program node rules for Service traffic. Some networks replace it. A working Service is no proof of NetworkPolicy enforcement. Keep kubectl proxy local. It can forward requests to the API with your credentials.",
+          "refs": [
+            "components",
+            "cni",
+            "service",
+            "net",
+            "proxies",
+            "clientproxy"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tickets and lockers",
+      "cards": [
+        {
+          "topic": 10,
+          "cue": "Check the ticket · client",
+          "text": "A kubeconfig context selects a cluster, a user and an optional namespace. A file can invoke credential helpers. Only use trusted files, protect credentials and verify the target context and server certificate.",
+          "refs": [
+            "client",
+            "security"
+          ]
+        },
+        {
+          "topic": 11,
+          "cue": "Locker · storage",
+          "text": "Container Storage Interface (CSI) drivers integrate storage. An emptyDir survives container restarts in a Pod and is removed when it leaves its node. A PersistentVolume (PV) has its own lifecycle. A PersistentVolumeClaim (PVC) requests storage.",
+          "refs": [
+            "vol",
+            "pv"
+          ]
+        },
+        {
+          "topic": 11,
+          "cue": "The spare key",
+          "text": "Retain leaves storage for manual recovery after a claim is released. With supported plugins, Delete can remove the storage asset. Protect backups separately. A mounted hostPath can expose sensitive node files.",
+          "refs": [
+            "pv",
+            "vol"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Three crossed wires",
+      "cards": [
+        {
+          "topic": 4,
+          "cue": "Which way is the call going?",
+          "text": "Kubelet calling the API? The Node authorizer scopes kubelet access. NodeRestriction admission limits which Nodes and Pods it may change. Calling the kubelet? Its webhook authorization can ask the API server for a decision.",
+          "refs": [
+            "nodeauth",
+            "kubelet",
+            "adm"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "Two controllers, two jobs",
+          "text": "A ReplicaSet controller maintains the Pod count. In a supported cloud setup, the cloud controller manager’s Service controller can call the provider to set up a load balancer for a Service. Different desks, different permissions.",
+          "refs": [
+            "clmgr",
+            "rs",
+            "controllermgr"
+          ]
+        },
+        {
+          "topic": 5,
+          "cue": "Which interface?",
+          "text": "The kubelet uses CRI to ask the runtime to start a container. Think CNI for networking and CSI for storage. Kubernetes removed the built-in Docker Engine adapter, dockershim, in 1.24. A runtime such as containerd speaks CRI.",
+          "refs": [
+            "runtime",
+            "runtimes",
+            "cni",
+            "csi"
+          ]
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "title": "The last seat",
+    "question": "A Linux node has 300m CPU left after requests. Does this container fit, considering CPU alone?",
+    "blocks": [
+      {
+        "cue": "Seat reservation",
+        "code": "resources:\n  requests:\n    cpu: 250m\n  limits:\n    cpu: 500m",
+        "text": "Yes. The scheduler accounts for 250m, a quarter of a CPU. The 500m limit can cap use at runtime.",
+        "refs": [
+          "limits",
+          "scheduler"
+        ]
+      },
+      {
+        "cue": "One edit later",
+        "code": "resources:\n  requests:\n    cpu: 400m\n  limits:\n    cpu: 500m",
+        "text": "Now the 400m request exceeds the 300m left. This node cannot fit the Pod, even if its usage graph looks quiet.",
+        "refs": [
+          "limits",
+          "scheduler"
+        ]
+      }
+    ]
+  }
+}

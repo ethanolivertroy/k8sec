@@ -1,33 +1,35 @@
-# Learn KCSA Security: The Manga Way
+# Flight 43 · A KCSA Memory Palace
 
-Sora’s first production deployment sets off a miner alert. Kube-Kat wants to know which image actually ran. Follow the evidence, then try the six cases before turning to the answers.
+A miner alert interrupts Sora’s first deployment. By the time the incident is over, her lunch has booked a window seat. Follow Sora, Kube-Kat and Bao through six airport mysteries in *Learn KCSA Security: The Manga Way*.
 
-**[Read Issue 1 on GitHub](issue-01-four-cs/README.md)** · [Build the offline editions](../README.md) · [Check the sources](issue-01-four-cs/fact-check.md)
+**[Download the complete colour Kobo book](https://raw.githubusercontent.com/ethanolivertroy/k8sec/main/comics/kcsa/books/flight-43-colour.fxl.kepub.epub)** · **[Download black and white](https://raw.githubusercontent.com/ethanolivertroy/k8sec/main/comics/kcsa/books/flight-43-mono.fxl.kepub.epub)**
 
-## Series plan
+[Local books](books/) · [USB transfer and other formats](../README.md) · [Fact checks](FACT_CHECK.md) · [50 mixed cases](return-flight.md)
 
-Each issue takes its theme from a domain in the [Linux Foundation KCSA curriculum](https://training.linuxfoundation.org/certification/kubernetes-and-cloud-native-security-associate-kcsa/). Percentages are exam weights. The series is an independent study aid. Only Issue 1 is available.
+<a href="issue-01-four-cs/README.md"><img src="art/flight/cover.jpg" width="370" alt="The Flight 43 cover. Sora, Kube-Kat and Bao board a seaplane."></a>
+<img src="art/flight/map.jpg" width="370" alt="The route runs from baggage claim to control tower, boarding gate, lost and found, flight kitchen and customs.">
 
-| Issue | Story | KCSA domain | Weight | Status |
-|---|---|---|---:|---|
-| 1 | [The 4Cs of Cloud Native Security](issue-01-four-cs/README.md) | Overview of Cloud Native Security | 14% | 12 pages |
-| 2 | Lock Down the Control Plane! | Kubernetes Cluster Component Security | 22% | Planned |
-| 3 | The API Server Gauntlet | Kubernetes Security Fundamentals | 22% | Planned |
-| 4 | Think Like an Attacker | Kubernetes Threat Model | 16% | Planned |
-| 5 | Zero-Trust Mesh & Supply Chain Defense | Platform Security | 16% | Planned |
-| 6 | CIS Benchmarks, Audits & Frameworks | Compliance and Security Frameworks | 10% | Planned |
+## Departures
 
-## Where to study the first domain
+| Start | Issue | KCSA domain | Weight | Bring to mind |
+|---:|---|---|---:|---|
+| 5 | [1 · The 4Cs of Cloud Native Security](issue-01-four-cs/README.md) | Overview of Cloud Native Security | 14% | Four suitcases |
+| 25 | [2 · Tower, We Have a Pod!](issue-02-control-tower/README.md) | Kubernetes Cluster Component Security | 22% | Phone desk to engine |
+| 47 | [3 · The Gate That Said No](issue-03-boarding-gate/README.md) | Kubernetes Security Fundamentals | 22% | Passport, ticket, bag sizer |
+| 69 | [4 · The Bag That Came Back](issue-04-lost-found/README.md) | Kubernetes Threat Model | 16% | The boomerang bag |
+| 90 | [5 · Who Signed My Lunch?](issue-05-flight-kitchen/README.md) | Platform Security | 16% | The signed sandwich |
+| 111 | [6 · The Great Rubber Stampede](issue-06-customs/README.md) | Compliance and Security Frameworks | 10% | The paw-print stamp |
+| 132 | [Return flight](return-flight.md) | Mixed practice | All six | 50 cases, answer key and scorecard |
 
-| Topic | Pages | Practice |
-|---|---|---|
-| The 4Cs | 4, 8, 10 | Explain why fixing Sora’s application leaves an overpowered cloud role in place. |
-| Cloud and infrastructure | 5, 10 | Case 2 on workload identity and case 3 on encryption |
-| Controls and frameworks | 5, 10 | Case 5 on admission and a check against the CIS Benchmark |
-| Isolation | 6 | Case 4 on ingress and egress |
-| Registries and images | 2–3, 7 | Case 1 on protecting release tags |
-| Workload and application code | 7, 10 | Case 6 on SQL parameter binding and a Linux Pod example |
+The page numbers refer to the complete 168-page book. Each issue includes a ten-page comic, illustrated memory walk, field notes, one comparison exercise and six cases with explanations. Read left to right, then down. Open the **Coverage** section of an issue to find the topic numbers and the questions that test them.
 
-## Making the issue
+## The flight plan
 
-Use the [script](issue-01-four-cs/script.md), [style guide](STYLE_GUIDE.md) and [character sheet](art/character-sheet.png) for continuity. The [manifest](issue-01-four-cs/issue.json) sets reading order. Kube-Kat started as the [Field Manual mascot](../../shared/art/kube-kat/cat_guide.png).
+1. **On takeoff**, memorize the rooms on the map in order. Put yourself in the story. Hear the sound of the piano falling into the bag sizer.
+2. **During cruise**, pause at each postcard. Close the book, describe the scene and answer its three prompts. Check the next page. Try the six cases before turning to the key.
+3. **After a break**, try the mixed cases on paper. Flag guesses. Check the key on page 150 and use the scorecard on page 167 to revisit weak spots.
+4. **Before landing**, take the route backwards. Give one control, one limitation and one way to check it for each room.
+
+The [Linux Foundation outline](https://training.linuxfoundation.org/certification/kubernetes-and-cloud-native-security-associate-kcsa/) lists 43 competencies. The [CNCF curriculum](https://github.com/cncf/curriculum/blob/main/kcsa/README.md) groups the material slightly differently. We cover authorization explicitly. Domain percentages describe the blueprint. This is independent study material with original exercises. A practice score cannot predict an exam result.
+
+[Artwork and cast](STYLE_GUIDE.md) · [Study sources](references.json) · [Build and validate](../README.md#build-from-source)

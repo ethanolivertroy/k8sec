@@ -1,0 +1,80 @@
+[
+  {
+    "topic": "The empty seat",
+    "question": "A new Pod has no node assignment. Which component normally chooses a node that can meet its requests?",
+    "choices": [
+      "The node’s kubelet",
+      "The scheduler",
+      "The container runtime"
+    ],
+    "answer": "B",
+    "explanation": "The seat map belongs to the scheduler. It selects a node and records the assignment. The kubelet and runtime handle the next part on that node.",
+    "source": "Pod scheduling",
+    "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/"
+  },
+  {
+    "topic": "The missing passenger",
+    "question": "A healthy ReplicaSet wants three Pods and sees two. Who usually requests a replacement?",
+    "choices": [
+      "The ReplicaSet controller",
+      "The scheduler",
+      "The Service proxy"
+    ],
+    "answer": "A",
+    "explanation": "The counting clipboard represents reconciliation. The controller requests a Pod through the API. Scheduling comes after the Pod exists.",
+    "source": "Controllers",
+    "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+  },
+  {
+    "topic": "The unguarded vault",
+    "question": "API permissions are tight, yet many services can read the entire etcd keyspace directly. Which change addresses that gap?",
+    "choices": [
+      "Review only Kubernetes RoleBindings",
+      "Require TLS for the public API alone",
+      "Restrict and authenticate etcd clients"
+    ],
+    "answer": "C",
+    "explanation": "A direct datastore read skips the Kubernetes API. Isolate etcd and require authenticated, trusted clients. RBAC on API requests alone cannot close this gap.",
+    "source": "Securing a cluster",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/"
+  },
+  {
+    "topic": "Talking to the engine",
+    "question": "Bao’s Pod has a node. Which interface does its kubelet use to ask the runtime to start a container?",
+    "choices": [
+      "CNI",
+      "CSI",
+      "CRI"
+    ],
+    "answer": "C",
+    "explanation": "CRI connects kubelet and runtime. CNI is for networking. CSI is for storage. Picture the blue cart calling the orange engine.",
+    "source": "Container Runtime Interface",
+    "url": "https://kubernetes.io/docs/concepts/containers/cri/"
+  },
+  {
+    "topic": "Ice cream insurance",
+    "question": "A container crashes and restarts in the same Pod on the same node. What happens to files in the Pod’s emptyDir?",
+    "choices": [
+      "They disappear on any container exit",
+      "They remain available to the restarted container",
+      "They turn into a persistent volume"
+    ],
+    "answer": "B",
+    "explanation": "The locker belongs to the Pod. A container crash alone leaves the data in place. Removing that Pod from the node removes its emptyDir.",
+    "source": "Volumes and emptyDir",
+    "url": "https://kubernetes.io/docs/concepts/storage/volumes/"
+  },
+  {
+    "topic": "A generous stranger",
+    "question": "A stranger offers a kubeconfig file for a training cluster. What is the safest choice?",
+    "choices": [
+      "Get a trusted configuration from the operator",
+      "Use it if its namespace is set to demo",
+      "Run one harmless read first"
+    ],
+    "answer": "A",
+    "explanation": "The client may invoke a credential program before sending a request. Even a read can involve that setup. A friendly context name proves nothing about the file’s origin.",
+    "source": "Kubeconfig trust and contexts",
+    "url": "https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/"
+  }
+]

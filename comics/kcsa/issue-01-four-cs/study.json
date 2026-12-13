@@ -1,0 +1,157 @@
+{
+  "walk": "Feel the carousel tug at your shoes. Pop open the four bags. Name each C from the outside in. What stays exposed when you lock only the purse?",
+  "punch": "I packed light. Then I nested.",
+  "props": [
+    "Trunk",
+    "Suitcase",
+    "Lunchbox",
+    "Purse"
+  ],
+  "recall": [
+    "Which layer controls the node’s cloud role?",
+    "What did the lab prove that the changed tag didn’t?",
+    "How could two separate namespaces still exchange traffic?"
+  ],
+  "reveal": [
+    "Cloud, Cluster, Container, Code. The node’s role sits in Cloud. Scope workload credentials and limit access to the node role.",
+    "The lab found a miner inside image B. A changed tag alone only shows the reference moved.",
+    "Namespaces alone leave ordinary Pod traffic open. Check enforced ingress and egress policies."
+  ],
+  "pages": [
+    {
+      "title": "Open the four bags",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Trunk → case → box → purse",
+          "text": "Cloud, Cluster, Container, Code. Picture a firewall, an API permission, a non-root process and a parameterized query. Each control covers a different risk. A locked purse still travels in a stolen trunk.",
+          "refs": [
+            "four",
+            "cloud",
+            "sql"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "Who owns the trunk?",
+          "text": "In Amazon EKS, AWS runs the control plane. You still choose workload permissions. On EC2, restrict Pod access to the node’s metadata service. A workload role alone may leave the node role reachable.",
+          "refs": [
+            "eks",
+            "imd",
+            "imds2",
+            "ec2"
+          ]
+        },
+        {
+          "topic": 3,
+          "cue": "A checklist in the lining",
+          "text": "A framework organizes security outcomes. A benchmark gives specific configuration guidance. A control does the work. Test an expected allow and an expected block to see whether a network rule is effective.",
+          "refs": [
+            "cis",
+            "net",
+            "check"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Catch the moving tag",
+      "cards": [
+        {
+          "topic": 4,
+          "cue": "Two locks, two jobs",
+          "text": "Namespaces scope objects. Role-based access control (RBAC) governs API operations. NetworkPolicy governs selected Pod traffic when enforced. A quota can cap resource use. Ordinary containers on a Linux host share its kernel.",
+          "refs": [
+            "rbac",
+            "ns",
+            "net",
+            "quota",
+            "multi",
+            "linux"
+          ]
+        },
+        {
+          "topic": 5,
+          "cue": "The tag can slide",
+          "text": "Limit who can push. A digest pins content. A signature checked against an expected identity or key ties a signer to it. Verify build provenance for the builder and inputs. A trusted signer can still ship a bug.",
+          "refs": [
+            "registry",
+            "image",
+            "sign",
+            "slsa"
+          ]
+        },
+        {
+          "topic": 6,
+          "cue": "The recipe inside",
+          "text": "Scan dependencies and rebuild after fixes. Run with only the permissions the app needs. Keep credentials out of source control. Bind SQL values as parameters so user input stays data. TLS protects the trip.",
+          "refs": [
+            "cloud",
+            "check",
+            "sec",
+            "sql",
+            "secretsguide"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Which bag is yours?",
+      "cards": [
+        {
+          "topic": 2,
+          "cue": "Who patches the guest OS?",
+          "text": "For a VM on infrastructure as a service (IaaS), you typically do. With platform as a service (PaaS) the provider handles the OS. With software as a service (SaaS) you use the app. You still manage your data and accounts.",
+          "refs": [
+            "azmodels"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "One plane or two?",
+          "text": "Ordinary Linux containers on the same host can have separate views of the system while sharing its kernel. A virtual machine (VM) boots its own guest kernel. You can run many containers inside one VM. What do they share?",
+          "refs": [
+            "vms",
+            "dockersec"
+          ]
+        },
+        {
+          "topic": 6,
+          "cue": "Three checks at check-in",
+          "text": "Static application security testing (SAST) inspects code. Dynamic application security testing (DAST) examines a running app. Software composition analysis (SCA) inventories dependencies and can flag known flaws.",
+          "refs": [
+            "scode",
+            "dcode",
+            "deps"
+          ]
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "title": "Read a Linux Pod",
+    "question": "Which choices are Pod-wide and which are per container?",
+    "blocks": [
+      {
+        "cue": "Pod defaults",
+        "code": "automountServiceAccountToken: false\nsecurityContext:\n  runAsNonRoot: true\n  runAsUser: 10001\n  seccompProfile:\n    type: RuntimeDefault",
+        "text": "Skip the automatic API token mount. Set a nonzero user and use the runtime’s default syscall filter.",
+        "refs": [
+          "sec",
+          "sa",
+          "linux"
+        ]
+      },
+      {
+        "cue": "One container",
+        "code": "securityContext:\n  allowPrivilegeEscalation: false\n  readOnlyRootFilesystem: true\n  capabilities:\n    drop: [\"ALL\"]",
+        "text": "Container settings override overlapping Pod defaults. A read-only root filesystem still allows writes to writable mounted volumes.",
+        "refs": [
+          "sec",
+          "vol",
+          "pss"
+        ]
+      }
+    ]
+  }
+}

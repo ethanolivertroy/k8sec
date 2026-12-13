@@ -1,0 +1,80 @@
+[
+  {
+    "topic": "Oversight",
+    "question": "An organization wants an information security management system standard. Which document fits?",
+    "choices": [
+      "CIS Kubernetes Benchmark",
+      "ISO/IEC 27001",
+      "CycloneDX"
+    ],
+    "answer": "B",
+    "explanation": "ISO/IEC 27001 defines requirements for an information security management system. The benchmark gives configuration guidance.",
+    "source": "ISO/IEC 27001",
+    "url": "https://www.iso.org/standard/27001"
+  },
+  {
+    "topic": "Too many ducks",
+    "question": "All legitimate orders stall because the baggage belt is flooded. Which STRIDE threat describes the loss of availability?",
+    "choices": [
+      "Denial of service",
+      "Repudiation",
+      "Spoofing"
+    ],
+    "answer": "A",
+    "explanation": "Denial of service prevents intended use. The flood might be accidental or malicious. Investigate the cause separately.",
+    "source": "Microsoft STRIDE",
+    "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+  },
+  {
+    "topic": "Two receipts",
+    "question": "A release already has an SBOM. What additional question is specifically addressed by build provenance?",
+    "choices": [
+      "Which packages have known CVEs?",
+      "Who may push this release tag?",
+      "Which builder created this artifact?"
+    ],
+    "answer": "C",
+    "explanation": "An SBOM inventories components. SLSA build provenance identifies the builder and describes the build. Verify it against the release.",
+    "source": "SLSA build provenance",
+    "url": "https://slsa.dev/spec/v1.2/build-provenance"
+  },
+  {
+    "topic": "After the launch",
+    "question": "Which tool is intended to alert on suspicious runtime behavior such as an unexpected process?",
+    "choices": [
+      "kube-bench",
+      "Cosign",
+      "Falco"
+    ],
+    "answer": "C",
+    "explanation": "Falco evaluates runtime events using rules. An alert still requires investigation and response.",
+    "source": "Falco runtime security",
+    "url": "https://falco.org/docs/"
+  },
+  {
+    "topic": "A green tick",
+    "question": "A matching cluster scan passed its automated checks. What is the soundest next action?",
+    "choices": [
+      "Mark skipped manual tests as passed",
+      "Review scope, exceptions and manual items",
+      "Extend the result to all platform versions"
+    ],
+    "answer": "B",
+    "explanation": "Confirm which benchmark and checks actually applied. Manual checks and untested requirements need separate evidence.",
+    "source": "kube-bench test types",
+    "url": "https://aquasecurity.github.io/kube-bench/latest/flags-and-commands/"
+  },
+  {
+    "topic": "Old luggage",
+    "question": "An operator wants a report of existing resources that violate Gatekeeper constraints. Which feature fits?",
+    "choices": [
+      "Gatekeeper audit",
+      "API server request logging",
+      "Gatekeeper’s admission webhook alone"
+    ],
+    "answer": "A",
+    "explanation": "Gatekeeper audit checks existing resources. An admission rejection concerns an incoming request. Review the report and its coverage.",
+    "source": "Gatekeeper audit",
+    "url": "https://open-policy-agent.github.io/gatekeeper/website/docs/audit/"
+  }
+]

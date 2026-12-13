@@ -1,0 +1,189 @@
+{
+  "walk": "Ride a stamp through customs. Steer the wheel, check the luggage, turn the lock, hear the alarm, drive the rescue cart and restart the belt. Now walk the airport backwards.",
+  "punch": "The audit confirmed we have a cat.",
+  "props": [
+    "Receipts",
+    "Checklist",
+    "Duck in disguise",
+    "Paw stamp",
+    "Elevator and master key"
+  ],
+  "recall": [
+    "Name the six NIST CSF 2.0 functions from the wheel to the belt.",
+    "Name the six STRIDE threats from the duck disguise to Bao’s master key.",
+    "What three questions do an SBOM, provenance and a verified signature answer?"
+  ],
+  "reveal": [
+    "Govern, Identify, Protect, Detect, Respond, Recover. Think of these as concurrent responsibilities.",
+    "Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.",
+    "Which components? How was it built? Which trusted key or identity signed this artifact? Check that all three refer to the same release."
+  ],
+  "pages": [
+    {
+      "title": "Check the scope",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Steer the wheel",
+          "text": "NIST Cybersecurity Framework (CSF) 2.0 organizes outcomes. Govern sets risk strategy and oversight. Identify the risks. Protect with safeguards. Detect events. Respond to incidents. Recover operations. These functions work together.",
+          "refs": [
+            "nistguide",
+            "nistcsf",
+            "nistfaq"
+          ]
+        },
+        {
+          "topic": 1,
+          "cue": "Choose the right desk",
+          "text": "ISO/IEC 27001 sets requirements for an information security management system. PCI DSS focuses on payment account data. A CIS Kubernetes Benchmark recommends settings. Ask which requirements, assets and environments are in scope.",
+          "refs": [
+            "certiso",
+            "pci",
+            "cis"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "Check before stamping",
+          "text": "kube-bench checks configurations against CIS Kubernetes Benchmark tests. Select the applicable platform and version. Review manual checks. Record time, scope, result and exceptions. A passing run covers only what it checked.",
+          "refs": [
+            "cis",
+            "bench",
+            "benchtest"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Play threat charades",
+      "cards": [
+        {
+          "topic": 2,
+          "cue": "S · T · R",
+          "text": "Spoofing uses a false identity. Check credentials. Tampering changes something without permission. Verify integrity. Repudiation puts a disputed action in doubt. Protect records of who did what and when.",
+          "refs": [
+            "stride",
+            "audit",
+            "sign"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "I · D · E",
+          "text": "Information disclosure leaks data. Limit access and encrypt it. Denial of service harms availability. Budget resources. Elevation of privilege grants more power than intended. Apply least privilege and review indirect rights.",
+          "refs": [
+            "stride",
+            "quota",
+            "rbacgood",
+            "secretsguide"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "From model to test",
+          "text": "Apply STRIDE to the data flows and trust boundaries you drew at Lost and Found. Choose controls and test them. MITRE ATT&CK for Containers catalogs observed adversary behaviors to help review defensive coverage.",
+          "refs": [
+            "model",
+            "stride",
+            "mitre"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Follow the receipts",
+      "cards": [
+        {
+          "topic": 3,
+          "cue": "The ingredient list",
+          "text": "A software bill of materials (SBOM) inventories components and relationships. SPDX and CycloneDX can express this inventory. Tie it to a release. When a vulnerability appears, compare affected versions and assess impact.",
+          "refs": [
+            "spdx",
+            "cyclone",
+            "scanrepo"
+          ]
+        },
+        {
+          "topic": 3,
+          "cue": "The kitchen record",
+          "text": "Supply-chain Levels for Software Artifacts (SLSA) v1.2 has a Build track. L1 has provenance. L2 adds signed provenance from a hosted build platform. L3 adds stronger isolation and protection against forgery. Verify the evidence.",
+          "refs": [
+            "slsal",
+            "slsa",
+            "sign",
+            "slsaspec"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "Report, block or alert?",
+          "text": "Gatekeeper audit can report existing policy violations. Admission enforcement can reject new noncompliant writes. A runtime tool such as Falco can alert on unexpected behavior after launch. Recheck after fixes and save evidence.",
+          "refs": [
+            "opa",
+            "adm",
+            "falco"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Read the fine print",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Travel records or health records?",
+          "text": "The EU’s GDPR governs personal data processing within its scope. The US HIPAA Security Rule sets safeguards for electronic protected health information at covered entities and business associates. Check the data and the organization.",
+          "refs": [
+            "gdpr",
+            "hipaa"
+          ]
+        },
+        {
+          "topic": 3,
+          "cue": "Who was allowed in the kitchen?",
+          "text": "In classic in-toto, a signed layout describes the expected steps and who may perform them. Signed link metadata records what happened at each step. Compare the links with the layout. The ingredient list alone cannot do this.",
+          "refs": [
+            "intoto",
+            "cyclone"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "Before, during and after",
+          "text": "KubeLinter checks manifests and Helm charts before deployment. An admission policy can reject an API change. kube-bench checks cluster configuration against a benchmark. Falco watches runtime behavior. Save evidence from each stage.",
+          "refs": [
+            "linter",
+            "adm",
+            "bench",
+            "falco"
+          ]
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "title": "The stamp audit",
+    "question": "What can we actually claim from two fictional inspection slips? Look for missing evidence.",
+    "blocks": [
+      {
+        "cue": "The benchmark slip",
+        "code": "scope     worker pool A\nresult    automated checks passed\npending   two manual checks",
+        "text": "Only the tested portion of pool A passed. Identify the benchmark version, record when it ran and complete the remaining checks.",
+        "refs": [
+          "benchtest",
+          "cis"
+        ]
+      },
+      {
+        "cue": "The inventory slip",
+        "code": "release   lunch-43\nSBOM      cheese v2, bread v3\nbuilder   unknown",
+        "text": "The list says which ingredients were reported. Verify the release digest and build provenance before trusting a claim about the builder.",
+        "refs": [
+          "cyclone",
+          "slsa",
+          "sign"
+        ]
+      }
+    ]
+  }
+}

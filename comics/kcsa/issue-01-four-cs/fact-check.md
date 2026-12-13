@@ -4,9 +4,9 @@ Reviewed 13 December 2026. This review covers the printed story, the study pages
 
 ## What to take from each scene
 
-### Pages 1, 4 and 12 · What does 14% mean?
+### Pages 1, 4 and 9–13 · What does 14% mean?
 
-The [Linux Foundation KCSA outline](https://training.linuxfoundation.org/certification/kubernetes-and-cloud-native-security-associate-kcsa/) assigns 14% to the entire first domain. It also lists controls and frameworks, infrastructure, isolation, artifact security and workloads. The 4Cs are one topic in that domain. No single issue or quiz establishes readiness. The other five percentages on the back refer to planned domains.
+The [Linux Foundation KCSA outline](https://training.linuxfoundation.org/certification/kubernetes-and-cloud-native-security-associate-kcsa/) assigns 14% to the entire first domain. It also lists controls and frameworks, infrastructure, isolation, artifact security and workloads. The 4Cs are one topic in that domain. No single issue or quiz establishes readiness. Each of the other five domains has a [separate issue](../README.md). Page references here use the standalone edition.
 
 The nested Cloud → Cluster → Container → Code diagram follows the [earlier Kubernetes overview](https://raw.githubusercontent.com/kubernetes/website/release-1.27/content/en/docs/concepts/security/overview.md). The [current Kubernetes guidance](https://kubernetes.io/docs/concepts/security/cloud-native-security/) also organizes controls by lifecycle. These are complementary ways to study. Application hardening can limit damage while an overly broad cloud role still needs correction.
 
@@ -31,7 +31,7 @@ A namespace scopes names and permissions. [RBAC](https://kubernetes.io/docs/refe
 
 With [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/), ordinary Pods start non-isolated in each direction. Policies require enforcement by the network implementation. Combine applicable allows for each direction. For a new Pod-to-Pod TCP connection, check source egress **and** destination ingress. The quiz assumes ordinary Pods without host networking, no proxies, and a direct connection. A separate [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) can bound aggregate consumption in a namespace.
 
-### Pages 7–8 and 10 · What did the hardening change?
+### Pages 7–8 and 14 · What did the hardening change?
 
 - [The Kubernetes security checklist](https://kubernetes.io/docs/concepts/security/security-checklist/) covers minimal images, scans, patching, workload privileges and service account token mounting. Image scanning identifies known issues. The team must still remediate them and roll out the corrected image.
 - [The Linux Pod example](pod.yaml) uses a reserved example domain and dummy digest. It illustrates field placement. [Pod and container security contexts](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) can both set `runAsNonRoot`, `runAsUser` and `seccompProfile`. Container values take precedence for overlapping settings, subject to admission constraints. `runAsNonRoot` requires a non-root identity. Here `runAsUser` chooses UID 10001.

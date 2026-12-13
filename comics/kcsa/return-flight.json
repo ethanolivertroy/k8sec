@@ -1,0 +1,752 @@
+[
+  {
+    "issue": 3,
+    "objective": 7,
+    "topic": "The first rule",
+    "question": "An audit policy’s first matching rule selects None. A later rule would select RequestResponse. What is recorded for this match?",
+    "choices": [
+      "Both events",
+      "No event",
+      "Request and response bodies"
+    ],
+    "answer": "B",
+    "explanation": "The first matching audit rule determines the level. None suppresses the event.",
+    "source": "Auditing",
+    "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+  },
+  {
+    "issue": 2,
+    "objective": 2,
+    "topic": "Inventory clerk",
+    "question": "A control loop sees a difference between the current and desired replica counts. What is its next job?",
+    "choices": [
+      "Select a node for each missing Pod",
+      "Issue changes toward the desired count",
+      "Start the containers on each worker"
+    ],
+    "answer": "B",
+    "explanation": "The controller works through the API to reconcile state. The scheduler places the new Pods later.",
+    "source": "Controllers",
+    "url": "https://kubernetes.io/docs/concepts/architecture/controller/"
+  },
+  {
+    "issue": 5,
+    "objective": 7,
+    "topic": "Phone off the hook",
+    "question": "A matching validating webhook times out. Its failurePolicy is Fail. What happens to that API request?",
+    "choices": [
+      "The API server skips that check",
+      "The request waits indefinitely",
+      "The request is rejected"
+    ],
+    "answer": "C",
+    "explanation": "Fail closes the path on a call error. Ignore would skip that error. An explicit rejection is different from a timeout.",
+    "source": "Dynamic admission control",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/"
+  },
+  {
+    "issue": 2,
+    "objective": 7,
+    "topic": "Very close neighbors",
+    "question": "Two containers share an ordinary Pod. What can one usually use to reach the other’s listening process on the loopback interface?",
+    "choices": [
+      "A different Pod IP for each container",
+      "A Service name for each container",
+      "localhost and the listening port"
+    ],
+    "answer": "C",
+    "explanation": "Containers in a Pod share the network namespace. Loopback and port space belong to that shared context.",
+    "source": "Pods",
+    "url": "https://kubernetes.io/docs/concepts/workloads/pods/"
+  },
+  {
+    "issue": 4,
+    "objective": 7,
+    "topic": "The oversize badge",
+    "question": "An ordinary reporting workload has cluster-admin privileges. Which change best reduces the consequences of compromise?",
+    "choices": [
+      "Keep cluster-admin and rotate the token hourly",
+      "Grant only needed reads to a dedicated account",
+      "Keep cluster-admin with a read-only root filesystem"
+    ],
+    "answer": "B",
+    "explanation": "Minimize what the reporting identity can do. A short token lifetime and a read-only root filesystem still leave it powerful while the token is valid.",
+    "source": "RBAC good practices",
+    "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+  },
+  {
+    "issue": 3,
+    "objective": 2,
+    "topic": "No musicians",
+    "question": "A Deployment is stored successfully. Its new Pods fail Pod Security Admission. Is that consistent with enforcement?",
+    "choices": [
+      "Yes, enforce checks the resulting Pods",
+      "No, PSA checks Deployments only",
+      "No, enforce merely records an annotation"
+    ],
+    "answer": "A",
+    "explanation": "Warn and audit can inspect the template early. Enforce applies to the actual Pod objects.",
+    "source": "Pod Security Admission",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+  },
+  {
+    "issue": 2,
+    "objective": 9,
+    "topic": "The road crew",
+    "question": "Pod networking works, yet the team never tested enforcement. What is the right way to verify a new traffic restriction?",
+    "choices": [
+      "Inspect the selected Pods’ labels",
+      "Check the API accepted the policy",
+      "Test allowed and denied flows on an enforcing network"
+    ],
+    "answer": "C",
+    "explanation": "A cluster can accept a NetworkPolicy that its network implementation does not enforce. Test actual connectivity.",
+    "source": "Network policies",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  },
+  {
+    "issue": 4,
+    "objective": 3,
+    "topic": "Slow down",
+    "question": "A Linux container stays runnable but slows as it approaches its CPU limit. Which mechanism best fits?",
+    "choices": [
+      "Memory limit enforcement by OOM kill",
+      "Eviction due to node disk pressure",
+      "CPU throttling"
+    ],
+    "answer": "C",
+    "explanation": "The kernel can throttle CPU at its configured limit. Memory pressure has different enforcement behavior.",
+    "source": "Resource requests and limits",
+    "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+    "issue": 5,
+    "objective": 7,
+    "topic": "Kitchen inspection",
+    "question": "A team wants an in-process CEL check on Pod labels and a binding that rejects violations. Which API fits?",
+    "choices": [
+      "MutatingWebhookConfiguration",
+      "ValidatingAdmissionPolicy",
+      "ValidatingWebhookConfiguration"
+    ],
+    "answer": "B",
+    "explanation": "A ValidatingAdmissionPolicy defines CEL checks. Its binding can apply Deny to matching requests.",
+    "source": "Validating admission policy",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+  },
+  {
+    "issue": 2,
+    "objective": 5,
+    "topic": "Maintenance window",
+    "question": "A component update affects containerd. Which part of the node’s job should the team test most directly?",
+    "choices": [
+      "Filtering eligible nodes for a Pod",
+      "Resolving Service DNS records",
+      "Creating and managing containers"
+    ],
+    "answer": "C",
+    "explanation": "containerd is a container runtime. Kubelet uses the Container Runtime Interface to request container operations.",
+    "source": "Kubernetes components",
+    "url": "https://kubernetes.io/docs/concepts/overview/components/"
+  },
+  {
+    "issue": 3,
+    "objective": 1,
+    "topic": "Tiny orchestra",
+    "question": "Which Linux capability can a Restricted Pod add back after dropping ALL under current Pod Security Standards?",
+    "choices": [
+      "SYS_ADMIN",
+      "NET_BIND_SERVICE",
+      "NET_ADMIN"
+    ],
+    "answer": "B",
+    "explanation": "Restricted permits adding back only NET_BIND_SERVICE. The Pod must still meet the remaining requirements.",
+    "source": "Pod Security Standards",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+  },
+  {
+    "issue": 1,
+    "objective": 1,
+    "topic": "Four locks",
+    "question": "Sora fixes unsafe input handling, but the worker’s cloud role still has broad permissions. Which outer layer should she revisit?",
+    "choices": [
+      "Code",
+      "Cloud",
+      "Container"
+    ],
+    "answer": "B",
+    "explanation": "The cloud role belongs to infrastructure. The code fix helps with a separate risk inside the purse.",
+    "source": "The original 4Cs model",
+    "url": "https://raw.githubusercontent.com/kubernetes/website/release-1.27/content/en/docs/concepts/security/overview.md"
+  },
+  {
+    "issue": 2,
+    "objective": 1,
+    "topic": "Main entrance",
+    "question": "A platform team wants a common place to authenticate clients and authorize Kubernetes resource requests. Which component exposes that API?",
+    "choices": [
+      "kube-apiserver",
+      "kube-scheduler",
+      "kube-proxy"
+    ],
+    "answer": "A",
+    "explanation": "The API server is the control plane’s front end. The other components handle placement or Service routing.",
+    "source": "Kubernetes components",
+    "url": "https://kubernetes.io/docs/concepts/overview/components/"
+  },
+  {
+    "issue": 3,
+    "objective": 4,
+    "topic": "Passport express",
+    "question": "Which ordinary API operation can skip admission after successful authentication and authorization?",
+    "choices": [
+      "Create a Pod",
+      "Patch a Pod label",
+      "Watch Pods"
+    ],
+    "answer": "C",
+    "explanation": "Read requests such as get, list and watch bypass admission. They still go through access checks.",
+    "source": "Admission controllers",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/"
+  },
+  {
+    "issue": 1,
+    "objective": 2,
+    "topic": "Managed tower",
+    "question": "An app runs on Amazon EKS. Who decides which AWS permissions to grant its workload role?",
+    "choices": [
+      "The customer running the app",
+      "The EKS control plane operators",
+      "The maintainer of the base image"
+    ],
+    "answer": "A",
+    "explanation": "AWS operates the EKS control plane. The customer assigns and scopes the workload’s IAM permissions.",
+    "source": "Amazon EKS workload roles",
+    "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"
+  },
+  {
+    "issue": 3,
+    "objective": 5,
+    "topic": "One thing only",
+    "question": "A client needs one named Secret. Which RBAC grant minimizes what it can read?",
+    "choices": [
+      "get on that Secret via resourceNames",
+      "list on all Secrets in the namespace",
+      "watch on all Secrets in the namespace"
+    ],
+    "answer": "A",
+    "explanation": "A named get can be scoped to that single Secret. General list and watch access can expose the contents of other Secrets too.",
+    "source": "RBAC authorization",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+  },
+  {
+    "issue": 4,
+    "objective": 6,
+    "topic": "The spare copy",
+    "question": "Encryption at rest protects etcd. An API audit rule now records whole Secret response bodies. Which additional store could hold their values?",
+    "choices": [
+      "The scheduler’s queue",
+      "The API server’s public CA bundle",
+      "The audit log backend"
+    ],
+    "answer": "C",
+    "explanation": "Response bodies can put Secret values into another store. Minimize body logging and safeguard the audit backend.",
+    "source": "Auditing",
+    "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+  },
+  {
+    "issue": 2,
+    "objective": 6,
+    "topic": "Missing shuttle",
+    "question": "A cluster’s Service traffic works without kube-proxy. What could explain this?",
+    "choices": [
+      "CoreDNS forwards the Service traffic",
+      "A networking implementation replaces it",
+      "The Ingress controller implements all ClusterIPs"
+    ],
+    "answer": "B",
+    "explanation": "Kube-proxy is optional when another implementation provides equivalent Service forwarding behavior.",
+    "source": "Kubernetes components",
+    "url": "https://kubernetes.io/docs/concepts/overview/components/"
+  },
+  {
+    "issue": 3,
+    "objective": 8,
+    "topic": "Two guest lists",
+    "question": "Two ordinary NetworkPolicies isolate the same Pod for ingress. One allows team A and the other team B. What is the combined ingress result?",
+    "choices": [
+      "Both teams are allowed",
+      "Only the newest policy counts",
+      "Only senders in both teams qualify"
+    ],
+    "answer": "A",
+    "explanation": "Standard NetworkPolicy allows combine by union within a direction. The source must also permit egress.",
+    "source": "Network policies",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  },
+  {
+    "issue": 2,
+    "objective": 11,
+    "topic": "Spare freezer",
+    "question": "A claim is deleted and the bound PV uses Retain. What should the administrator expect?",
+    "choices": [
+      "Manual reclamation of the stored data",
+      "Automatic deletion of the storage asset",
+      "Immediate reuse by any matching claim"
+    ],
+    "answer": "A",
+    "explanation": "Retain leaves the underlying asset for manual handling after release. Delete can remove it with a supported provisioner.",
+    "source": "Persistent volumes",
+    "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+  },
+  {
+    "issue": 5,
+    "objective": 4,
+    "topic": "The polite chef",
+    "question": "An Istio workload accepts plaintext and mesh mTLS. Which peer authentication mode permits that combination?",
+    "choices": [
+      "PERMISSIVE",
+      "STRICT",
+      "DISABLE"
+    ],
+    "answer": "A",
+    "explanation": "PERMISSIVE supports gradual adoption. STRICT requires mTLS for covered connections. Check the effective policy and exceptions.",
+    "source": "Istio PeerAuthentication",
+    "url": "https://istio.io/latest/docs/reference/config/security/peer_authentication/"
+  },
+  {
+    "issue": 6,
+    "objective": 2,
+    "topic": "Not my stamp",
+    "question": "An operator disputes approving a release. Records cannot establish who approved it. Which STRIDE concern best fits?",
+    "choices": [
+      "Information disclosure",
+      "Tampering",
+      "Repudiation"
+    ],
+    "answer": "C",
+    "explanation": "Repudiation concerns denying an action when reliable supporting evidence is missing.",
+    "source": "Microsoft STRIDE",
+    "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats"
+  },
+  {
+    "issue": 4,
+    "objective": 4,
+    "topic": "Unexpected work",
+    "question": "A security alert reports an unexpected process in a container. Which initial response best supports investigation?",
+    "choices": [
+      "Close the case if the image is signed",
+      "Contain and preserve evidence under the incident plan",
+      "Wait for the next image scan before responding"
+    ],
+    "answer": "B",
+    "explanation": "Limit further impact while retaining evidence. An alert is a lead to investigate. Its full scope still needs confirmation.",
+    "source": "EKS incident response",
+    "url": "https://aws.github.io/aws-eks-best-practices/security/docs/incidents/"
+  },
+  {
+    "issue": 3,
+    "objective": 3,
+    "topic": "Meal voucher",
+    "question": "A workload needs an expiring Kubernetes identity token. Which option best supports automatic rotation?",
+    "choices": [
+      "A custom long-lived token Secret",
+      "A static token from an image layer",
+      "A projected ServiceAccount token"
+    ],
+    "answer": "C",
+    "explanation": "The kubelet refreshes short-lived projected service account tokens. A manually created long-lived token Secret lacks this rotation.",
+    "source": "Service accounts",
+    "url": "https://kubernetes.io/docs/concepts/security/service-accounts/"
+  },
+  {
+    "issue": 5,
+    "objective": 1,
+    "topic": "Same meal?",
+    "question": "A deployment policy trusts a specific build service. What best ties an image to that builder and the expected inputs?",
+    "choices": [
+      "Verified provenance matching the image digest",
+      "An SBOM listing the packages in the image",
+      "An image signature without build details"
+    ],
+    "answer": "A",
+    "explanation": "Verify who issued the build evidence, match its subject to the digest and check the recorded builder and inputs.",
+    "source": "SLSA build provenance",
+    "url": "https://slsa.dev/spec/v1.2/build-provenance"
+  },
+  {
+    "issue": 1,
+    "objective": 6,
+    "topic": "Build day",
+    "question": "An app bundles a library with a known security fix. Which step actually changes the vulnerable code in the running release?",
+    "choices": [
+      "Rebuild and roll out with the fixed library",
+      "Re-sign the previous image digest",
+      "Rescan the running image"
+    ],
+    "answer": "A",
+    "explanation": "Update the dependency, test the rebuilt image and roll it out. Scans report findings. A fresh signature leaves the old bytes intact.",
+    "source": "Kubernetes security checklist",
+    "url": "https://kubernetes.io/docs/concepts/security/security-checklist/"
+  },
+  {
+    "issue": 3,
+    "objective": 6,
+    "topic": "Tenants at the airport",
+    "question": "Two mutually untrusted customers require strong separation of their control planes and worker nodes. What most directly meets that requirement?",
+    "choices": [
+      "Two namespaces on a shared node",
+      "Dedicated nodes in one shared cluster",
+      "Separate clusters with dedicated nodes"
+    ],
+    "answer": "C",
+    "explanation": "Namespaces still share a control plane. Dedicated nodes alone separate workers. Separate clusters with dedicated nodes address both boundaries.",
+    "source": "Kubernetes multi-tenancy",
+    "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+  },
+  {
+    "issue": 4,
+    "objective": 3,
+    "topic": "Tower congestion",
+    "question": "During bursts of Kubernetes API calls, which feature separates traffic into priority levels and manages concurrency?",
+    "choices": [
+      "API Priority and Fairness",
+      "Namespace ResourceQuota",
+      "A Pod PriorityClass"
+    ],
+    "answer": "A",
+    "explanation": "API Priority and Fairness classifies API requests and handles overload. Pod priority influences scheduling and quota caps resource use.",
+    "source": "API priority and fairness",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/flow-control/"
+  },
+  {
+    "issue": 5,
+    "objective": 6,
+    "topic": "Dining room door",
+    "question": "An Ingress describes a route to the menu Service but no component implements it. What is missing?",
+    "choices": [
+      "An Ingress controller",
+      "A ClusterIP Service on its own",
+      "A DNS record on its own"
+    ],
+    "answer": "A",
+    "explanation": "The Ingress object specifies routing. A controller needs to implement those rules.",
+    "source": "Kubernetes Ingress",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+  },
+  {
+    "issue": 2,
+    "objective": 3,
+    "topic": "Phantom seats",
+    "question": "A node looks quiet now, but existing requests leave too little allocatable CPU for a new Pod. What does the scheduler normally do?",
+    "choices": [
+      "Place it based on current CPU use",
+      "Ignore requests if a limit is set",
+      "Skip this node as infeasible"
+    ],
+    "answer": "C",
+    "explanation": "The scheduler considers requested resources relative to allocatable capacity. A momentary dip in usage does not free reserved capacity.",
+    "source": "Resource requests and limits",
+    "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+    "issue": 6,
+    "objective": 3,
+    "topic": "Ingredient recall",
+    "question": "A newly affected library version turns up in a public advisory. What helps locate releases that include it?",
+    "choices": [
+      "A current SBOM for each release",
+      "The signer identities for each release",
+      "A history of the image tags in use"
+    ],
+    "answer": "A",
+    "explanation": "A software bill of materials inventories components. Check affected versions and actual exposure before deciding impact.",
+    "source": "CycloneDX software inventory",
+    "url": "https://cyclonedx.org/capabilities/sbom/"
+  },
+  {
+    "issue": 1,
+    "objective": 4,
+    "topic": "Private parties",
+    "question": "Two namespaces must keep API access and ordinary Pod traffic separate. Which pair directly addresses both?",
+    "choices": [
+      "A ResourceQuota and a LimitRange",
+      "RBAC and enforced NetworkPolicies",
+      "Pod Security Admission and TLS"
+    ],
+    "answer": "B",
+    "explanation": "RBAC scopes API actions. Enforced NetworkPolicies can restrict traffic between the workloads.",
+    "source": "Kubernetes multi-tenancy",
+    "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+  },
+  {
+    "issue": 3,
+    "objective": 8,
+    "topic": "Gate closed",
+    "question": "A policy selects a Pod for ingress only. No egress policy selects it. Under standard NetworkPolicy, what happens to its outbound connections?",
+    "choices": [
+      "Egress stays non-isolated",
+      "All outbound traffic is denied",
+      "Only the allowed ingress peers are reachable"
+    ],
+    "answer": "A",
+    "explanation": "Isolation is directional. An ingress policy alone does not isolate a Pod for egress.",
+    "source": "Network policies",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  },
+  {
+    "issue": 2,
+    "objective": 8,
+    "topic": "Spare vault",
+    "question": "Which backup most directly needs controls comparable to the cluster state store because it may contain Secret data?",
+    "choices": [
+      "An etcd snapshot",
+      "A backup of public CA certificates",
+      "A history of node utilization"
+    ],
+    "answer": "A",
+    "explanation": "A snapshot contains the data stored in etcd. Protect the file and any keys needed for recovery.",
+    "source": "Operating etcd",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/"
+  },
+  {
+    "issue": 6,
+    "objective": 4,
+    "topic": "Inspector gadget",
+    "question": "Which tool is designed to check Kubernetes configuration against CIS Kubernetes Benchmark tests?",
+    "choices": [
+      "Falco",
+      "kube-bench",
+      "Cosign"
+    ],
+    "answer": "B",
+    "explanation": "kube-bench runs checks for a selected CIS benchmark. Verify platform and version coverage and review manual items.",
+    "source": "kube-bench",
+    "url": "https://github.com/aquasecurity/kube-bench"
+  },
+  {
+    "issue": 2,
+    "objective": 10,
+    "topic": "Which trip?",
+    "question": "What does changing the active kubeconfig context normally select?",
+    "choices": [
+      "A runtime class, node and Pod",
+      "A cluster, user and optional namespace",
+      "A ServiceAccount and a set of RBAC grants"
+    ],
+    "answer": "B",
+    "explanation": "A context groups the target cluster and user with a namespace when specified. Always check the selected context.",
+    "source": "Kubeconfig trust and contexts",
+    "url": "https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/"
+  },
+  {
+    "issue": 3,
+    "objective": 4,
+    "topic": "Ticket upgrade",
+    "question": "One RoleBinding grants list on Pods and a second grants get in the same namespace. Under RBAC alone, what may that subject do?",
+    "choices": [
+      "Only the last grant applies",
+      "Both list and get",
+      "Only the verb in both bindings"
+    ],
+    "answer": "B",
+    "explanation": "RBAC permissions are additive. Grants from the matching bindings combine.",
+    "source": "RBAC authorization",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+  },
+  {
+    "issue": 1,
+    "objective": 3,
+    "topic": "Tune the cluster",
+    "question": "A team wants concrete configuration recommendations for a Kubernetes security review. What fits best?",
+    "choices": [
+      "An image signature",
+      "A software inventory",
+      "A CIS Kubernetes Benchmark"
+    ],
+    "answer": "C",
+    "explanation": "CIS publishes configuration guidance. An image signature and a component inventory answer different questions.",
+    "source": "CIS Kubernetes Benchmarks",
+    "url": "https://www.cisecurity.org/benchmark/kubernetes"
+  },
+  {
+    "issue": 4,
+    "objective": 1,
+    "topic": "The claim slip",
+    "question": "The team mapped clients, API server and datastore. Which next step best exposes threats at their boundaries?",
+    "choices": [
+      "List container versions for each node",
+      "Mark data, trust changes and controls on each crossing",
+      "Count the replicas behind each endpoint"
+    ],
+    "answer": "B",
+    "explanation": "A useful model shows what crosses each boundary, which parties control it and which protections apply.",
+    "source": "Microsoft data flow diagrams",
+    "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-getting-started"
+  },
+  {
+    "issue": 5,
+    "objective": 5,
+    "topic": "The crown jewels",
+    "question": "The team must publish a trust bundle without enabling someone else to issue new certificates. Which item must remain private?",
+    "choices": [
+      "The root CA certificate",
+      "An intermediate CA certificate",
+      "The CA signing key"
+    ],
+    "answer": "C",
+    "explanation": "The certificates contain public keys. A CA signs certificates using its private key, which must be tightly protected.",
+    "source": "PKI certificates and requirements",
+    "url": "https://kubernetes.io/docs/setup/best-practices/certificates/"
+  },
+  {
+    "issue": 6,
+    "objective": 1,
+    "topic": "At the helm",
+    "question": "Which function added in NIST CSF 2.0 covers risk strategy, responsibilities and oversight?",
+    "choices": [
+      "Recover",
+      "Govern",
+      "Detect"
+    ],
+    "answer": "B",
+    "explanation": "Govern sets direction and accountability. The other functions address risk, protections, detection, response and recovery.",
+    "source": "NIST CSF 2.0",
+    "url": "https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20"
+  },
+  {
+    "issue": 5,
+    "objective": 2,
+    "topic": "Open pantry",
+    "question": "A deployment agent only needs to fetch approved releases. Which registry permission best fits?",
+    "choices": [
+      "Push and overwrite tags",
+      "Delete obsolete repositories",
+      "Pull from the required repository"
+    ],
+    "answer": "C",
+    "explanation": "Keep the publishing path separate. Limit the agent to fetching the images it needs.",
+    "source": "ECR repository permissions",
+    "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html"
+  },
+  {
+    "issue": 1,
+    "objective": 5,
+    "topic": "A trusted baker",
+    "question": "The team verified a release signature and accepted the signer under its policy. Which question still needs a different check?",
+    "choices": [
+      "Is this signature valid for the release?",
+      "Is this an approved signer?",
+      "Are there known vulnerable packages?"
+    ],
+    "answer": "C",
+    "explanation": "Verification establishes the signing claim under your trust policy. A vulnerability scan examines known issues in the contents.",
+    "source": "Kubernetes security checklist",
+    "url": "https://kubernetes.io/docs/concepts/security/security-checklist/"
+  },
+  {
+    "issue": 6,
+    "objective": 1,
+    "topic": "The right desk",
+    "question": "A team is selecting a standard specifically for protecting payment card account data. Which one fits?",
+    "choices": [
+      "ISO/IEC 27001",
+      "NIST CSF 2.0",
+      "PCI DSS"
+    ],
+    "answer": "C",
+    "explanation": "PCI DSS sets payment account data security requirements. Confirm the systems and processes in scope for the assessment.",
+    "source": "PCI DSS",
+    "url": "https://www.pcisecuritystandards.org/standards/pci-dss/"
+  },
+  {
+    "issue": 1,
+    "objective": 5,
+    "topic": "Yesterday’s lunch",
+    "question": "Two builds used the same tag. Which reference selects the exact image content approved yesterday?",
+    "choices": [
+      "The tag with IfNotPresent",
+      "The tag and Always pull policy",
+      "The verified image digest"
+    ],
+    "answer": "C",
+    "explanation": "Pulling the tag again can select new content. A digest identifies the content that was approved.",
+    "source": "Container images",
+    "url": "https://kubernetes.io/docs/concepts/containers/images/"
+  },
+  {
+    "issue": 3,
+    "objective": 1,
+    "topic": "The spare key",
+    "question": "An otherwise compliant Linux Pod asks to run a privileged container. Which least restrictive standard blocks that request?",
+    "choices": [
+      "Privileged",
+      "Baseline",
+      "Restricted only"
+    ],
+    "answer": "B",
+    "explanation": "Baseline already disallows privileged containers. Restricted inherits those controls and adds more.",
+    "source": "Pod Security Standards",
+    "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+  },
+  {
+    "issue": 4,
+    "objective": 5,
+    "topic": "Traffic on the wire",
+    "question": "A network peer may alter unprotected messages. Which security property is threatened by unauthorized changes?",
+    "choices": [
+      "Integrity",
+      "Availability",
+      "Confidentiality"
+    ],
+    "answer": "A",
+    "explanation": "Integrity concerns tampering. TLS also supports confidentiality and peer authentication when properly configured.",
+    "source": "OWASP TLS guidance",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+  },
+  {
+    "issue": 5,
+    "objective": 3,
+    "topic": "Is it getting worse?",
+    "question": "Sora wants to compare error rates across intervals after a rollout. Which signal is the natural starting point?",
+    "choices": [
+      "A trace of one failed request",
+      "Time-series metrics",
+      "One container’s startup log"
+    ],
+    "answer": "B",
+    "explanation": "Metrics capture measurements and changes over time. Traces can then help explain individual slow or failing requests.",
+    "source": "Istio observability",
+    "url": "https://istio.io/latest/docs/concepts/observability/"
+  },
+  {
+    "issue": 4,
+    "objective": 2,
+    "topic": "The old order",
+    "question": "The same unwanted configuration returns every time a controller replaces a Pod. Which comparison is most useful?",
+    "choices": [
+      "Desired template versus approved release",
+      "Ready Pods versus the replica count",
+      "Node restart times versus Pod age"
+    ],
+    "answer": "A",
+    "explanation": "The owning controller can repeatedly apply a template. Compare that source of desired state with the intended release and audit changes.",
+    "source": "ReplicaSets",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+  },
+  {
+    "issue": 2,
+    "objective": 4,
+    "topic": "Radio check",
+    "question": "The node’s kubelet HTTPS endpoint needs to check individual caller permissions against the Kubernetes API. Which control fits?",
+    "choices": [
+      "Kubelet client certificate authentication",
+      "Kubelet webhook authorization",
+      "API audit logging at Metadata level"
+    ],
+    "answer": "B",
+    "explanation": "Webhook authorization sends an access review to the API server. Authentication establishes the caller separately.",
+    "source": "Kubelet authentication and authorization",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/"
+  }
+]

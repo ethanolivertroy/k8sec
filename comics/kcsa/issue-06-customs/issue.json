@@ -1,0 +1,125 @@
+{
+  "series": {
+    "slug": "kcsa",
+    "title": "Learn KCSA Security: The Manga Way",
+    "subtitle": "Kubernetes & Cloud Native Security Associate Study Manga",
+    "author": "k8sec.dev",
+    "cast": [
+      "Sora",
+      "Kube-Kat",
+      "Bao",
+      "The gremlin"
+    ]
+  },
+  "issue": {
+    "number": 6,
+    "slug": "issue-06-customs",
+    "output_slug": "kcsa-manga-issue-06-customs",
+    "title": "Issue 6 · The Great Rubber Stampede",
+    "domain": "Compliance and Security Frameworks",
+    "exam_weight": "10%",
+    "description": "The gremlin wants a single stamp that certifies everything. Kube-Kat would like to see the receipts first.",
+    "quiz": "quiz.json",
+    "study": "study.json",
+    "postcard": "pages/postcard.jpg"
+  },
+  "pages": [
+    {
+      "number": 1,
+      "file": "pages/page-01.jpg",
+      "title": "The Great Rubber Stampede",
+      "kind": "cover",
+      "objectives": [
+        1
+      ],
+      "alt": "Kube-Kat rides a wave of ducks carrying rubber stamps through customs. Sora unrolls receipts."
+    },
+    {
+      "number": 2,
+      "file": "pages/page-02.jpg",
+      "title": "The great rubber stampede",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "The gremlin wants a single stamp to certify everything. Which requirements were in scope? Where is the evidence? One paw print proves they have a cat."
+    },
+    {
+      "number": 3,
+      "file": "pages/page-03.jpg",
+      "title": "Six jobs at customs",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "Picture six jobs for NIST CSF 2.0. Govern at the wheel, Identify what is at risk, Protect with the lock, Detect with the alarm, Respond with a rescue cart and Recover by restarting the belt."
+    },
+    {
+      "number": 4,
+      "file": "pages/page-04.jpg",
+      "title": "The checklist and the crown",
+      "kind": "manga",
+      "objectives": [
+        1,
+        4
+      ],
+      "alt": "A CIS Benchmark gives configuration guidance. Check the right version and scope, and review manual items. The gremlin wants to be crowned king of compliance. The ducks also have crowns."
+    },
+    {
+      "number": 5,
+      "file": "pages/page-05.jpg",
+      "title": "STRIDE at the desk",
+      "kind": "manga",
+      "objectives": [
+        2
+      ],
+      "alt": "STRIDE charades begin with a duck pretending to be a cat for Spoofing. A changed ticket represents Tampering. Bao denies stamping a receipt for Repudiation. Is there proof?"
+    },
+    {
+      "number": 6,
+      "file": "pages/page-06.jpg",
+      "title": "Finish your STRIDE",
+      "kind": "manga",
+      "objectives": [
+        2
+      ],
+      "alt": "Private letters unroll for Information disclosure. Ducks jam the belt for Denial of service. An elevator lifts Bao with a master key for Elevation of privilege. “I only wanted the bathroom.”"
+    },
+    {
+      "number": 7,
+      "file": "pages/page-07.jpg",
+      "title": "The sandwich returns",
+      "kind": "manga",
+      "objectives": [
+        3
+      ],
+      "alt": "The SBOM lists components. Build provenance describes how the sandwich was made. Verify the signature and the expected signer. The duck is actually the chef."
+    },
+    {
+      "number": 8,
+      "file": "pages/page-08.jpg",
+      "title": "Never trust a green tick",
+      "kind": "manga",
+      "objectives": [
+        4
+      ],
+      "alt": "Automate repeatable checks. Save the rule, result, scope and time. Distinguish reporting a violation from blocking a change. Bao’s sandwich passed because the tool scanned the plate."
+    },
+    {
+      "number": 9,
+      "file": "pages/page-09.jpg",
+      "title": "Last call for Flight 43",
+      "kind": "manga",
+      "objectives": [],
+      "alt": "Bags, tower, gate, lost and found, kitchen, customs. The whole crew sprints for Flight 43 with three mustachioed bags in pursuit."
+    },
+    {
+      "number": 10,
+      "file": "pages/page-10.jpg",
+      "title": "The window seat",
+      "kind": "manga",
+      "objectives": [],
+      "alt": "Bao gets a window seat inside the plane at last. Before landing, recall one lesson at each of the six stops. The flight attendant asks, “Dumpling?” Bao holds up a ticket. “Passenger!”"
+    }
+  ]
+}

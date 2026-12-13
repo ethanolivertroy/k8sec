@@ -1,0 +1,132 @@
+{
+  "title": "Flight 43",
+  "subtitle": "A KCSA Memory Palace",
+  "slug": "flight-43",
+  "curriculum": [
+    "https://training.linuxfoundation.org/certification/kubernetes-and-cloud-native-security-associate-kcsa/",
+    "https://github.com/cncf/curriculum/blob/main/kcsa/README.md"
+  ],
+  "stops": [
+    {
+      "slug": "issue-01-four-cs",
+      "title": "The 4Cs of Cloud Native Security",
+      "place": "Baggage claim",
+      "cue": "Four suitcases",
+      "domain": "Overview of Cloud Native Security",
+      "weight": 14,
+      "ink": "#087683",
+      "paper": "#b9e8f6",
+      "description": "The moving tag leads Sora from a miner alert to an airport carousel. Can four suitcases fit inside each other?",
+      "topics": [
+        "The 4Cs of Cloud Native Security",
+        "Cloud Provider and Infrastructure Security",
+        "Controls and Frameworks",
+        "Isolation Techniques",
+        "Artifact Repository and Image Security",
+        "Workload and Application Code Security"
+      ]
+    },
+    {
+      "slug": "issue-02-control-tower",
+      "title": "Tower, We Have a Pod!",
+      "place": "Control tower",
+      "cue": "Phone desk to engine",
+      "domain": "Kubernetes Cluster Component Security",
+      "weight": 22,
+      "ink": "#194E91",
+      "paper": "#c3dafe",
+      "description": "A dumpling has a ticket and no seat. Follow its paperwork from the API desk to a worker node before it misses lunch.",
+      "topics": [
+        "API Server",
+        "Controller Manager",
+        "Scheduler",
+        "Kubelet",
+        "Container Runtime",
+        "KubeProxy",
+        "Pod",
+        "Etcd",
+        "Container Networking",
+        "Client Security",
+        "Storage"
+      ]
+    },
+    {
+      "slug": "issue-03-boarding-gate",
+      "title": "The Gate That Said No",
+      "place": "Boarding gate",
+      "cue": "Passport, ticket, bag sizer",
+      "domain": "Kubernetes Security Fundamentals",
+      "weight": 22,
+      "ink": "#006853",
+      "paper": "#b9eed9",
+      "description": "The gremlin has a valid passport, a real ticket and a suitcase the size of a piano. Which check sends it packing?",
+      "topics": [
+        "Pod Security Standards",
+        "Pod Security Admissions",
+        "Authentication",
+        "Authorization",
+        "Secrets",
+        "Isolation and Segmentation",
+        "Audit Logging",
+        "Network Policy"
+      ]
+    },
+    {
+      "slug": "issue-04-lost-found",
+      "title": "The Bag That Came Back",
+      "place": "Lost and found",
+      "cue": "The boomerang bag",
+      "domain": "Kubernetes Threat Model",
+      "weight": 16,
+      "ink": "#733C88",
+      "paper": "#e1ccf6",
+      "description": "A mustachioed suitcase keeps coming back. Sora has to follow the evidence before the terminal fills with rubber ducks.",
+      "topics": [
+        "Kubernetes Trust Boundaries and Data Flow",
+        "Persistence",
+        "Denial of Service",
+        "Malicious Code Execution and Compromised Applications in Containers",
+        "Attacker on the Network",
+        "Access to Sensitive Data",
+        "Privilege Escalation"
+      ]
+    },
+    {
+      "slug": "issue-05-flight-kitchen",
+      "title": "Who Signed My Lunch?",
+      "place": "Flight kitchen",
+      "cue": "The signed sandwich",
+      "domain": "Platform Security",
+      "weight": 16,
+      "ink": "#934214",
+      "paper": "#ffdab2",
+      "description": "The crew needs to verify a sandwich, identify two cooks and explain why a perfectly signed lunch is squeaking.",
+      "topics": [
+        "Supply Chain Security",
+        "Image Repository",
+        "Observability",
+        "Service Mesh",
+        "PKI",
+        "Connectivity",
+        "Admission Control"
+      ]
+    },
+    {
+      "slug": "issue-06-customs",
+      "title": "The Great Rubber Stampede",
+      "place": "Customs",
+      "cue": "The paw-print stamp",
+      "domain": "Compliance and Security Frameworks",
+      "weight": 10,
+      "ink": "#86304F",
+      "paper": "#ffcbdb",
+      "description": "The gremlin wants a single stamp that certifies everything. Kube-Kat would like to see the receipts first.",
+      "topics": [
+        "Compliance Frameworks",
+        "Threat Modeling Frameworks",
+        "Supply Chain Compliance",
+        "Automation and Tooling"
+      ]
+    }
+  ]
+}

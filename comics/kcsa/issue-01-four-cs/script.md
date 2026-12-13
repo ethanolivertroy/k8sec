@@ -57,12 +57,23 @@ Kube-Kat waves a paw. Sora holds a laptop in front of a pastel blue sky. Two str
 3. Over tea and dumplings, Kube-Kat announces a pop quiz. “Defense in depth tastes great!”
 4. A vault teases the next issue on cluster components, including the API server, etcd and the kubelet.
 
-## 9–11 · Kube-Kat’s security column
+## 9 · The carousel of the four Cs
 
-- **9. Pop quiz.** Answer [six original cases](quiz.json) before turning the page. The offline reader offers the same choices under **Quiz**.
-- **10. Sora’s field notes.** Compare all four layers and trace the indentation of the [illustrative Linux Pod](pod.yaml). Which defaults can a container override?
-- **11. Case closed!** Check each choice against the explanation and cited source. The final prompt returns to page 3. The lab confirmed the miner in B. The log and digests explained how Sora got that image.
+1. Kube-Kat hands Sora two plane tickets. The office becomes baggage claim.
+2. A trunk pops open. A suitcase pops out of it, followed by a lunchbox and a purse. Trace Cloud, Cluster, Container and Code in that order.
+3. Bao, the steamed dumpling, waves a ticket. “My lunch has a boarding pass?!”
 
-## 12 · Back cover
+## 10 · Your baggage test
 
-Three Kube-Kat doodles and the six-issue roadmap. Only Issue 1 is checked. Percentages describe exam domain weights.
+1. Locking a purse helps the purse. The trunk still needs a lock.
+2. Bao covers Sora’s eyes. Name the four layers without looking.
+3. A luggage trolley makes a break for it. Kube-Kat is inside a cat carrier. “I thought it was the lounge.”
+
+## 11–20 · Field notes and practice
+
+- Pages 11 to 13 connect the baggage to the six objectives of the first KCSA domain.
+- Page 14 compares two excerpts from the [Linux Pod](pod.yaml).
+- Pages 15 and 16 separate the memory walk from its answers.
+- Pages 17 and 18 present [six cases](quiz.json). The answer key follows on pages 19 and 20. Return to the lab result on page 3 if the evidence on the moving tag still feels ambiguous.
+
+These numbers refer to the standalone issue. In [Flight 43](../README.md), the first cover follows four introductory pages.

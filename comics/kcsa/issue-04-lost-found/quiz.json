@@ -1,0 +1,80 @@
+[
+  {
+    "topic": "The dotted line",
+    "question": "A data flow diagram shows requests arriving from outside the team’s control. What should the dotted trust boundary highlight?",
+    "choices": [
+      "A change in trust assumptions",
+      "A new availability zone by definition",
+      "The version of the API"
+    ],
+    "answer": "A",
+    "explanation": "The line marks a change of trust or control. Evaluate identity, permissions and protection for the data crossing it.",
+    "source": "Microsoft data flow diagrams",
+    "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-getting-started"
+  },
+  {
+    "topic": "Three mustaches",
+    "question": "A deleted Pod returns under a ReplicaSet. Which conclusion fits that evidence alone?",
+    "choices": [
+      "The image is certainly compromised",
+      "A new persistent volume appeared",
+      "Normal reconciliation could explain it"
+    ],
+    "answer": "C",
+    "explanation": "ReplicaSets maintain a count. Inspect the owner and template before mistaking expected behavior for persistence.",
+    "source": "ReplicaSets",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+  },
+  {
+    "topic": "The duck limit",
+    "question": "How should a team cap the total number of Jobs in one namespace?",
+    "choices": [
+      "Give each container a CPU request",
+      "Set a ResourceQuota for Job count",
+      "Set a default memory limit"
+    ],
+    "answer": "B",
+    "explanation": "An object-count quota can restrict Jobs in the namespace. Per-container resource values answer a different question.",
+    "source": "ResourceQuota",
+    "url": "https://kubernetes.io/docs/concepts/policy/resource-quotas/"
+  },
+  {
+    "topic": "The wrong phone",
+    "question": "An application must limit the Linux system calls its processes can make. Pick the most direct control.",
+    "choices": [
+      "A read-only root filesystem",
+      "A seccomp profile",
+      "A RoleBinding"
+    ],
+    "answer": "B",
+    "explanation": "Seccomp filters system calls. A RoleBinding controls API permissions. A read-only root filesystem limits writes to that filesystem.",
+    "source": "Linux kernel security constraints",
+    "url": "https://kubernetes.io/docs/concepts/security/linux-kernel-security-constraints/"
+  },
+  {
+    "topic": "Secret letters",
+    "question": "A team removes get on Secrets but keeps list. What concern remains?",
+    "choices": [
+      "Listing can return Secret contents",
+      "List grants only access to names",
+      "Encryption at rest prevents listing"
+    ],
+    "answer": "A",
+    "explanation": "List access may return the objects with their data. Review list and watch alongside get.",
+    "source": "Secret handling",
+    "url": "https://kubernetes.io/docs/concepts/security/secrets-good-practices/"
+  },
+  {
+    "topic": "Noisy neighbors",
+    "question": "Two authorized Pods exchange sensitive data. What protects the conversation against a network observer?",
+    "choices": [
+      "A namespace label",
+      "An ingress allow rule alone",
+      "TLS with peer verification"
+    ],
+    "answer": "C",
+    "explanation": "The network rule limits connections. Correctly configured TLS protects the data in transit and verifies the intended endpoint.",
+    "source": "OWASP TLS guidance",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+  }
+]

@@ -1,79 +1,75 @@
 #!/usr/bin/env python3
-"""
-Build multi-format readers and e-books for all comic series under comics/.
-
-Discovers every comics/<series>/<issue>/issue.json manifest and generates:
-  - comics/dist/index.html                            (multi-series comic shelf)
-  - comics/dist/<series>/<issue>/index.html           (offline HTML manga reader)
-  - comics/dist/<series>/<issue>/<output_slug>.pdf    (print/tablet PDF)
-  - comics/dist/<series>/<issue>/<output_slug>.epub   (fixed-layout EPUB 3)
-  - comics/dist/<series>/<issue>/<output_slug>.cbz    (standard CBZ + ComicInfo.xml)
-"""
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pillow>=10", "img2pdf>=0.6.1"]
+# ///
+"""Build standalone comic readers, print PDFs, CBZs and fixed-layout Kobo books."""
 from __future__ import annotations
 
+import argparse
 import html
 import json
+import shutil
 import uuid
 import zipfile
-from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
+
+import render_security_column as layout
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COMICS_ROOT = REPO_ROOT / "comics"
 DIST_ROOT = COMICS_ROOT / "dist"
+TARGET_WIDTH, TARGET_HEIGHT = layout.W, layout.H
+SIZE = TARGET_WIDTH, TARGET_HEIGHT
+EDITIONS = {"colour": "Colour", "mono": "Black & white"}
 
-TARGET_WIDTH = 1200
-TARGET_HEIGHT = 1600
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def normalize_page(src: Path, dst: Path) -> tuple[int, int]:
-    """Normalize a page image to a consistent 3:4 portrait PNG (RGB)."""
-    dst.parent.mkdir(parents=True, exist_ok=True)
+def save_page(entry, folder, idx, mono):
+    """Keep full-resolution JPEG masters intact. Use lossless PNG for typeset text."""
+    if "built" in entry:
+        src = entry["built"]
+        path = folder / f"page-{idx:03}{src.suffix}"
+        shutil.copyfile(src, path)
+        return path
+    if "image" in entry:
+        image = entry.pop("image")
+        path = folder / (f"page-{idx:03}.jpg" if entry["kind"] == "recall" else f"page-{idx:03}.png")
+        if image.size != SIZE:
+            raise ValueError(f"Bad layout dimensions on {entry['title']}")
+        with image:
+            if path.suffix == ".jpg":
+                (image.convert("L") if mono else image).save(path, quality=92, optimize=True)
+            else:
+                (image.convert("L") if mono else image.quantize(256)).save(path)
+        return path
+
+    src = entry["src"]
+    path = folder / f"page-{idx:03}.jpg"
     with Image.open(src) as im:
-        im = im.convert("RGB")
-        # Fit cleanly inside TARGET_WIDTH x TARGET_HEIGHT preserving aspect ratio
-        src_w, src_h = im.size
-        scale = min(TARGET_WIDTH / src_w, TARGET_HEIGHT / src_h)
-        new_w = max(1, round(src_w * scale))
-        new_h = max(1, round(src_h * scale))
-        resized = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
-
-        # Pick white canvas (or edge color for full-bleed covers)
-        bg_color = (255, 255, 255)
-        if abs(new_w - TARGET_WIDTH) <= 8 and abs(new_h - TARGET_HEIGHT) <= 8:
-            resized = im.resize((TARGET_WIDTH, TARGET_HEIGHT), Image.Resampling.LANCZOS)
-            resized.save(dst, format="PNG", optimize=True)
-            return TARGET_WIDTH, TARGET_HEIGHT
-
-        # Sample corner pixel if image is a colored cover so there are no awkward white bars
-        corner = resized.getpixel((4, 4))
-        if sum(corner) < 720:
-            bg_color = corner
-
-        canvas = Image.new("RGB", (TARGET_WIDTH, TARGET_HEIGHT), bg_color)
-        offset_x = (TARGET_WIDTH - new_w) // 2
-        offset_y = (TARGET_HEIGHT - new_h) // 2
-        canvas.paste(resized, (offset_x, offset_y))
-        canvas.save(dst, format="PNG", optimize=True)
-        return TARGET_WIDTH, TARGET_HEIGHT
+        if not mono and im.size == SIZE and im.mode == "RGB" and im.format == "JPEG":
+            shutil.copyfile(src, path)
+        else:
+            mode = "L" if mono else "RGB"
+            image = ImageOps.pad(im.convert(mode), SIZE, Image.Resampling.LANCZOS, color="white")
+            image.save(path, quality=90, optimize=True, subsampling=2)
+    return path
 
 
 def build_pdf(page_paths: list[Path], out_pdf: Path) -> None:
-    images = [Image.open(p).convert("RGB") for p in page_paths]
-    try:
-        images[0].save(
-            out_pdf,
-            format="PDF",
-            save_all=True,
-            append_images=images[1:],
-            resolution=150.0,
-            quality=94,
-        )
-    finally:
-        for im in images:
-            im.close()
+    # img2pdf embeds the raster streams directly. A large book can be built without
+    # decoding hundreds of pages at once or compressing the text as JPEG.
+    import img2pdf
+
+    with out_pdf.open("wb") as stream:
+        img2pdf.convert(*map(str, page_paths), outputstream=stream,
+                        layout_fun=img2pdf.get_fixed_dpi_layout_fun((150, 150)),
+                        engine=img2pdf.Engine.internal, nodate=True)
 
 
 def build_cbz(manifest: dict, page_paths: list[Path], out_cbz: Path) -> None:
@@ -94,15 +90,15 @@ def build_cbz(manifest: dict, page_paths: list[Path], out_cbz: Path) -> None:
     with zipfile.ZipFile(out_cbz, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("ComicInfo.xml", comic_info.encode("utf-8"))
         for idx, p in enumerate(page_paths, start=1):
-            zf.write(p, arcname=f"{idx:02d}.png")
+            zf.write(p, arcname=f"{idx:03}{p.suffix}")
 
 
 def build_epub(manifest: dict, page_entries: list[dict], page_paths: list[Path], out_epub: Path) -> None:
     series = manifest["series"]
     issue = manifest["issue"]
-    book_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://k8sec.dev/comics/{series['slug']}/{issue['slug']}"))
-    modified = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    full_title = f"{series['title']} — {issue['title']}"
+    book_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://k8sec.dev/comics/{series['slug']}/{issue['slug']}/{issue['edition']}"))
+    modified = manifest.get("modified", "2026-12-13T00:00:00Z")
+    full_title = f"{issue['title']} · {EDITIONS[issue['edition']]}"
 
     container_xml = """<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
@@ -135,20 +131,23 @@ svg {{
     nav_items = []
     page_xhtmls: list[tuple[str, str]] = []
 
-    for idx, (entry, img_path) in enumerate(zip(page_entries, page_paths), start=1):
-        img_id = f"img-{idx:02d}"
-        xhtml_id = f"page-{idx:02d}"
-        img_href = f"images/page-{idx:02d}.png"
-        xhtml_href = f"page-{idx:02d}.xhtml"
+    for idx, (entry, img_path) in enumerate(zip(page_entries, page_paths, strict=True), start=1):
+        img_id = f"img-{idx:03}"
+        xhtml_id = f"page-{idx:03}"
+        img_href = f"images/page-{idx:03}{img_path.suffix}"
+        xhtml_href = f"page-{idx:03}.xhtml"
+        mime = "image/png" if img_path.suffix == ".png" else "image/jpeg"
         props = ' properties="cover-image"' if idx == 1 else ""
-        manifest_items.append(f'    <item id="{img_id}" href="{img_href}" media-type="image/png"{props}/>')
+        manifest_items.append(f'    <item id="{img_id}" href="{img_href}" media-type="{mime}"{props}/>')
         manifest_items.append(
             f'    <item id="{xhtml_id}" href="{xhtml_href}" media-type="application/xhtml+xml" properties="svg"/>'
         )
-        spread_prop = ' properties="rendition:page-spread-center"' if idx == 1 else ""
-        spine_items.append(f'    <itemref idref="{xhtml_id}"{spread_prop}/>')
+        spine_items.append(f'    <itemref idref="{xhtml_id}"/>')
         page_title = html.escape(entry.get("title", f"Page {idx}"))
-        nav_items.append(f'      <li><a href="{xhtml_href}">{idx}. {page_title}</a></li>')
+        alt = html.escape(entry.get("alt", entry["title"]))
+        if entry.get("nav") or not issue.get("collected"):
+            nav_title = html.escape(entry["nav"]) if issue.get("collected") else page_title
+            nav_items.append(f'      <li><a href="{xhtml_href}">{idx}. {nav_title}</a></li>')
 
         xhtml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
@@ -163,6 +162,7 @@ svg {{
   <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
        viewBox="0 0 {TARGET_WIDTH} {TARGET_HEIGHT}" width="{TARGET_WIDTH}" height="{TARGET_HEIGHT}">
     <title>{page_title}</title>
+    <desc>{alt}</desc>
     <image width="{TARGET_WIDTH}" height="{TARGET_HEIGHT}" xlink:href="{img_href}"/>
   </svg>
 </body>
@@ -200,7 +200,7 @@ svg {{
     <meta property="dcterms:modified">{modified}</meta>
     <meta property="rendition:layout">pre-paginated</meta>
     <meta property="rendition:orientation">portrait</meta>
-    <meta property="rendition:spread">landscape</meta>
+    <meta property="rendition:spread">none</meta>
   </metadata>
   <manifest>
 {chr(10).join(manifest_items)}
@@ -211,16 +211,21 @@ svg {{
 </package>
 """
 
+    # Stable ZIP headers avoid churning the two checked-in flight editions.
     with zipfile.ZipFile(out_epub, "w") as zf:
-        zf.writestr("mimetype", "application/epub+zip", compress_type=zipfile.ZIP_STORED)
-        zf.writestr("META-INF/container.xml", container_xml, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/content.opf", content_opf, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/nav.xhtml", nav_xhtml, compress_type=zipfile.ZIP_DEFLATED)
-        zf.writestr("OEBPS/style.css", css, compress_type=zipfile.ZIP_DEFLATED)
+        def add(name, payload, compression=zipfile.ZIP_DEFLATED):
+            zf.writestr(zipfile.ZipInfo(name), payload, compress_type=compression)
+
+        add("mimetype", "application/epub+zip", zipfile.ZIP_STORED)
+        add("META-INF/container.xml", container_xml)
+        add("OEBPS/content.opf", content_opf)
+        add("OEBPS/nav.xhtml", nav_xhtml)
+        add("OEBPS/style.css", css)
         for arcname, content in page_xhtmls:
-            zf.writestr(arcname, content, compress_type=zipfile.ZIP_DEFLATED)
+            add(arcname, content)
         for idx, img_path in enumerate(page_paths, start=1):
-            zf.write(img_path, arcname=f"OEBPS/images/page-{idx:02d}.png", compress_type=zipfile.ZIP_DEFLATED)
+            add(f"OEBPS/images/page-{idx:03}{img_path.suffix}", img_path.read_bytes(),
+                zipfile.ZIP_STORED)
 
 
 def quiz_dialog(cases: list[dict]) -> str:
@@ -249,6 +254,7 @@ def quiz_dialog(cases: list[dict]) -> str:
   <form method="dialog">
     <div class="quiz-bar">
       <h2 id="quiz-title">Kube-Kat’s pop quiz</h2>
+      <output id="score">0 / {len(cases)} answered</output>
       <button>Back to comic</button>
     </div>
     <p>Pick one answer per case to see the explanation. Source links open online.</p>
@@ -263,11 +269,15 @@ def quiz_dialog(cases: list[dict]) -> str:
 def render_issue_reader_html(manifest: dict, page_entries: list[dict], slug_base: str, cases: list[dict]) -> str:
     series = manifest["series"]
     issue = manifest["issue"]
+    mono = issue["edition"] == "mono"
+    toggle_text = "Colour" if mono else "Black &amp; white"
+    other_dir = issue["slug"] if mono else issue["slug"] + "-mono"
     pages_json = json.dumps(
         [
             {
                 "number": idx,
-                "src": f"pages/page-{idx:02d}.png",
+                "src": f"pages/{entry['built'].name}",
+                "alt": entry.get("alt", ""),
                 "title": entry.get("title", f"Page {idx}"),
                 "kind": entry.get("kind", "manga"),
             }
@@ -275,7 +285,7 @@ def render_issue_reader_html(manifest: dict, page_entries: list[dict], slug_base
         ],
         indent=2,
     ).replace("<", "\\u003c")
-    quiz_button = '<button id="btn-quiz" aria-haspopup="dialog">Quiz</button>' if cases else ""
+    quiz_button = f'<button id="btn-quiz" aria-haspopup="dialog">Quiz ({len(cases)})</button>' if cases else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -362,7 +372,7 @@ def render_issue_reader_html(manifest: dict, page_entries: list[dict], slug_base
     align-items: center;
     gap: 6px;
   }}
-  button, .dl-btn {{
+  button, select, .dl-btn {{
     appearance: none;
     border: 1.5px solid var(--border);
     background: var(--surface);
@@ -443,6 +453,8 @@ def render_issue_reader_html(manifest: dict, page_entries: list[dict], slug_base
     max-height: none;
     width: min(92vw, 860px);
   }}
+  #page-picker {{ max-width: 13em; appearance: auto; }}
+  .stage.scroll .page-card {{ scroll-margin-top: 13rem; }}
   .caption-bar {{
     margin-top: 12px;
     font-size: 14px;
@@ -536,9 +548,12 @@ def render_issue_reader_html(manifest: dict, page_entries: list[dict], slug_base
     <button id="btn-spread" title="2-page book spread (2)">Spread</button>
     <button id="btn-scroll" title="Vertical scroll (3)">Scroll</button>
     <button id="btn-theme" title="Toggle dark/paper mode (D)">Theme</button>
+    <select id="page-picker" aria-label="Go to page"></select>
     {quiz_button}
+    <a class="dl-btn" id="edition" href="../{other_dir}/index.html">{toggle_text}</a>
     <a class="dl-btn" href="{html.escape(slug_base)}.pdf" download>PDF</a>
-    <a class="dl-btn" href="{html.escape(slug_base)}.epub" download>EPUB</a>
+    <a class="dl-btn" href="{html.escape(slug_base)}.epub"
+       download="{html.escape(slug_base)}.fxl.kepub.epub">Kobo EPUB</a>
     <a class="dl-btn" href="{html.escape(slug_base)}.cbz" download>CBZ</a>
   </div>
 </header>
@@ -557,7 +572,11 @@ def render_issue_reader_html(manifest: dict, page_entries: list[dict], slug_base
 <script>
 const PAGES = {pages_json};
 let mode = "single"; // single | spread | scroll
-let index = 0;
+const requested = Number(location.hash.slice(1));
+let index = Number.isInteger(requested) && requested > 0 && requested <= PAGES.length
+  ? requested - 1 : 0;
+const picker = document.getElementById("page-picker");
+const edition = document.getElementById("edition");
 
 const stage = document.getElementById("stage");
 const caption = document.getElementById("caption");
@@ -573,8 +592,12 @@ if (quiz) {{
     row.querySelector("strong").textContent = event.target.value === answer
       ? "Correct!" : "The answer is " + answer + ".";
     row.querySelector("p").hidden = false;
+    const picked = [...quiz.querySelectorAll("input:checked")];
+    const right = picked.filter(input => input.value === input.closest("fieldset").dataset.answer);
+    quiz.querySelector("#score").textContent = right.length + " correct / " + picked.length + " answered";
   }});
   quiz.addEventListener("reset", () => {{
+    quiz.querySelector("#score").textContent = "0 / {len(cases)} answered";
     quiz.querySelectorAll("fieldset p").forEach(p => p.hidden = true);
     quiz.querySelector("input").focus();
     quiz.scrollTop = 0;
@@ -583,19 +606,15 @@ if (quiz) {{
 
 function buildSpreads() {{
   const spreads = [];
-  if (PAGES.length === 0) return spreads;
-  spreads.push([0]); // Cover solo
-  let i = 1;
-  while (i < PAGES.length - 1) {{
-    if (i + 1 < PAGES.length - 1) {{
-      spreads.push([i, i + 1]);
-      i += 2;
-    }} else {{
-      spreads.push([i]);
-      i += 1;
-    }}
+  const solo = new Set(["cover", "back-cover", "recall", "reveal"]);
+  for (let i = 0; i < PAGES.length;) {{
+    const left = PAGES[i], right = PAGES[i + 1];
+    // Keep each memory prompt and the last quiz spread clear of the answer key.
+    const pair = i > 0 && right && !solo.has(left.kind) && !solo.has(right.kind)
+      && (left.kind === "quiz") === (right.kind === "quiz");
+    spreads.push(pair ? [i, i + 1] : [i]);
+    i += pair ? 2 : 1;
   }}
-  if (PAGES.length > 1) spreads.push([PAGES.length - 1]); // Back cover solo
   return spreads;
 }}
 const SPREADS = buildSpreads();
@@ -608,6 +627,8 @@ function render() {{
   stage.className = "stage " + mode;
   stage.innerHTML = "";
   const isScroll = mode === "scroll";
+  picker.selectedIndex = index;
+  edition.hash = String(index + 1);
   btnPrev.style.visibility = isScroll ? "hidden" : "visible";
   btnNext.style.visibility = isScroll ? "hidden" : "visible";
 
@@ -626,13 +647,18 @@ function render() {{
     card.className = "page-card";
     const img = document.createElement("img");
     img.src = p.src;
-    img.alt = "Page " + p.number + ": " + p.title;
+    img.alt = "Page " + p.number + " · " + (p.alt || p.title);
+    if (isScroll) {{
+      img.loading = "lazy";
+      img.style.aspectRatio = "{TARGET_WIDTH} / {TARGET_HEIGHT}";
+    }}
     img.addEventListener("click", () => {{ if (mode !== "scroll") next(); }});
     card.appendChild(img);
     stage.appendChild(card);
   }});
 
   if (mode === "scroll") {{
+    if (index) stage.children[index].scrollIntoView?.({{block: "start"}});
     caption.textContent = "All " + PAGES.length + " pages — scroll to read";
   }} else if (visibleIndices.length === 2) {{
     const a = PAGES[visibleIndices[0]], b = PAGES[visibleIndices[1]];
@@ -672,9 +698,10 @@ function next() {{
 }}
 
 PAGES.forEach((p, i) => {{
+  picker.add(new Option(p.number + " · " + p.title, String(i)));
   const t = document.createElement("button");
   t.className = "thumb";
-  t.innerHTML = '<img src="' + p.src + '" alt="Page ' + p.number + '"><span>P' + p.number + '</span>';
+  t.innerHTML = '<img loading="lazy" src="' + p.src + '" alt="Page ' + p.number + '"><span>P' + p.number + '</span>';
   t.addEventListener("click", () => {{
     index = i;
     if (mode === "scroll") mode = "single";
@@ -683,6 +710,11 @@ PAGES.forEach((p, i) => {{
   thumbs.appendChild(t);
 }});
 
+picker.addEventListener("change", () => {{
+  index = picker.selectedIndex;
+  if (mode === "scroll") mode = "single";
+  render();
+}});
 btnPrev.addEventListener("click", prev);
 btnNext.addEventListener("click", next);
 document.getElementById("btn-single").addEventListener("click", () => {{ mode = "single"; render(); }});
@@ -691,7 +723,7 @@ document.getElementById("btn-scroll").addEventListener("click", () => {{ mode = 
 document.getElementById("btn-theme").addEventListener("click", () => document.body.classList.toggle("dark"));
 
 window.addEventListener("keydown", e => {{
-  if (quiz?.open || (e.key === " " && e.target.closest("button, a"))) return;
+  if (quiz?.open || e.target === picker || (e.key === " " && e.target.closest("button, a"))) return;
   if (e.key === "ArrowRight" || e.key === " ") {{ e.preventDefault(); next(); }}
   else if (e.key === "ArrowLeft") {{ e.preventDefault(); prev(); }}
   else if (e.key === "1") {{ mode = "single"; render(); }}
@@ -714,11 +746,12 @@ def render_shelf_html(built_issues: list[dict]) -> str:
         series = m["series"]
         issue = m["issue"]
         rel_dir = f"{series['slug']}/{issue['slug']}"
+        mono_dir = rel_dir + "-mono"
         slug_base = issue["output_slug"]
         cards.append(
             f"""    <article class="card">
       <a class="cover-link" href="{rel_dir}/index.html">
-        <img src="{rel_dir}/pages/page-01.png" alt="{html.escape(issue['title'])} cover">
+        <img src="{rel_dir}/pages/{item['entries'][0]['built'].name}" alt="{html.escape(issue['title'])} cover">
       </a>
       <div class="card-body">
         <div class="pill">{html.escape(series['title'])} &bull; {html.escape(issue.get('exam_weight', ''))}</div>
@@ -728,7 +761,8 @@ def render_shelf_html(built_issues: list[dict]) -> str:
         <div class="actions">
           <a class="btn primary" href="{rel_dir}/index.html">Read Manga</a>
           <a class="btn" href="{rel_dir}/{slug_base}.pdf" download>PDF</a>
-          <a class="btn" href="{rel_dir}/{slug_base}.epub" download>EPUB</a>
+          <a class="btn" href="{rel_dir}/{slug_base}.epub" download="{slug_base}.fxl.kepub.epub">Colour EPUB</a>
+          <a class="btn" href="{mono_dir}/{slug_base}-mono.epub" download="{slug_base}-mono.fxl.kepub.epub">B&amp;W EPUB</a>
           <a class="btn" href="{rel_dir}/{slug_base}.cbz" download>CBZ</a>
         </div>
       </div>
@@ -850,7 +884,7 @@ def render_shelf_html(built_issues: list[dict]) -> str:
 <body>
   <section class="hero">
     <h1>k8sec Comics</h1>
-    <p>Indie tech-manga series for Kubernetes &amp; Cloud Native security &mdash; starring Kube-Kat &amp; Sora. Read online, print as PDF, or sideload to Kobo (EPUB / CBZ).</p>
+    <p>Fly with Sora, Kube-Kat and one determined dumpling. Start with the complete book or choose a single stop. Both editions work offline.</p>
   </section>
   <main class="grid">
 {chr(10).join(cards)}
@@ -860,64 +894,128 @@ def render_shelf_html(built_issues: list[dict]) -> str:
 """
 
 
-def build_issue(manifest_path: Path) -> dict:
-    issue_dir = manifest_path.parent
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    series_slug = manifest["series"]["slug"]
-    issue_slug = manifest["issue"]["slug"]
-    output_slug = manifest["issue"]["output_slug"]
-
-    out_dir = DIST_ROOT / series_slug / issue_slug
-    pages_out_dir = out_dir / "pages"
-    pages_out_dir.mkdir(parents=True, exist_ok=True)
-
-    normalized_paths: list[Path] = []
-    page_entries = manifest["pages"]
-    quiz_file = manifest["issue"].get("quiz")
-    cases = json.loads((issue_dir / quiz_file).read_text(encoding="utf-8")) if quiz_file else []
-    for idx, entry in enumerate(page_entries, start=1):
-        if entry["number"] != idx:
-            raise ValueError(f"Unexpected page number at position {idx} in {manifest_path}")
-        src = issue_dir / entry["file"]
-        if not src.exists():
-            raise FileNotFoundError(f"Missing page image: {src}")
-        dst = pages_out_dir / f"page-{idx:02d}.png"
-        normalize_page(src, dst)
-        normalized_paths.append(dst)
-
-    pdf_path = out_dir / f"{output_slug}.pdf"
-    epub_path = out_dir / f"{output_slug}.epub"
-    cbz_path = out_dir / f"{output_slug}.cbz"
-    html_path = out_dir / "index.html"
-
-    build_pdf(normalized_paths, pdf_path)
-    build_epub(manifest, page_entries, normalized_paths, epub_path)
-    build_cbz(manifest, normalized_paths, cbz_path)
-    html_path.write_text(render_issue_reader_html(manifest, page_entries, output_slug, cases), encoding="utf-8")
-
-    print(f"Built {series_slug}/{issue_slug} ({len(normalized_paths)} pages):")
-    print(f"  Reader: {html_path.relative_to(REPO_ROOT)}")
-    print(f"  PDF:    {pdf_path.relative_to(REPO_ROOT)} ({pdf_path.stat().st_size // 1024} KB)")
-    print(f"  EPUB:   {epub_path.relative_to(REPO_ROOT)} ({epub_path.stat().st_size // 1024} KB)")
-    print(f"  CBZ:    {cbz_path.relative_to(REPO_ROOT)} ({cbz_path.stat().st_size // 1024} KB)")
-
-    return {
-        "manifest": manifest,
-        "page_count": len(normalized_paths),
-        "out_dir": out_dir,
-    }
+def export(manifest, entries, cases, edition):
+    """Package one reading order, shared by every format and the offline player."""
+    mono = edition == "mono"
+    issue = {**manifest["issue"], "edition": edition}
+    book = {**manifest, "issue": issue}
+    suffix = "-mono" if mono else ""
+    target = DIST_ROOT / book["series"]["slug"] / (issue["slug"] + suffix)
+    name = issue["output_slug"] + suffix
+    pages = target / "pages"
+    pages.mkdir(parents=True, exist_ok=True)
+    order = []
+    for i, entry in enumerate(entries, 1):
+        path = save_page(entry, pages, i, mono)
+        order.append({**entry, "number": i, "built": path})
+    paths = [entry["built"] for entry in order]
+    epub = target / f"{name}.epub"
+    build_epub(book, order, paths, epub)
+    build_cbz(book, paths, target / f"{name}.cbz")
+    build_pdf(paths, target / f"{name}.pdf")
+    reader = render_issue_reader_html(book, order, name, cases)
+    (target / "index.html").write_text(reader, encoding="utf-8")
+    print(f"{target.relative_to(REPO_ROOT)} · {len(paths)} pages · EPUB {epub.stat().st_size/2**20:.1f} MiB",
+          flush=True)
+    return {"manifest": book, "page_count": len(paths), "entries": order, "epub": epub}
 
 
-def main() -> None:
+def issue_pages(folder, manifest, cases, mono):
+    for i, entry in enumerate(manifest["pages"], 1):
+        if entry["number"] != i:
+            raise ValueError(f"Unexpected page number at position {i} in {folder}")
+        file = entry.get("mono_file", entry["file"]) if mono else entry["file"]
+        yield {**entry, "src": folder / file}
+
+    issue = manifest["issue"]
+    if "study" in issue:
+        n = issue["number"]
+        stop = read(folder.parent / "route.json")["stops"][n - 1]
+        if stop["slug"] != folder.name:
+            raise ValueError(f"Stop {n} does not match {folder}")
+        yield from layout.study_pages(n, stop, read(folder / issue["study"]), cases,
+                                      folder / issue["postcard"])
+
+
+def build_issue(path, edition):
+    manifest = read(path)
+    quiz = manifest["issue"].get("quiz")
+    cases = read(path.parent / quiz) if quiz else []
+    pages = issue_pages(path.parent, manifest, cases, edition == "mono")
+    return export(manifest, pages, cases, edition)
+
+
+def flight_pages(root, stops, chapters, cases):
+    art = root / "art" / "flight"
+    yield {"src": art / "cover.jpg", "kind": "cover", "title": "Flight 43", "nav": "Cover",
+           "alt": "Sora, Kube-Kat and Bao board a seaplane for six stops in a KCSA memory palace."}
+    yield {"src": art / "map.jpg", "kind": "map", "title": "Your memory palace", "nav": "Map",
+           "alt": " · ".join(f"{s['place']} — {s['cue']}" for s in stops)}
+    yield layout.welcome()
+    starts = []
+    back = 5  # The first four sheets are the cover, map, guide and contents.
+    for chapter in chapters:
+        starts.append(back)
+        back += chapter["page_count"]
+    yield layout.directory(stops, starts, back)
+    for n, (stop, chapter) in enumerate(zip(stops, chapters, strict=True), 1):
+        for i, page in enumerate(chapter["entries"]):
+            title = f"{n:02} · {stop['place']}"
+            nav = title if i == 0 else f"{title} · {page['nav']}" if page.get("nav") else None
+            yield {**page, "nav": nav, "title": f"{n:02} · {page['title']}"}
+    yield layout.return_flight(back + 1 + (len(cases) + 2) // 3)
+    yield from layout.practice(cases)
+    yield layout.scorecard(stops, cases)
+    yield {"src": art / "arrivals.jpg", "kind": "back-cover", "title": "Safe travels!",
+           "alt": "Sora and Kube-Kat doze while Bao admires the sunset from the window seat."}
+
+
+def build_flight(root, built, edition):
+    route = read(root / "route.json")
+    chapters = [built[root / stop["slug"]] for stop in route["stops"]]
+    cases = read(root / "return-flight.json")
+    series = chapters[0]["manifest"]["series"]
+    issue = {"number": 0, "title": f"{route['title']} · {route['subtitle']}",
+             "domain": "Complete edition", "exam_weight": "All six domains",
+             "description": "Follow a runaway dumpling through six airport mysteries. "
+                            "Try the memory walks, six chapter quizzes and 50 mixed cases.",
+             "slug": route["slug"], "output_slug": route["slug"], "collected": True}
+    pages = flight_pages(root, route["stops"], chapters, cases)
+    return export({"series": series, "issue": issue}, pages, cases, edition)
+
+
+def publish(root, editions):
+    """Only update the library after both editions have rendered successfully."""
+    from render_comic_guides import guides
+
+    reading_editions = list(guides(root))
+    books = root / "books"
+    books.mkdir(exist_ok=True)
+    for edition, book in editions.items():
+        slug = book["manifest"]["issue"]["slug"]
+        shutil.copyfile(book["epub"], books / f"{slug}-{edition}.fxl.kepub.epub")
+    for path, content in reading_editions:
+        path.write_text(content, encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--publish", action="store_true", help="Refresh both tracked Kobo editions")
+    args = parser.parse_args()
     manifests = sorted(COMICS_ROOT.glob("*/*/issue.json"))
     if not manifests:
         raise SystemExit("No issue.json manifests found under comics/*/*/")
-
-    DIST_ROOT.mkdir(parents=True, exist_ok=True)
-    built = [build_issue(m) for m in manifests]
-    shelf_path = DIST_ROOT / "index.html"
-    shelf_path.write_text(render_shelf_html(built), encoding="utf-8")
-    print(f"Built shelf: {shelf_path.relative_to(REPO_ROOT)}")
+    kcsa = COMICS_ROOT / "kcsa"
+    editions = {}
+    shelf = []
+    for edition in EDITIONS:
+        built = {p.parent: build_issue(p, edition) for p in manifests}
+        editions[edition] = build_flight(kcsa, built, edition)
+        if edition == "colour":
+            shelf = [editions[edition], *built.values()]
+    (DIST_ROOT / "index.html").write_text(render_shelf_html(shelf), encoding="utf-8")
+    if args.publish:
+        publish(kcsa, editions)
 
 
 if __name__ == "__main__":

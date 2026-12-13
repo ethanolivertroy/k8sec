@@ -1,0 +1,207 @@
+{
+  "walk": "Stand at the gate. Show a passport, hand over a ticket and drop that piano in the bag sizer. Now imagine walking back through the two turnstiles as a packet.",
+  "punch": "The piano is carry-on. I checked my dignity.",
+  "props": [
+    "Passport",
+    "Ticket",
+    "Piano in the bag sizer"
+  ],
+  "recall": [
+    "For a typical request to create a Pod, name the three checks in order.",
+    "A Pod violates Restricted in warn mode alone. What happens?",
+    "How can the source allow the trip while the packet still gets stuck?"
+  ],
+  "reveal": [
+    "Authentication identifies you. Authorization checks the action. Admission checks the Pod request. Ordinary reads skip admission.",
+    "Pod Security Admission warns the requester. That mode alone leaves the Pod eligible for admission.",
+    "An isolated destination can still block ingress. Check source egress and destination ingress for this connection."
+  ],
+  "pages": [
+    {
+      "title": "Before the piano fits",
+      "cards": [
+        {
+          "topic": 3,
+          "cue": "Passport · authentication (AuthN)",
+          "text": "Who made the request? A rejected token can mean HTTP 401. Client certificates or tokens can establish identity. A ServiceAccount identifies a workload. Prefer short-lived tokens. Skip the automatic mount when unused.",
+          "refs": [
+            "access",
+            "authn",
+            "sa"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "Ticket · authorization (AuthZ)",
+          "text": "May this subject perform this verb on this resource here? Authorization denial returns HTTP 403. RBAC permissions add up. A Role is namespaced. A ClusterRole can also cover cluster resources. Bind rules to subjects.",
+          "refs": [
+            "authz",
+            "rbac"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "The gate on the ticket",
+          "text": "A RoleBinding can use a Role in its own namespace or a ClusterRole. The grants apply only within that namespace. A ClusterRoleBinding grants across the cluster. Admission follows authorization for writes. Reads skip it.",
+          "refs": [
+            "rbac",
+            "access",
+            "adm"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Three sizes, three reactions",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Standards · the size chart",
+          "text": "Privileged is unrestricted. Baseline blocks privileged containers. Restricted adds more. On Linux, run as non-root, forbid privilege escalation, set RuntimeDefault or Localhost seccomp and drop ALL capabilities. Only NET_BIND_SERVICE may be added back.",
+          "refs": [
+            "pss"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "Admission · the staff",
+          "text": "Namespace labels choose Pod Security Admission (PSA) modes, levels and versions. Enforce rejects violating Pods. Warn tells the user. Audit adds an audit annotation. Different modes can run together at different levels.",
+          "refs": [
+            "psa"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "The piano still won’t board",
+          "text": "A Deployment can be accepted while its Pods fail enforcement. Warn and audit can check the template early. Enforce applies to the actual Pods. Older PodSecurityPolicy was removed in Kubernetes 1.25.",
+          "refs": [
+            "psa",
+            "psp"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The transparent safe",
+      "cards": [
+        {
+          "topic": 5,
+          "cue": "Treat every copy as sensitive",
+          "text": "Base64 in Secret data is reversible encoding. Upstream Kubernetes defaults to unencrypted Secret storage in etcd. Check your cluster. Configure encryption, protect keys and rewrite old data. Limit get, list and watch.",
+          "refs": [
+            "secrets",
+            "secretsguide",
+            "enc"
+          ]
+        },
+        {
+          "topic": 7,
+          "cue": "Who moved the piano?",
+          "text": "An audit policy chooses what to record. First matching rule wins. None skips the event. Metadata records details such as user, verb and time. Request adds the request body. RequestResponse adds the response body too.",
+          "refs": [
+            "audit"
+          ]
+        },
+        {
+          "topic": 7,
+          "cue": "The log needs a lock",
+          "text": "Body logging can put sensitive data into a second store. Use Metadata for sensitive resources where appropriate. Protect the audit backend. API auditing and application logs answer different questions.",
+          "refs": [
+            "audit",
+            "logs"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Two turnstiles",
+      "cards": [
+        {
+          "topic": 6,
+          "cue": "Separate gates",
+          "text": "A namespace scopes names and permissions. It supplies no automatic network wall. Limit API rights, apply resource quotas and use an enforcing network implementation. Consider a separate cluster for stronger tenant separation.",
+          "refs": [
+            "ns",
+            "multi",
+            "net",
+            "quota"
+          ]
+        },
+        {
+          "topic": 8,
+          "cue": "One direction at a time",
+          "text": "By default, Pods are open in each direction. Policies isolate selected Pods for ingress, egress or both. Allows add together. For ordinary Pod traffic, both source egress and destination ingress must permit the connection.",
+          "refs": [
+            "net"
+          ]
+        },
+        {
+          "topic": 8,
+          "cue": "One line or two?",
+          "text": "Inside one peer, namespaceSelector and podSelector mean matching Pods IN matching namespaces. As separate peers they mean OR. A podSelector alone in a peer matches Pods in the policy’s namespace.",
+          "refs": [
+            "net"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The small print",
+      "cards": [
+        {
+          "topic": 3,
+          "cue": "Passenger or crew?",
+          "text": "Kubernetes has no API object for a regular human user. A ServiceAccount is a namespaced object for a workload. Prefer short-lived projected tokens. The kubelet refreshes them. Clients should reload the tokens.",
+          "refs": [
+            "authn",
+            "sa",
+            "tokenadmin",
+            "tokenclients"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "Who checks your ticket?",
+          "text": "RBAC grants rights through roles and bindings. ABAC uses policies based on attributes. The Node authorizer handles kubelet requests. Webhook authorization asks an external service. Admission webhooks check eligible requests later.",
+          "refs": [
+            "authz",
+            "nodeauth",
+            "adm"
+          ]
+        },
+        {
+          "topic": 5,
+          "cue": "A key changed at the gate",
+          "text": "Use a ConfigMap for ordinary settings and a Secret for sensitive ones. Secret volume files usually update after a delay. A subPath mount misses automated updates. A Secret in an environment variable needs a container restart to refresh.",
+          "refs": [
+            "cfg",
+            "secrets",
+            "envsec"
+          ]
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "title": "One dash, two guest lists",
+    "question": "Compare these ingress peers in a NetworkPolicy in the gate namespace. Look at the second dash.",
+    "blocks": [
+      {
+        "cue": "One peer · both selectors",
+        "code": "from:\n  - namespaceSelector:\n      matchLabels: {team: air}\n    podSelector:\n      matchLabels: {role: web}",
+        "text": "This peer selects web Pods only in namespaces labeled team=air. Both selectors must match.",
+        "refs": [
+          "net"
+        ]
+      },
+      {
+        "cue": "Two peers · either matches",
+        "code": "from:\n  - namespaceSelector:\n      matchLabels: {team: air}\n  - podSelector:\n      matchLabels: {role: web}",
+        "text": "All Pods in air namespaces qualify. So do web Pods in gate. These peers express alternatives.",
+        "refs": [
+          "net"
+        ]
+      }
+    ]
+  }
+}

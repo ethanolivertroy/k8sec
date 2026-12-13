@@ -1,0 +1,132 @@
+{
+  "series": {
+    "slug": "kcsa",
+    "title": "Learn KCSA Security: The Manga Way",
+    "subtitle": "Kubernetes & Cloud Native Security Associate Study Manga",
+    "author": "k8sec.dev",
+    "cast": [
+      "Sora",
+      "Kube-Kat",
+      "Bao",
+      "The gremlin"
+    ]
+  },
+  "issue": {
+    "number": 4,
+    "slug": "issue-04-lost-found",
+    "output_slug": "kcsa-manga-issue-04-lost-found",
+    "title": "Issue 4 · The Bag That Came Back",
+    "domain": "Kubernetes Threat Model",
+    "exam_weight": "16%",
+    "description": "A mustachioed suitcase keeps coming back. Sora has to follow the evidence before the terminal fills with rubber ducks.",
+    "quiz": "quiz.json",
+    "study": "study.json",
+    "postcard": "pages/postcard.jpg"
+  },
+  "pages": [
+    {
+      "number": 1,
+      "file": "pages/page-01.jpg",
+      "title": "The Bag That Came Back",
+      "kind": "cover",
+      "objectives": [
+        2,
+        3
+      ],
+      "alt": "The suitcase springs back like a boomerang. Detective Kube-Kat finds three identical suspects and a flood of ducks."
+    },
+    {
+      "number": 2,
+      "file": "pages/page-02.jpg",
+      "title": "The bag that knew too much",
+      "kind": "manga",
+      "objectives": [
+        2
+      ],
+      "alt": "Sora returns a mustachioed bag but another bounces through the hatch. Is it persistence or a controller doing its job? Even Bao has a mustache now."
+    },
+    {
+      "number": 3,
+      "file": "pages/page-03.jpg",
+      "title": "Draw the line",
+      "kind": "manga",
+      "objectives": [
+        1
+      ],
+      "alt": "Protect passenger data. Draw its path from the passenger to the API and storage. Mark where trust changes. Who may cross, and what may they do? Bao wants to claim an emotional support pudding."
+    },
+    {
+      "number": 4,
+      "file": "pages/page-04.jpg",
+      "title": "Inspect the order",
+      "kind": "manga",
+      "objectives": [
+        2
+      ],
+      "alt": "A ReplicaSet replaces missing Pods. Check owner and template against approved state and audit events. Beneath the mustache there is a picture of a duck. The gremlin ordered one."
+    },
+    {
+      "number": 5,
+      "file": "pages/page-05.jpg",
+      "title": "Is this your duck?",
+      "kind": "manga",
+      "objectives": [
+        3
+      ],
+      "alt": "An avalanche of rubber ducks jams the belt. Nobody else can get a bag. A ResourceQuota can limit object counts in the namespace. “Ten ducks. After that, apply in writing.”"
+    },
+    {
+      "number": 6,
+      "file": "pages/page-06.jpg",
+      "title": "The duck budget",
+      "kind": "manga",
+      "objectives": [
+        3
+      ],
+      "alt": "Requests help the scheduler place Pods. Limits constrain use. On Linux, a CPU limit can throttle and memory excess can result in termination. “So much for my memory palace!”"
+    },
+    {
+      "number": 7,
+      "file": "pages/page-07.jpg",
+      "title": "That wasn’t in the script",
+      "kind": "manga",
+      "objectives": [
+        4
+      ],
+      "alt": "A duck sprouts robot legs. Investigate an unexpected process. Limit its powers with a non-root user, fewer capabilities and seccomp to filter system calls. Personal calls are on your own time."
+    },
+    {
+      "number": 8,
+      "file": "pages/page-08.jpg",
+      "title": "A whisper on the wire",
+      "kind": "manga",
+      "objectives": [
+        5
+      ],
+      "alt": "A gremlin listens in on two ducks. NetworkPolicy can limit who connects. Use TLS and verify the peer to protect messages. The gremlin hears hold music."
+    },
+    {
+      "number": 9,
+      "file": "pages/page-09.jpg",
+      "title": "The key to everything",
+      "kind": "manga",
+      "objectives": [
+        6,
+        7
+      ],
+      "alt": "Bao wanted the bathroom but received a master key. Review indirect access that could confer more privileges. Listing Secrets can expose their contents. A duck worries about its love letters."
+    },
+    {
+      "number": 10,
+      "file": "pages/page-10.jpg",
+      "title": "A very short suspect",
+      "kind": "manga",
+      "objectives": [
+        1,
+        2,
+        3
+      ],
+      "alt": "The approved order says three bags. They’re triplets! Recall the line, the returning bag and the flood. A single duck runs into the flight kitchen. Bao shouts, “We have a runaway ingredient!”"
+    }
+  ]
+}

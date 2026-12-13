@@ -1,0 +1,185 @@
+{
+  "walk": "Straddle the dotted line. Dodge the mustache flying back from the ticket printer. Waddle through squeaking ducks to a telephone, a filing cabinet and an enormous key.",
+  "punch": "The bag got a better mustache every time it came back.",
+  "props": [
+    "Dotted line",
+    "Boomerang bag",
+    "Duck flood",
+    "Master key"
+  ],
+  "recall": [
+    "Where does trust change on a trip from a phone to the API?",
+    "A deleted Pod comes back. What could explain this?",
+    "Which problem does a duck quota address? What does it leave exposed?"
+  ],
+  "reveal": [
+    "The API receives input from a separate trust zone. Verify the server, authenticate the caller and authorize each operation.",
+    "A ReplicaSet might just be maintaining its count. Compare the owner, desired state and audit trail with approved changes.",
+    "A count quota limits exhaustion by those objects. It won’t encrypt traffic or take away a master key."
+  ],
+  "pages": [
+    {
+      "title": "Follow the claim ticket",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Draw a boundary",
+          "text": "Sketch the client, API server and etcd. Mark where control or trust changes. For each arrow ask what could leak, change or stop. That’s CIA — confidentiality, integrity and availability. Choose and test a control for each risk.",
+          "refs": [
+            "model",
+            "security",
+            "access",
+            "etcd",
+            "cia"
+          ]
+        },
+        {
+          "topic": 2,
+          "cue": "The case comes back",
+          "text": "Persistence means unwanted access or effects survive a restart or cleanup. A returning Pod alone proves little. A ReplicaSet may simply replace a missing replica. Check the owner, template, trusted release and audit history.",
+          "refs": [
+            "rs",
+            "owner",
+            "audit",
+            "deployment"
+          ]
+        },
+        {
+          "topic": 4,
+          "cue": "An unexpected process",
+          "text": "A bug or untrusted image can let unwanted code run with the app’s permissions. Investigate unexpected behavior. Follow the incident plan to contain the workload and preserve evidence. Review its identity, mounts and reachable services.",
+          "refs": [
+            "secureload",
+            "incident",
+            "scoped",
+            "rbacgood"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "No room for passengers",
+      "cards": [
+        {
+          "topic": 3,
+          "cue": "An avalanche of ducks",
+          "text": "Denial of service harms availability. A ResourceQuota can cap total requests or object counts in a namespace. A LimitRange can set defaults and bounds per container. Neither guarantees spare network bandwidth.",
+          "refs": [
+            "quota",
+            "lrange",
+            "multi"
+          ]
+        },
+        {
+          "topic": 3,
+          "cue": "Reserve a seat, set a limit",
+          "text": "The scheduler considers resource requests. On Linux, CPU limits can throttle usage. Exceeding memory limits can lead to an out-of-memory kill. Enforcement can be reactive. A request by itself is no usage ceiling.",
+          "refs": [
+            "limits"
+          ]
+        },
+        {
+          "topic": 3,
+          "cue": "Keep the tower responsive",
+          "text": "API Priority and Fairness classifies requests and allocates concurrency among priority levels. During overload, requests may queue or be rejected. This protects API responsiveness. Use workload-level budgets for the ducks.",
+          "refs": [
+            "flow",
+            "quota"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Three different locks",
+      "cards": [
+        {
+          "topic": 5,
+          "cue": "The party line",
+          "text": "A network observer could read or alter unprotected traffic. NetworkPolicy can limit reachability. TLS with peer verification protects traffic in transit. Mutual TLS authenticates both peers. Still check permissions for each action.",
+          "refs": [
+            "net",
+            "tls",
+            "multi"
+          ]
+        },
+        {
+          "topic": 6,
+          "cue": "The filing cabinet",
+          "text": "Reading Secrets through the API can expose their contents even if encrypted in etcd. Review get, list and watch. Also review who can create workloads that consume Secrets. Protect backups and keep values out of logs.",
+          "refs": [
+            "secretsguide",
+            "rbacgood",
+            "etcd"
+          ]
+        },
+        {
+          "topic": 7,
+          "cue": "A key that opens more keys",
+          "text": "Privilege escalation gains rights beyond the original grant. Minimize powerful role bindings and service accounts. On Linux, drop unneeded capabilities. Seccomp filters system calls. AppArmor and SELinux enforce additional access rules.",
+          "refs": [
+            "rbacgood",
+            "linux",
+            "sec"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What can that key open?",
+      "cards": [
+        {
+          "topic": 1,
+          "cue": "Two meanings of namespace",
+          "text": "A Kubernetes namespace groups API objects such as Pods. Linux namespaces can isolate views of processes and networks. Control groups (cgroups) account for and limit resources. A name on a suitcase cannot cap its weight.",
+          "refs": [
+            "ns",
+            "dockersec",
+            "limits"
+          ]
+        },
+        {
+          "topic": 7,
+          "cue": "Three kinds of power",
+          "text": "A Linux user ID identifies a process user. Capabilities divide up privileges. A privileged container gets broad power and can override hardening such as seccomp. Check the user, capabilities and privileged flag separately.",
+          "refs": [
+            "linux",
+            "sec"
+          ]
+        },
+        {
+          "topic": 6,
+          "cue": "Follow the spare keys",
+          "text": "A role may lack permission to read Secrets directly, yet permission to create workloads can expose mounted data and powerful service accounts. Review indirect access. Separate trust levels and limit who may create workloads.",
+          "refs": [
+            "rbacgood",
+            "secretsguide",
+            "multi"
+          ]
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "title": "Stop the duck flood",
+    "question": "Which fragment limits the total number of Jobs? Which one supplies a per-container default?",
+    "blocks": [
+      {
+        "cue": "ResourceQuota",
+        "code": "spec:\n  hard:\n    count/jobs.batch: \"10\"",
+        "text": "This quota caps the namespace at ten Job objects. Completed Jobs still count while their objects exist.",
+        "refs": [
+          "quota"
+        ]
+      },
+      {
+        "cue": "LimitRange",
+        "code": "spec:\n  limits:\n    - type: Container\n      default:\n        cpu: 500m",
+        "text": "This sets a default CPU limit for a new container without one. It leaves the number of Jobs unconstrained.",
+        "refs": [
+          "lrange",
+          "limits"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "series": {
+    "slug": "kcsa",
+    "title": "Learn KCSA Security: The Manga Way",
+    "subtitle": "Kubernetes & Cloud Native Security Associate Study Manga",
+    "author": "k8sec.dev",
+    "cast": [
+      "Sora",
+      "Kube-Kat",
+      "Bao",
+      "The gremlin"
+    ]
+  },
+  "issue": {
+    "number": 2,
+    "slug": "issue-02-control-tower",
+    "output_slug": "kcsa-manga-issue-02-control-tower",
+    "title": "Issue 2 · Tower, We Have a Pod!",
+    "domain": "Kubernetes Cluster Component Security",
+    "exam_weight": "22%",
+    "description": "A dumpling has a ticket and no seat. Follow its paperwork from the API desk to a worker node before it misses lunch.",
+    "quiz": "quiz.json",
+    "study": "study.json",
+    "postcard": "pages/postcard.jpg"
+  },
+  "pages": [
+    {
+      "number": 1,
+      "file": "pages/page-01.jpg",
+      "title": "Tower, We Have a Pod!",
+      "kind": "cover",
+      "objectives": [
+        1
+      ],
+      "alt": "Kube-Kat directs runaway seats from a headset tower. Sora looks through binoculars. Who seated the snack?"
+    },
+    {
+      "number": 2,
+      "file": "pages/page-02.jpg",
+      "title": "The unseated dumpling",
+      "kind": "manga",
+      "objectives": [
+        10
+      ],
+      "alt": "Bao booked a window seat. A gremlin offers a free upgrade on a memory stick. Kube-Kat bats it away. Untrusted kubeconfig files can execute code. Sora checks her file, cluster and user. “Right window?”"
+    },
+    {
+      "number": 3,
+      "file": "pages/page-03.jpg",
+      "title": "The tower has a vault",
+      "kind": "manga",
+      "objectives": [
+        1,
+        8
+      ],
+      "alt": "The API server is the front desk. TLS protects the trip. The etcd vault holds cluster state. Restrict access, protect backups and configure encryption for Secrets. Bao’s lock is made of jelly."
+    },
+    {
+      "number": 4,
+      "file": "pages/page-04.jpg",
+      "title": "The absent crew",
+      "kind": "manga",
+      "objectives": [
+        2,
+        3
+      ],
+      "alt": "The controller robot wants three Pods and sees two. It requests another Pod. The scheduler chooses a suitable node. Bao admires the view. Assigned does not mean running."
+    },
+    {
+      "number": 5,
+      "file": "pages/page-05.jpg",
+      "title": "Who starts the engine?",
+      "kind": "manga",
+      "objectives": [
+        4,
+        5
+      ],
+      "alt": "The kubelet cart watches for assigned Pods and calls the runtime engine through CRI. The runtime starts the containers. Bao soars on a cloud of steam. “I’m already steamed!”"
+    },
+    {
+      "number": 6,
+      "file": "pages/page-06.jpg",
+      "title": "One Pod, two roommates",
+      "kind": "manga",
+      "objectives": [
+        7
+      ],
+      "alt": "Two container roommates share the Pod’s network namespace. The same address and TCP port can clash. They can talk over localhost. They can also snore in stereo."
+    },
+    {
+      "number": 7,
+      "file": "pages/page-07.jpg",
+      "title": "The shuttle mix-up",
+      "kind": "manga",
+      "objectives": [
+        6,
+        9
+      ],
+      "alt": "The network crew connects Pods, often via CNI. Kube-proxy can program Service routing and some networks replace it. Does the shuttle also enforce NetworkPolicy? “I just drive the bus!”"
+    },
+    {
+      "number": 8,
+      "file": "pages/page-08.jpg",
+      "title": "Two very different lockers",
+      "kind": "manga",
+      "objectives": [
+        11
+      ],
+      "alt": "Bao’s ice cream in emptyDir survives a container restart but disappears when the Pod leaves its node. A persistent volume can outlive a Pod. Bao presents a PVC. “I claim this freezer.”"
+    },
+    {
+      "number": 9,
+      "file": "pages/page-09.jpg",
+      "title": "A private radio",
+      "kind": "manga",
+      "objectives": [
+        4
+      ],
+      "alt": "A gremlin in fake ears calls the kubelet on a banana. Restrict access to the API, authenticate callers and check permissions. A monkey eats the phone. “My phone is at one percent.”"
+    },
+    {
+      "number": 10,
+      "file": "pages/page-10.jpg",
+      "title": "Don’t look down!",
+      "kind": "manga",
+      "objectives": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8
+      ],
+      "alt": "Close your eyes and recall the desk, vault, clipboard, seat map, cart and engine. Name all six jobs. Bao finally has a window seat, but it’s outside the window."
+    }
+  ]
+}
