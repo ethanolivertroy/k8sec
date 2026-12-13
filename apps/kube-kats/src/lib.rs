@@ -11,6 +11,8 @@ mod persistence;
 mod state;
 mod theme;
 mod ui;
+#[cfg(not(target_arch = "wasm32"))]
+mod updater;
 
 use rune::{App, AppSpec, Titlebar};
 use state::{AppState, Screen, VisualTab};
@@ -72,20 +74,47 @@ pub fn start() {
     let timer_handle = handle.clone();
 
     #[cfg(not(target_arch = "wasm32"))]
-    std::thread::spawn(move || {
-        loop {
-            std::thread::sleep(std::time::Duration::from_secs(1));
-            timer_handle.update(|s: &mut AppState, _tx| {
-                if s.timer_running && s.screen == Screen::Study {
-                    if s.time_left_secs > 0 {
-                        s.time_left_secs -= 1;
-                    } else {
-                        s.finalize_exam();
+    {
+        updater::cleanup_old_update_artifacts();
+        std::thread::spawn(move || {
+            loop {
+                std::thread::sleep(std::time::Duration::from_secs(1));
+                timer_handle.update(|s: &mut AppState, _tx| {
+                    if s.timer_running && s.screen == Screen::Study {
+                        if s.time_left_secs > 0 {
+                            s.time_left_secs -= 1;
+                        } else {
+                            s.finalize_exam();
+                        }
                     }
+                });
+            }
+        });
+
+        if !updater::startup_check_disabled() {
+            let update_handle = handle.clone();
+            std::thread::spawn(move || {
+                // Wait briefly so the window renders first and app.init has completed.
+                std::thread::sleep(std::time::Duration::from_millis(1500));
+                if let Ok(Some(release)) = updater::check_for_update() {
+                    update_handle.update(move |s: &mut AppState, _tx| {
+                        // Don't clobber a manual check or install already in progress.
+                        if matches!(
+                            s.update_status,
+                            updater::UpdateStatus::Idle | updater::UpdateStatus::UpToDate
+                        ) {
+                            let dismissed = s.dismissed_update_version.as_deref()
+                                == Some(release.version.as_str());
+                            s.update_status = updater::UpdateStatus::Available {
+                                release,
+                                dismissed,
+                            };
+                        }
+                    });
                 }
             });
         }
-    });
+    }
 
     #[cfg(target_arch = "wasm32")]
     {

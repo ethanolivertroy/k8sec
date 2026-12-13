@@ -1,12 +1,15 @@
 # Homebrew Cask template for Kube-Kats Field Manual (k8sec.dev).
 #
-# To publish via your own Homebrew tap:
-#   1. Create a GitHub repo named `ethanolivertroy/homebrew-tap`
-#   2. Copy this file to `Casks/kube-kats.rb` in that repo
-#   3. After cutting a release (e.g. `kube-kats/v0.2.0`), update `version` and `sha256` from CHECKSUMS.txt
-#   4. Users can install with:
-#        brew tap ethanolivertroy/tap
-#        brew install --cask kube-kats
+# Automated publishing:
+#   `.github/workflows/release-kube-kats.yml` renders this cask from CHECKSUMS.txt
+#   using `apps/kube-kats/scripts/render-homebrew-cask.sh` on every `kube-kats/v*`
+#   release and pushes `Casks/kube-kats.rb` to `ethanolivertroy/homebrew-tap`
+#   when the `HOMEBREW_TAP_TOKEN` repository secret is configured.
+#
+# Users install and upgrade with:
+#   brew tap ethanolivertroy/tap
+#   brew install --cask kube-kats
+#   brew upgrade --cask kube-kats
 
 cask "kube-kats" do
   arch arm: "arm64", intel: "x64"
@@ -20,6 +23,13 @@ cask "kube-kats" do
   desc "Visual Kubernetes security study workbench with GPU diagrams & Kube-Kat comics"
   homepage "https://kats.k8sec.dev"
 
+  livecheck do
+    url :url
+    regex(%r{^kube-kats/v(\d+(?:\.\d+)+)$}i)
+    strategy :github_releases
+  end
+
+  auto_updates true
   depends_on macos: ">= :ventura"
 
   app "Kube-Kats Field Manual.app"
@@ -28,4 +38,12 @@ cask "kube-kats" do
     "~/Library/Application Support/kube-kats",
     "~/Library/Application Support/kcsa-workbench", # pre-rename data directory
   ]
+
+  caveats <<~EOS
+    Kube-Kats Field Manual is distributed as an unsigned community build.
+    If macOS Gatekeeper blocks launch, run:
+      xattr -dr com.apple.quarantine "/Applications/Kube-Kats Field Manual.app"
+    Or install with:
+      brew install --cask --no-quarantine ethanolivertroy/tap/kube-kats
+  EOS
 end

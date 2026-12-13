@@ -27,6 +27,11 @@ image = { version = "0.25", default-features = false, features = ["jpeg"] }
 ureq = { version = "3", features = ["json"] }
 rand = "0.9"
 dirs = "6"
+flate2 = "1"
+semver = "1"
+sha2 = "0.10"
+tar = "0.4"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 rune = { git = "https://github.com/anomalyco/rune", rev = "c8424ac797a2a7097a3530607c9ecadef37deec6", features = ["webgl"] }

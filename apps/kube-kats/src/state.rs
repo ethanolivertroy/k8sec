@@ -8,6 +8,8 @@ use crate::model::{
     KCSA_DOMAINS, Question, SessionMode, StudyProgress, domain_weight, load_question_bank,
 };
 use crate::persistence::{SavedAppData, load_saved_data, save_app_data};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::updater::{InstallKind, UpdateStatus};
 use rune::{AppHandle, TextEdit};
 use std::collections::{HashMap, HashSet};
 
@@ -97,7 +99,14 @@ pub struct AppState {
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     pub ai_handoff_note: Option<String>,
 
-    // Runtime handle for background AI calls & exam timer
+    // Desktop updates
+    #[cfg(not(target_arch = "wasm32"))]
+    pub update_status: UpdateStatus,
+    pub dismissed_update_version: Option<String>,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub install_kind: InstallKind,
+
+    // Runtime handle for background AI calls, updates & exam timer
     #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub handle: Option<AppHandle<AppState>>,
 }
@@ -149,6 +158,11 @@ impl AppState {
             ai_error: None,
             ai_handoff_note: None,
             ai_saved_banner: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            update_status: UpdateStatus::Idle,
+            dismissed_update_version: saved.dismissed_update_version,
+            #[cfg(not(target_arch = "wasm32"))]
+            install_kind: crate::updater::detect_install_kind(),
             handle,
         }
     }
@@ -158,6 +172,7 @@ impl AppState {
             progress: self.progress.clone(),
             ai: self.ai_config.clone(),
             dark_mode: Some(self.dark_mode),
+            dismissed_update_version: self.dismissed_update_version.clone(),
         });
     }
 
@@ -583,6 +598,188 @@ impl AppState {
                 }
             });
         });
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn check_for_updates(&mut self, silent: bool) {
+        if self.update_status.is_busy() {
+            return;
+        }
+        let Some(handle) = self.handle.clone() else {
+            return;
+        };
+        self.update_status = UpdateStatus::Checking { silent };
+
+        std::thread::spawn(move || {
+            let result = crate::updater::check_for_update();
+            handle.update(move |s: &mut AppState, _tx| match result {
+                Ok(Some(release)) => {
+                    let dismissed = silent
+                        && s.dismissed_update_version.as_deref() == Some(release.version.as_str());
+                    s.update_status = UpdateStatus::Available { release, dismissed };
+                }
+                Ok(None) => {
+                    s.update_status = if silent {
+                        UpdateStatus::Idle
+                    } else {
+                        UpdateStatus::UpToDate
+                    };
+                }
+                Err(message) => {
+                    s.update_status = if silent {
+                        UpdateStatus::Idle
+                    } else {
+                        UpdateStatus::Error {
+                            message,
+                            release: None,
+                            dismissed: false,
+                        }
+                    };
+                }
+            });
+        });
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn install_available_update(&mut self) {
+        if self.update_status.is_busy() {
+            return;
+        }
+        let release = match &self.update_status {
+            UpdateStatus::Available { release, .. } => release.clone(),
+            UpdateStatus::Error {
+                release: Some(release),
+                ..
+            } => release.clone(),
+            _ => return,
+        };
+        let Some(handle) = self.handle.clone() else {
+            return;
+        };
+
+        self.update_status = UpdateStatus::Installing {
+            release: release.clone(),
+            stage: "Preparing download".to_string(),
+        };
+
+        std::thread::spawn(move || {
+            let progress_handle = handle.clone();
+            let progress_release = release.clone();
+            let result = crate::updater::install_update(&release, |stage| {
+                let stage_owned = stage.to_string();
+                let rel_clone = progress_release.clone();
+                progress_handle.update(move |s: &mut AppState, _tx| {
+                    s.update_status = UpdateStatus::Installing {
+                        release: rel_clone,
+                        stage: stage_owned,
+                    };
+                });
+            });
+
+            handle.update(move |s: &mut AppState, _tx| match result {
+                Ok(target_path) => {
+                    s.update_status = UpdateStatus::Installed {
+                        version: release.version.clone(),
+                        relaunch_target: Some(target_path.to_string_lossy().into_owned()),
+                        dismissed: false,
+                    };
+                }
+                Err(message) => {
+                    s.update_status = UpdateStatus::Error {
+                        message,
+                        release: Some(release),
+                        dismissed: false,
+                    };
+                }
+            });
+        });
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn dismiss_update_banner(&mut self) {
+        match &mut self.update_status {
+            UpdateStatus::Available { release, dismissed } => {
+                *dismissed = true;
+                self.dismissed_update_version = Some(release.version.clone());
+                self.persist();
+            }
+            UpdateStatus::Installed { dismissed, .. } => {
+                *dismissed = true;
+            }
+            UpdateStatus::Error { dismissed, .. } => {
+                *dismissed = true;
+            }
+            _ => {}
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn open_update_release_page(&mut self) {
+        let url = match &self.update_status {
+            UpdateStatus::Available { release, .. }
+            | UpdateStatus::Installing { release, .. } => release.release_url.clone(),
+            UpdateStatus::Error {
+                release: Some(release),
+                ..
+            } => release.release_url.clone(),
+            _ => crate::updater::RELEASES_PAGE_URL.to_string(),
+        };
+        if let Err(err) = crate::updater::open_url_in_browser(&url) {
+            let existing_rel = match &self.update_status {
+                UpdateStatus::Available { release, .. } => Some(release.clone()),
+                UpdateStatus::Error { release, .. } => release.clone(),
+                _ => None,
+            };
+            self.update_status = UpdateStatus::Error {
+                message: err,
+                release: existing_rel,
+                dismissed: false,
+            };
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn open_update_download_url(&mut self) {
+        let url = match &self.update_status {
+            UpdateStatus::Available { release, .. }
+            | UpdateStatus::Installing { release, .. } => release.manual_download_url.clone(),
+            UpdateStatus::Error {
+                release: Some(release),
+                ..
+            } => release.manual_download_url.clone(),
+            _ => crate::updater::RELEASES_PAGE_URL.to_string(),
+        };
+        if let Err(err) = crate::updater::open_url_in_browser(&url) {
+            let existing_rel = match &self.update_status {
+                UpdateStatus::Available { release, .. } => Some(release.clone()),
+                UpdateStatus::Error { release, .. } => release.clone(),
+                _ => None,
+            };
+            self.update_status = UpdateStatus::Error {
+                message: err,
+                release: existing_rel,
+                dismissed: false,
+            };
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn restart_to_apply_update(&mut self) {
+        let target = match &self.update_status {
+            UpdateStatus::Installed {
+                relaunch_target: Some(path),
+                ..
+            } => std::path::PathBuf::from(path),
+            _ => return,
+        };
+        self.persist();
+        if let Err(err) = crate::updater::relaunch_and_exit(&target) {
+            self.update_status = UpdateStatus::Error {
+                message: format!("{err} Close and reopen Kube-Kats manually to use the new version."),
+                release: None,
+                dismissed: false,
+            };
+        }
     }
 
     /// Demo helpers for headless visual verification
