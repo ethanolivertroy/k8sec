@@ -1,0 +1,96 @@
+{
+  "series": {
+    "slug": "kcsa",
+    "title": "Learn KCSA Security: The Manga Way",
+    "subtitle": "Kubernetes & Cloud Native Security Associate Study Manga",
+    "author": "k8sec.dev",
+    "cast": [
+      "Kube-Kat",
+      "Sora"
+    ]
+  },
+  "issue": {
+    "number": 1,
+    "slug": "issue-01-four-cs",
+    "output_slug": "kcsa-manga-issue-01-four-cs",
+    "title": "Issue #1: The 4C's of Cloud Native Security",
+    "domain": "Overview of Cloud Native Security",
+    "exam_weight": "14%",
+    "description": "A crypto miner turns up five minutes after Sora deploys. Follow the moving tag, test two kinds of isolation, then solve six cases with Kube-Kat.",
+    "quiz": "quiz.json"
+  },
+  "pages": [
+    {
+      "number": 1,
+      "file": "pages/page-01-cover.png",
+      "title": "Cover — The 4C's of Cloud Native Security",
+      "kind": "cover"
+    },
+    {
+      "number": 2,
+      "file": "pages/page-02.png",
+      "title": "Oh No! Production Got Pwned?!",
+      "kind": "manga"
+    },
+    {
+      "number": 3,
+      "file": "pages/page-03-moving-tag.png",
+      "title": "The Case of the Moving Tag",
+      "kind": "manga"
+    },
+    {
+      "number": 4,
+      "file": "pages/page-04-layers.png",
+      "title": "The 4Cs of Cloud Native Security",
+      "kind": "manga"
+    },
+    {
+      "number": 5,
+      "file": "pages/page-05-cloud-cluster.png",
+      "title": "Outer Layers — Cloud & Cluster",
+      "kind": "manga"
+    },
+    {
+      "number": 6,
+      "file": "pages/page-06-two-doors.png",
+      "title": "Two Doors, Two Locks",
+      "kind": "manga"
+    },
+    {
+      "number": 7,
+      "file": "pages/page-07-container-code.png",
+      "title": "Inner Layers — Container & Code",
+      "kind": "manga"
+    },
+    {
+      "number": 8,
+      "file": "pages/page-08-defense.png",
+      "title": "Defense in Depth in Action!",
+      "kind": "manga"
+    },
+    {
+      "number": 9,
+      "file": "pages/page-09-quiz.png",
+      "title": "Kube-Kat’s Pop Quiz",
+      "kind": "quiz"
+    },
+    {
+      "number": 10,
+      "file": "pages/page-10-column.png",
+      "title": "Sora’s Field Notes — The 4Cs and a Linux Pod",
+      "kind": "column"
+    },
+    {
+      "number": 11,
+      "file": "pages/page-11-answers.png",
+      "title": "Case Closed — Answers & Explanations",
+      "kind": "answers"
+    },
+    {
+      "number": 12,
+      "file": "pages/page-12-back-cover.png",
+      "title": "Back Cover & Series Roadmap",
+      "kind": "back-cover"
+    }
+  ]
+}

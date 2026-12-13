@@ -1,0 +1,80 @@
+[
+  {
+    "topic": "The moving tag",
+    "question": "Kube-Kat signs image A. Which registry setting stops the team from overwriting its existing release tag?",
+    "choices": [
+      "Require a signature at admission",
+      "Make release tags immutable",
+      "Scan every push for known vulnerabilities"
+    ],
+    "answer": "B",
+    "explanation": "Lock the release tag at the registry. A signature lets a verifier check a specific image against a trusted key or identity. Signing alone leaves the registry’s write permissions unchanged.",
+    "source": "Amazon ECR · Tag immutability",
+    "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html"
+  },
+  {
+    "topic": "The borrowed badge",
+    "question": "Sora’s app on an EC2 worker needs one S3 bucket. Which design limits its AWS permissions and access to the node role?",
+    "choices": [
+      "Give the node role access to every bucket",
+      "Put the app in its own Kubernetes namespace",
+      "Use a scoped workload role and restrict access to node metadata"
+    ],
+    "answer": "C",
+    "explanation": "Give the workload only the S3 actions it needs. On EKS, a Pod that can access an unrestricted EC2 metadata service may also get the node role’s credentials. Check host-networked Pods separately.",
+    "source": "Amazon EKS · IAM roles for service accounts",
+    "url": "https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html"
+  },
+  {
+    "topic": "The sealed envelope",
+    "question": "Sora finds base64 data in a Secret manifest. What does that tell her about how the API server stores it in etcd?",
+    "choices": [
+      "She needs to check the cluster’s encryption settings",
+      "The API server must have encrypted it",
+      "The API server must have stored it unencrypted"
+    ],
+    "answer": "A",
+    "explanation": "Base64 encodes bytes for the manifest. Upstream Kubernetes defaults to unencrypted storage in etcd. A provider or operator can enable encryption. Check the configuration and whether older records were rewritten.",
+    "source": "Kubernetes · Encryption at rest",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/"
+  },
+  {
+    "topic": "Two doors",
+    "question": "Dev allows egress. Enforced NetworkPolicies isolate the prod database Pod for ingress and allow no traffic from dev. Can a dev Pod open a new TCP connection?",
+    "choices": [
+      "No, because the destination also needs to allow ingress",
+      "Yes, because dev allows egress",
+      "Yes, if dev has permission to read Pods"
+    ],
+    "answer": "A",
+    "explanation": "The source must allow egress and the destination must allow ingress. Combine all matching allows for each direction. RBAC governs Kubernetes API actions. It cannot open the database port.",
+    "source": "Kubernetes · Network policies",
+    "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+  },
+  {
+    "topic": "The missing label",
+    "question": "Every new Pod must carry a custom team label. Which control can reject Pods that lack it?",
+    "choices": [
+      "Pod Security Admission enforcing the Restricted standard",
+      "A ValidatingAdmissionPolicy with a matching Deny binding",
+      "A ResourceQuota for each team"
+    ],
+    "answer": "B",
+    "explanation": "A validation rule can check for the team label at admission. Pod Security Admission checks defined Pod Security Standards. Quotas constrain resource use. Neither expresses this custom rule.",
+    "source": "Kubernetes · Validating admission policy",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+  },
+  {
+    "topic": "The search box",
+    "question": "Sora’s app joins a search term directly into a SQL query. Which change keeps the value separate from the query instructions?",
+    "choices": [
+      "Run the container under a non-root user",
+      "Use TLS for the database connection",
+      "Bind the search term as a parameter"
+    ],
+    "answer": "C",
+    "explanation": "Bind values through the database driver so the query structure stays fixed. TLS protects data in transit. A non-root user limits process privileges. Neither changes how the database interprets SQL.",
+    "source": "OWASP · SQL injection prevention",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+  }
+]

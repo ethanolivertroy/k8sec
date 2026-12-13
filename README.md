@@ -13,6 +13,7 @@
 | Project | Path | Type | Status | Domain / Release |
 | --- | --- | --- | --- | --- |
 | **Kube-Kats Field Manual** | [`apps/kube-kats`](apps/kube-kats/README.md) | Native GPU Desktop + WebAssembly App (Rust / Rune) | Live (`v0.1.0`) | `kats.k8sec.dev` · `kube-kats/v*` |
+| **k8sec Comics** | [Read KCSA Issue 1](comics/kcsa/issue-01-four-cs/README.md) | 12-page manga with six practice questions and [source notes](comics/kcsa/issue-01-four-cs/fact-check.md) | Issue 1 available | [HTML, PDF, EPUB and CBZ](comics/README.md) |
 | **Shared Datasets & Kube-Kat Art** | [`shared/`](shared/README.md) | Enriched KCSA JSON bank + Kube-Kat manga artwork | Active | Reused across apps & web |
 | **Security Tools & Labs** | [`tools/`](tools/README.md) | Standalone CLIs, scanners, interactive drills & fun experiments | Ready for projects | Per-tool release tags |
 
@@ -29,6 +30,8 @@ k8sec/
 │   └── release-kube-kats.yml      # Independent per-app release pipeline
 ├── apps/
 │   └── kube-kats/                 # Visual Kubernetes security study app (KCSA track: 310 drills, Mermaid, Atlas, Comics, AI Tutor)
+├── comics/
+│   └── kcsa/                      # "Learn KCSA Security: The Manga Way" (style guide, scripts, pages, HTML/PDF/EPUB/CBZ builds)
 ├── shared/
 │   ├── art/kube-kat/              # Kube-Kat papercraft-manga panels & mascot portraits
 │   └── datasets/kcsa/             # 310 enriched KCSA questions + build script
