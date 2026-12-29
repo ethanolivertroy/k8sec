@@ -1,0 +1,10 @@
+{
+  "id": "c3-1",
+  "title": "Three Gates at the Pore",
+  "description": "00:30 API request pipeline (Authentication, Authorization, Admission + read-verb exception), RBAC RoleBinding scope, and Audit Logging levels.",
+  "panels": [
+    "At 00:30, Ethan maps Nuclear Pore cargo import to AuthN, AuthZ, and Admission; Kube-Kat highlights that read verbs (get, list, watch) skip Admission.",
+    "Ethan shows a ClusterRole bound by a RoleBinding restricted strictly to pip-ward ONLY. Bao confirms least privilege.",
+    "Ethan compares Audit Logging to a clinical medical chart, and Kube-Kat stresses logging Secrets at Metadata level, never RequestResponse."
+  ]
+}

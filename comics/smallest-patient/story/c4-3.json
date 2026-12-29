@@ -1,0 +1,10 @@
+{
+  "id": "c4-3",
+  "title": "Chart Theft and Breakout",
+  "description": "Access to sensitive data (automountServiceAccountToken: false), container breakout privilege escalation vectors, and the Chapter 4 triage cliffhanger.",
+  "panels": [
+    "The Pathogen Gremlin grabs a mounted ServiceAccount token; Ethan advises setting automountServiceAccountToken: false when Pods do not need the API.",
+    "Side by side: pathogen rupturing an organelle wall vs. privileged: true, hostPID, hostNetwork, hostPath, and CAP_SYS_ADMIN breakout risks plus RBAC escalation.",
+    "Ethan freezes four active threats on the triage board, pausing for the reader to match each vector to its Kubernetes defense."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "c4-2",
+  "title": "Cytokine Storm",
+  "description": "Denial of Service (LimitRange, ResourceQuota, APF), Malicious Code Execution defenses (read-only rootfs, seccomp, drop caps), and Attacker on the Network.",
+  "panels": [
+    "Side by side: a cellular cytokine storm starving mitochondria vs. runaway Pods causing DoS. Kube-Kat raises LimitRange, ResourceQuota, and APF shields.",
+    "Inside a container, the Pathogen Gremlin bounces off readOnlyRootFilesystem, runAsNonRoot, dropped capabilities, and seccomp.",
+    "Kube-Kat catches the Gremlin sniffing plaintext east-west traffic and probing 169.254.169.254; Ethan prescribes default-deny NetworkPolicies, mTLS, and IMDSv2."
+  ]
+}

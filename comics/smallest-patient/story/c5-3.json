@@ -1,0 +1,10 @@
+{
+  "id": "c5-3",
+  "title": "The Admission Checkpoint",
+  "description": "Mutating vs. Validating admission order, native CEL ValidatingAdmissionPolicy, and the failurePolicy Ignore vs. Fail exam trap.",
+  "panels": [
+    "The admission pipeline runs Mutating webhooks first, then schema validation, then Validating webhooks and native CEL ValidatingAdmissionPolicy.",
+    "Side-by-side comparison of failurePolicy: Ignore: a timeout allows traffic fail-open, whereas an explicit DENY from a reachable webhook still rejects the request!",
+    "During a webhook timeout, an unsigned image slips in under failurePolicy: Ignore; Ethan asks how to switch to Fail without locking out kube-system."
+  ]
+}

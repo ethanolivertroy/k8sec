@@ -13,7 +13,7 @@
 | Project | Path | Type | Status | Domain / Release |
 | --- | --- | --- | --- | --- |
 | **Kube-Kats Field Manual** | [`apps/kube-kats`](apps/kube-kats/README.md) | Native GPU Desktop + WebAssembly App (Rust / Rune) | Live (`v0.1.0`) | `kats.k8sec.dev` · `kube-kats/v*` |
-| **k8sec Comics** | [Flight 43 · A KCSA Memory Palace](comics/kcsa/README.md) | Six illustrated issues, 86 practice cases and [source notes](comics/kcsa/FACT_CHECK.md) | Complete | [Kobo books in colour and black & white](comics/kcsa/books/) · [Other formats](comics/README.md) |
+| **k8sec Comics** | [The Smallest Patient · Cell to Cluster](comics/smallest-patient/README.md) & [Flight 43](comics/kcsa/README.md) | Two complete KCSA study manga series covering all 43 competencies with practice exams and source notes | Complete | [Smallest Patient Kobo](comics/smallest-patient/books/) · [Flight 43 Kobo](comics/kcsa/books/) · [Library](comics/README.md) |
 | **Shared Datasets & Kube-Kat Art** | [`shared/`](shared/README.md) | Enriched KCSA JSON bank + Kube-Kat manga artwork | Active | Reused across apps & web |
 | **Security Tools & Labs** | [`tools/`](tools/README.md) | Standalone CLIs, scanners, interactive drills & fun experiments | Ready for projects | Per-tool release tags |
 

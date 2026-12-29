@@ -1,0 +1,802 @@
+[
+  {
+    "id": 1,
+    "domain": "D1",
+    "code": "D1.1",
+    "chapter": 1,
+    "question": "Pip’s outer cloud firewall shows zero blocked traffic, yet a cryptominer is running inside a Pod. Which principle of the 4Cs of Cloud Native Security does this demonstrate?",
+    "choices": [
+      "Securing the Cloud layer automatically hardens the Container and Code layers",
+      "Security controls must be layered across Cloud, Cluster, Container, and Code because an outer wall cannot compensate for inner weaknesses",
+      "The Code layer sits outside the Cluster layer and protects cluster networking",
+      "The 4Cs model replaces RBAC and NetworkPolicies on managed clusters"
+    ],
+    "answer": "B",
+    "explanation": "The 4Cs (Cloud, Cluster, Container, Code) are concentric layers of defense in depth. A green Cloud firewall cannot prevent a compromised image or vulnerable app code from running inside a container.",
+    "source": "Kubernetes Cloud Native Security"
+  },
+  {
+    "id": 2,
+    "domain": "D1",
+    "code": "D1.2",
+    "chapter": 1,
+    "question": "A Pod on a managed cloud Kubernetes cluster queries http://169.254.169.254/latest/meta-data/ and obtains broad IAM permissions belonging to the worker node. What is the best cloud-layer remediation?",
+    "choices": [
+      "Disable kube-proxy on the worker node so Pods lose DNS",
+      "Require IMDSv2 with hop limit 1 (or block metadata access from Pods) and assign least-privilege workload IAM identities such as IRSA",
+      "Move the Pod into a separate Namespace so the cloud metadata IP changes",
+      "Ask the cloud provider to manage all workload IAM roles under Shared Responsibility"
+    ],
+    "answer": "B",
+    "explanation": "Under Shared Responsibility, workload IAM and node metadata exposure belong to the customer. Restricting IMDS access from Pods (e.g., IMDSv2 hop limit 1 / NetworkPolicy) and using scoped workload identities prevents node-role theft.",
+    "source": "AWS EKS Security & IMDSv2"
+  },
+  {
+    "id": 3,
+    "domain": "D1",
+    "code": "D1.3",
+    "chapter": 1,
+    "question": "In Pip’s lab, Pod Security Admission blocks privileged Pods, Falco alerts on unexpected shells, and automated rollbacks restore clean deployments. How are those three controls classified?",
+    "choices": [
+      "All three are detective controls",
+      "Corrective, preventative, and compliance controls respectively",
+      "Preventative, detective, and corrective controls respectively",
+      "Physical, administrative, and cryptographic controls respectively"
+    ],
+    "answer": "C",
+    "explanation": "Blocking unsafe specs before creation is preventative, alerting on suspicious runtime activity is detective, and restoring a healthy state after an event is corrective.",
+    "source": "NIST & Cloud Native Controls"
+  },
+  {
+    "id": 4,
+    "domain": "D1",
+    "code": "D1.4",
+    "chapter": 1,
+    "question": "Why does an untrusted multi-tenant workload sometimes require a sandboxed RuntimeClass (such as Kata Containers or gVisor) instead of a standard container?",
+    "choices": [
+      "Standard containers share the host Linux kernel, so a kernel exploit can threaten other Pods on the same node",
+      "Standard containers cannot use Linux namespaces or cgroups",
+      "RuntimeClass automatically encrypts all Secrets inside etcd",
+      "Standard containers cannot run with a non-root UID"
+    ],
+    "answer": "A",
+    "explanation": "Ordinary containers rely on namespaces and cgroups over a shared host kernel. Sandboxed runtimes (Kata microVMs or gVisor user-space kernel) add a stronger kernel isolation boundary.",
+    "source": "Kubernetes RuntimeClass & Kernel Constraints"
+  },
+  {
+    "id": 5,
+    "domain": "D1",
+    "code": "D1.5",
+    "chapter": 1,
+    "question": "Yesterday Ethan approved registry.example/vitals:latest, yet today a newly scheduled Pod pulled malicious code under that same name. What change prevents this?",
+    "choices": [
+      "Set imagePullPolicy: Always while keeping the :latest tag",
+      "Pin the Deployment to an immutable SHA-256 image digest and enforce tag immutability in the registry",
+      "Store the image tag inside a ConfigMap instead of the Deployment",
+      "Switch from a Deployment to a DaemonSet"
+    ],
+    "answer": "B",
+    "explanation": "Container tags are mutable pointers. Pinning by @sha256:... digest locks the exact image content, and registry tag immutability prevents silent overwrites.",
+    "source": "Kubernetes Container Images"
+  },
+  {
+    "id": 6,
+    "domain": "D1",
+    "code": "D1.5",
+    "chapter": 1,
+    "question": "Why are minimal or distroless container images recommended for production Kubernetes workloads?",
+    "choices": [
+      "They eliminate the need for RBAC and NetworkPolicies",
+      "They shrink the attack surface by removing unnecessary shells, package managers, and libraries that attackers abuse after compromise",
+      "They prevent the container from sharing the host Linux kernel",
+      "They automatically sign every build with Sigstore Cosign"
+    ],
+    "answer": "B",
+    "explanation": "Fewer packages mean fewer CVEs and no bundled shells or utilities (like curl/sh) for an attacker to use for post-exploitation.",
+    "source": "Kubernetes Security Checklist"
+  },
+  {
+    "id": 7,
+    "domain": "D1",
+    "code": "D1.6",
+    "chapter": 1,
+    "question": "Which combination best protects the Code layer before and during deployment?",
+    "choices": [
+      "SAST on source code, SCA for third-party dependency CVEs, and DAST against running test endpoints",
+      "Enabling etcd encryption at rest and disabling kubelet anonymous auth",
+      "Adding a ResourceQuota and LimitRange to the namespace",
+      "Replacing ClusterIP Services with NodePort Services"
+    ],
+    "answer": "A",
+    "explanation": "Code-layer security combines static analysis (SAST), software composition analysis of dependencies (SCA), and dynamic testing of running apps (DAST) alongside secure coding.",
+    "source": "OWASP Application Security"
+  },
+  {
+    "id": 8,
+    "domain": "D2",
+    "code": "D2.1",
+    "chapter": 2,
+    "question": "In the Cell vs. Cluster anatomy map, which Kubernetes component is the sole front gate of the nucleus, handling every cluster API call and talking directly to etcd?",
+    "choices": [
+      "kube-scheduler",
+      "kube-controller-manager",
+      "kube-apiserver",
+      "kubelet"
+    ],
+    "answer": "C",
+    "explanation": "Every client and control-plane component communicates exclusively through kube-apiserver, which authenticates, authorizes, validates, and persists state in etcd.",
+    "source": "Kubernetes Components"
+  },
+  {
+    "id": 9,
+    "domain": "D2",
+    "code": "D2.2",
+    "chapter": 2,
+    "question": "What security practice hardens kube-controller-manager so each built-in controller operates with least privilege?",
+    "choices": [
+      "Run all controllers with anonymous authentication enabled",
+      "Enable --use-service-account-credentials=true so each controller uses its own scoped ServiceAccount over TLS",
+      "Expose the controller manager directly on a public LoadBalancer",
+      "Grant every controller direct read/write access to etcd files"
+    ],
+    "answer": "B",
+    "explanation": "Enabling per-controller ServiceAccount credentials ensures each controller loop acts under its own RBAC-scoped identity over authenticated TLS to kube-apiserver.",
+    "source": "kube-controller-manager Reference"
+  },
+  {
+    "id": 10,
+    "domain": "D2",
+    "code": "D2.3",
+    "chapter": 2,
+    "question": "A Pod is assigned to worker-02, yet its container has not started yet. Which statement accurately separates the roles of kube-scheduler and kubelet?",
+    "choices": [
+      "kube-scheduler pulls the container image and starts the container directly on worker-02",
+      "kube-scheduler only selects a suitable node and writes the binding via the API server; the node’s kubelet invokes the container runtime over CRI to run the Pod",
+      "kube-scheduler enforces NetworkPolicies while kubelet runs etcd",
+      "kubelet assigns unscheduled Pods to nodes across the cluster"
+    ],
+    "answer": "B",
+    "explanation": "kube-scheduler matches unassigned Pods to nodes (like clinical triage assigning a bed); the worker’s kubelet calls the container runtime via CRI to actually start containers.",
+    "source": "Kubernetes kube-scheduler"
+  },
+  {
+    "id": 11,
+    "domain": "D2",
+    "code": "D2.4",
+    "chapter": 2,
+    "question": "Which combination hardens a worker node’s kubelet (port 10250) and prevents a compromised worker from modifying Pods on other nodes?",
+    "choices": [
+      "Set anonymous auth to true and authorization mode to AlwaysAllow",
+      "Disable kubelet anonymous auth, set authorization mode to Webhook, and enable the Node authorizer with the NodeRestriction admission plugin on the API server",
+      "Remove TLS certificates from kubelet and disable the API server",
+      "Run kubelet inside a privileged application Pod"
+    ],
+    "answer": "B",
+    "explanation": "Disabling anonymous auth and using Webhook authz protects port 10250; Node Authorizer plus NodeRestriction scopes each kubelet to its own Node and bound Pods.",
+    "source": "Kubelet AuthN/AuthZ & Node Authorizer"
+  },
+  {
+    "id": 12,
+    "domain": "D2",
+    "code": "D2.5",
+    "chapter": 2,
+    "question": "Why is mounting /run/containerd/containerd.sock (the Container Runtime socket) into an application Pod a critical security flaw?",
+    "choices": [
+      "It prevents CoreDNS from resolving Service names",
+      "It gives code inside the Pod direct control over the node’s container runtime, allowing trivial privileged container creation and host takeover",
+      "It disables kube-proxy iptables rules cluster-wide",
+      "It automatically deletes all PersistentVolumes on the node"
+    ],
+    "answer": "B",
+    "explanation": "Access to the CRI runtime socket bypasses Kubernetes API authentication, RBAC, and Pod Security Admission, letting an attacker spawn privileged host containers directly.",
+    "source": "Kubernetes CRI & Container Runtimes"
+  },
+  {
+    "id": 13,
+    "domain": "D2",
+    "code": "D2.6",
+    "chapter": 2,
+    "question": "Bao creates a strict NetworkPolicy, but traffic between Pods is still completely unrestricted. Which statement about kube-proxy and Container Networking is true?",
+    "choices": [
+      "kube-proxy always enforces NetworkPolicies automatically",
+      "kube-proxy manages Service virtual IP routing rules (or is replaced by an eBPF CNI), whereas NetworkPolicy enforcement requires a CNI plugin that supports it",
+      "NetworkPolicies only work when kube-proxy runs in userspace mode",
+      "Services automatically block cross-namespace Pod traffic without a CNI"
+    ],
+    "answer": "B",
+    "explanation": "kube-proxy routes Service VIPs to backends; enforcing NetworkPolicies is the job of the CNI network plugin (e.g., Calico, Cilium). Without a supporting CNI, policies have no effect.",
+    "source": "Kubernetes Virtual IPs & Network Policies"
+  },
+  {
+    "id": 14,
+    "domain": "D2",
+    "code": "D2.7",
+    "chapter": 2,
+    "question": "Two containers share the same Pod in Pip’s monitoring ward. What is true about their isolation and securityContext?",
+    "choices": [
+      "They automatically have separate IP addresses and cannot communicate over localhost",
+      "They share a network namespace (localhost) and can share mounted volumes; each container should harden its securityContext (non-root, readOnlyRootFilesystem, drop ALL caps)",
+      "Setting runAsNonRoot on one container automatically secures all other containers in the cluster",
+      "Containers inside a Pod cannot mount ConfigMaps"
+    ],
+    "answer": "B",
+    "explanation": "Containers in a Pod share network and IPC namespaces and any explicitly mounted volumes. Hardening Pod and container securityContext reduces blast radius.",
+    "source": "Kubernetes Pods & SecurityContext"
+  },
+  {
+    "id": 15,
+    "domain": "D2",
+    "code": "D2.8",
+    "chapter": 2,
+    "question": "Which trio of controls best secures etcd, the cluster’s chromatin/DNA master state store?",
+    "choices": [
+      "Expose port 2379 to all worker nodes, use HTTP for speed, and disable backups",
+      "Require client & peer mutual TLS, isolate etcd strictly to control-plane access from kube-apiserver only, and enable EncryptionConfiguration for encryption at rest",
+      "Store etcd data in emptyDir volumes on worker nodes",
+      "Encode etcd files in base64 and disable client-cert-auth"
+    ],
+    "answer": "B",
+    "explanation": "etcd holds every cluster object and Secret. Protect it with mTLS (client and peer), strict network isolation (API server only), encryption at rest, and encrypted backups.",
+    "source": "Operating & Encrypting etcd"
+  },
+  {
+    "id": 16,
+    "domain": "D2",
+    "code": "D2.9",
+    "chapter": 2,
+    "question": "By default in a standard Kubernetes cluster with a CNI plugin installed and no NetworkPolicies applied, how can Pods communicate?",
+    "choices": [
+      "Pods can only communicate with Pods in the same Namespace",
+      "Pods cannot talk to any other Pod until an Allow policy is added",
+      "Every Pod can communicate with every other Pod across nodes and namespaces without NAT",
+      "Pods can only communicate through external LoadBalancers"
+    ],
+    "answer": "C",
+    "explanation": "The Kubernetes networking model provides a flat Pod-to-Pod network by default. You must apply NetworkPolicies (with an enforcing CNI) to segment traffic.",
+    "source": "Kubernetes Container Networking"
+  },
+  {
+    "id": 17,
+    "domain": "D2",
+    "code": "D2.10",
+    "chapter": 2,
+    "question": "Which practice follows Kubernetes Client Security best practices when administering Pip’s cluster from a workstation?",
+    "choices": [
+      "Share one static cluster-admin kubeconfig file with mode 0644 across the whole team",
+      "Restrict kubeconfig file permissions (0600), use short-lived OIDC/client credentials with least-privilege contexts, and verify current-context before running commands",
+      "Expose Kubernetes Dashboard publicly without authentication for quick triage",
+      "Disable TLS certificate verification (--insecure-skip-tls-verify) in every context"
+    ],
+    "answer": "B",
+    "explanation": "kubeconfig files carry cluster credentials and trust anchors (CA data). Lock permissions to 0600, prefer short-lived scoped credentials, and never skip TLS verification.",
+    "source": "Organizing Cluster Access with kubeconfig"
+  },
+  {
+    "id": 18,
+    "domain": "D2",
+    "code": "D2.11",
+    "chapter": 2,
+    "question": "Why should application Pods use CSI-provisioned PersistentVolumeClaims instead of hostPath volumes?",
+    "choices": [
+      "hostPath volumes are automatically encrypted at rest while CSI volumes are not",
+      "hostPath mounts expose underlying worker-node directories directly into the container, enabling sensitive host file theft or privilege escalation",
+      "CSI volumes cannot persist data across Pod restarts",
+      "hostPath volumes only work on control-plane nodes"
+    ],
+    "answer": "B",
+    "explanation": "hostPath mounts break container filesystem isolation and can expose /etc/kubernetes, kubelet certs, or node sockets. CSI PVCs provide isolated, policy-managed storage.",
+    "source": "Kubernetes Volumes & CSI"
+  },
+  {
+    "id": 19,
+    "domain": "D3",
+    "code": "D3.1",
+    "chapter": 3,
+    "question": "Which Pod Security Standard profile requires containers to run as non-root, drop ALL Linux capabilities, set allowPrivilegeEscalation: false, and use a RuntimeDefault or Localhost seccomp profile?",
+    "choices": [
+      "Privileged",
+      "Baseline",
+      "Restricted",
+      "Legacy PSP"
+    ],
+    "answer": "C",
+    "explanation": "Restricted enforces current Pod hardening best practices (non-root, drop ALL caps, no privilege escalation, approved seccomp). Baseline blocks only known privilege escalations.",
+    "source": "Pod Security Standards"
+  },
+  {
+    "id": 20,
+    "domain": "D3",
+    "code": "D3.2",
+    "chapter": 3,
+    "question": "Namespace pip-ward is labeled with pod-security.kubernetes.io/enforce: restricted and warn: restricted. Ethan submits a Deployment whose Pod template sets privileged: true. What happens?",
+    "choices": [
+      "Pod Security Admission rejects the Deployment object immediately because enforce always blocks Deployments",
+      "Pod Security Admission warns on the Deployment creation and enforce rejects the resulting non-compliant Pod when the ReplicaSet tries to create it",
+      "PodSecurityPolicy mutates privileged: true to false automatically",
+      "Both warn and enforce ignore Deployment templates completely"
+    ],
+    "answer": "B",
+    "explanation": "PSA enforce acts on Pod creation, while warn and audit also evaluate Pod templates inside workload objects (Deployments, DaemonSets) so admins get immediate feedback.",
+    "source": "Pod Security Admission"
+  },
+  {
+    "id": 21,
+    "domain": "D3",
+    "code": "D3.3",
+    "chapter": 3,
+    "question": "At the Nuclear Pore (kube-apiserver), which stage verifies WHO a caller is using X.509 client certificates, OIDC tokens, or bound ServiceAccount tokens?",
+    "choices": [
+      "Authorization",
+      "Authentication",
+      "Mutating Admission",
+      "Audit Logging"
+    ],
+    "answer": "B",
+    "explanation": "Authentication proves identity (who are you?). Authorization checks permissions (what may you do?). Admission validates/mutates write requests.",
+    "source": "Kubernetes API Authentication"
+  },
+  {
+    "id": 22,
+    "domain": "D3",
+    "code": "D3.4",
+    "chapter": 3,
+    "question": "Ethan creates a ClusterRole granting get and list on Pods, then binds it to Bao’s intern ServiceAccount using a RoleBinding inside namespace pip-ward. Where can Bao list Pods?",
+    "choices": [
+      "Across every namespace in the entire cluster because a ClusterRole was referenced",
+      "Only inside namespace pip-ward, because a RoleBinding scopes permissions to its own namespace",
+      "Nowhere, because a RoleBinding cannot reference a ClusterRole",
+      "In pip-ward and kube-system automatically"
+    ],
+    "answer": "B",
+    "explanation": "Reusing a ClusterRole through a RoleBinding is standard in RBAC, and the RoleBinding keeps those permissions scoped to its single namespace.",
+    "source": "Kubernetes RBAC Authorization"
+  },
+  {
+    "id": 23,
+    "domain": "D3",
+    "code": "D3.4",
+    "chapter": 3,
+    "question": "Which API request passes Authentication and Authorization at kube-apiserver, yet SKIPS Admission Control?",
+    "choices": [
+      "kubectl apply -f pod.yaml (CREATE)",
+      "kubectl patch deploy monitor (PATCH)",
+      "kubectl get pods -n pip-ward (GET / LIST / WATCH)",
+      "kubectl delete pod monitor-1 (DELETE)"
+    ],
+    "answer": "C",
+    "explanation": "Ordinary read verbs (get, list, watch) do not go through Admission Control. Admission intercepts requests that create, modify, delete, or connect to objects.",
+    "source": "Kubernetes Admission Controllers"
+  },
+  {
+    "id": 24,
+    "domain": "D3",
+    "code": "D3.5",
+    "chapter": 3,
+    "question": "Bao claims Kubernetes Secrets are safe to commit to Git and store unencrypted in etcd because they look scrambled with base64. What is the accurate KCSA fact?",
+    "choices": [
+      "Base64 is AES-256 encryption built into Kubernetes",
+      "Base64 is trivial encoding, not encryption; Secrets must be encrypted at rest in etcd, restricted via RBAC, and kept out of plain Git",
+      "Secrets are only decoded by kube-scheduler",
+      "Secrets cannot be read even by users with RBAC get secrets"
+    ],
+    "answer": "B",
+    "explanation": "Anyone can decode base64 instantly. True Secret protection requires etcd EncryptionConfiguration at rest, tight RBAC, mounted files (tmpfs) or external secret stores, and Git secret prevention.",
+    "source": "Kubernetes Secrets Good Practices"
+  },
+  {
+    "id": 25,
+    "domain": "D3",
+    "code": "D3.6",
+    "chapter": 3,
+    "question": "A clinic team places two sensitive applications in separate Namespaces and assumes they are fully isolated from each other. What is missing?",
+    "choices": [
+      "Nothing. Namespaces automatically block network traffic and isolate kernels",
+      "Namespaces are logical and RBAC boundaries only; real multi-tenant isolation requires NetworkPolicies, ResourceQuotas, node separation, or sandboxed RuntimeClasses",
+      "Namespaces automatically apply the Restricted Pod Security Standard",
+      "Separate Namespaces run separate etcd clusters automatically"
+    ],
+    "answer": "B",
+    "explanation": "By default, Pods across different Namespaces share worker kernels and can communicate freely over the network until NetworkPolicies and stronger boundaries are enforced.",
+    "source": "Kubernetes Multi-Tenancy"
+  },
+  {
+    "id": 26,
+    "domain": "D3",
+    "code": "D3.7",
+    "chapter": 3,
+    "question": "You want Kubernetes Audit Logs to record WHO accessed Secrets and WHEN, without ever writing plaintext Secret payloads into the audit log file. Which audit level should your policy rule specify for secrets?",
+    "choices": [
+      "None",
+      "Metadata",
+      "Request",
+      "RequestResponse"
+    ],
+    "answer": "B",
+    "explanation": "Metadata logs the user, timestamp, verb, and resource without logging request or response bodies, so Secret values stay out of audit logs.",
+    "source": "Kubernetes Auditing"
+  },
+  {
+    "id": 27,
+    "domain": "D3",
+    "code": "D3.8",
+    "chapter": 3,
+    "question": "Just like VDAC and ceramide channels forming two doors in Ethan’s UMD lipid bilayer, two NetworkPolicies (medics-only and demo-day) both select Pod app=monitor for Ingress. How does Kubernetes evaluate them?",
+    "choices": [
+      "The policy created first overrides all later policies",
+      "The stricter policy named medics-only automatically denies everything in demo-day",
+      "NetworkPolicies are additive: traffic matching EITHER policy is allowed (union of allowed paths)",
+      "Having two NetworkPolicies on one Pod disables networking completely"
+    ],
+    "answer": "C",
+    "explanation": "Standard NetworkPolicies are additive and have no deny rules. Any traffic permitted by the union of all selecting policies is allowed.",
+    "source": "Kubernetes Network Policies"
+  },
+  {
+    "id": 28,
+    "domain": "D3",
+    "code": "D3.8",
+    "chapter": 3,
+    "question": "Compare two NetworkPolicy ingress from: blocks. Block 1 puts namespaceSelector and podSelector under ONE list item (-). Block 2 puts a separate hyphen (-) before each selector. What is the difference?",
+    "choices": [
+      "Both blocks mean exactly the same thing",
+      "Block 1 is logical AND (matching Pods inside matching namespaces); Block 2 is logical OR (all Pods in matching namespaces OR matching Pods in the policy’s own namespace)",
+      "Block 1 is logical OR; Block 2 is logical AND",
+      "Block 2 is invalid Kubernetes YAML"
+    ],
+    "answer": "B",
+    "explanation": "Combining selectors in one from list element intersects them (AND). Splitting them into two list items makes them separate peer alternatives (OR).",
+    "source": "NetworkPolicy Peer Selectors"
+  },
+  {
+    "id": 29,
+    "domain": "D3",
+    "code": "D3.8",
+    "chapter": 3,
+    "question": "After Ethan deletes the extra demo-day NetworkPolicy, Bao tests from his visitor Pod and gets a timeout. Why does Ethan insist on ALSO testing from the medic Pod before declaring victory?",
+    "choices": [
+      "Because Kubernetes requires at least two curl calls to activate a NetworkPolicy",
+      "A failed visitor test alone cannot distinguish a working NetworkPolicy from a crashed monitor; a positive control (medic gets 72) proves the app still serves authorized traffic",
+      "Because medic traffic resets the CNI plugin cache",
+      "Because NetworkPolicies only take effect after a Deployment restart"
+    ],
+    "answer": "B",
+    "explanation": "Just like checking the stethoscope on a mannequin vs. Kat’s own chest, clinical reassessment needs both a negative control (visitor blocked) and a positive control (medic succeeds).",
+    "source": "NetworkPolicy Verification & Clinical Triage"
+  },
+  {
+    "id": 30,
+    "domain": "D4",
+    "code": "D4.1",
+    "chapter": 4,
+    "question": "In Kubernetes Threat Modeling, why do security engineers map trust boundaries and data flows across Internet -> Ingress -> Pod -> Node -> Control Plane -> etcd?",
+    "choices": [
+      "To increase container startup speed",
+      "To identify every point where privilege levels change and ensure authentication, encryption, and filtering guard each boundary crossing",
+      "To eliminate the need for TLS certificates inside the cluster",
+      "To replace RBAC with Data Flow Diagrams"
+    ],
+    "answer": "B",
+    "explanation": "Every trust boundary is an attack surface where untrusted input or compromised lower-trust components try to cross into higher-privilege layers.",
+    "source": "Securing a Cluster & Data Flow Diagrams"
+  },
+  {
+    "id": 31,
+    "domain": "D4",
+    "code": "D4.2",
+    "chapter": 4,
+    "question": "Bao deletes a suspicious Pod and seconds later a replacement Pod appears. Before declaring an attacker persistence mechanism, what should you check first?",
+    "choices": [
+      "Immediately shut down etcd",
+      "Inspect the Pod’s ownerReferences (e.g., authorized Deployment/ReplicaSet vs. rogue CronJob, DaemonSet, or static Pod) and check Audit Logs",
+      "Delete the Pod three more times to see if it gets tired",
+      "Remove all NetworkPolicies from the namespace"
+    ],
+    "answer": "B",
+    "explanation": "Normal Kubernetes reconciliation recreates deleted Pods. Check ownerReferences, /etc/kubernetes/manifests (static Pods), CronJobs, DaemonSets, and Audit Logs before attributing persistence.",
+    "source": "Kubernetes Owners, Controllers & Audit"
+  },
+  {
+    "id": 32,
+    "domain": "D4",
+    "code": "D4.3",
+    "chapter": 4,
+    "question": "Like a cytokine storm starving Pip’s mitochondria, a runaway tenant creates 500 Pods with no CPU/memory limits and hammers the API server. Which controls defend against per-container defaults, total namespace capacity, and API server overload respectively?",
+    "choices": [
+      "NetworkPolicy, ConfigMap, and Secret",
+      "LimitRange, ResourceQuota, and API Priority and Fairness (APF)",
+      "StorageClass, PersistentVolume, and CSI",
+      "Pod Security Admission, Ingress, and CoreDNS"
+    ],
+    "answer": "B",
+    "explanation": "LimitRange enforces per-container defaults/bounds, ResourceQuota caps total namespace compute and object counts, and API Priority and Fairness protects kube-apiserver availability.",
+    "source": "LimitRange, ResourceQuota & APF"
+  },
+  {
+    "id": 33,
+    "domain": "D4",
+    "code": "D4.4",
+    "chapter": 4,
+    "question": "An attacker achieves Remote Code Execution (RCE) inside an app container and attempts to write a backdoor binary to /usr/local/bin and execute rare kernel syscalls. Which container controls blunt this attack?",
+    "choices": [
+      "readOnlyRootFilesystem: true, runAsNonRoot: true, dropping ALL capabilities, and enforcing a seccomp profile",
+      "Setting privileged: true so the app logs more errors",
+      "Using hostNetwork: true to hide the Pod IP",
+      "Granting cluster-admin to the Pod’s ServiceAccount"
+    ],
+    "answer": "A",
+    "explanation": "A read-only root filesystem blocks binary drops, non-root + dropped capabilities prevent privilege abuse, and seccomp filters Linux system calls to shrink kernel attack surface.",
+    "source": "Linux Kernel Security Constraints"
+  },
+  {
+    "id": 34,
+    "domain": "D4",
+    "code": "D4.5",
+    "chapter": 4,
+    "question": "An attacker compromises a public-facing web Pod and attempts lateral movement to internal databases plus sniffing plaintext east-west cluster traffic. What combination mitigates both threats?",
+    "choices": [
+      "Default-deny NetworkPolicies limiting allowed egress/ingress plus Service Mesh strict mTLS",
+      "Putting the database in a separate Namespace with no NetworkPolicies",
+      "Enabling anonymous authentication on kubelet",
+      "Using ConfigMaps instead of Secrets"
+    ],
+    "answer": "A",
+    "explanation": "Default-deny NetworkPolicies restrict lateral network paths, while strict mTLS encrypts and authenticates east-west service-to-service traffic against eavesdropping and spoofing.",
+    "source": "Network Policies & Istio Security"
+  },
+  {
+    "id": 35,
+    "domain": "D4",
+    "code": "D4.6",
+    "chapter": 4,
+    "question": "A stateless front-end Pod never needs to query the Kubernetes API, yet a compromised process reads /var/run/secrets/kubernetes.io/serviceaccount/token. How do you eliminate this exposure?",
+    "choices": [
+      "Delete the kube-apiserver Service",
+      "Set automountServiceAccountToken: false on the Pod or its dedicated ServiceAccount",
+      "Base64-encode the token a second time",
+      "Move the Pod to a node with a taint"
+    ],
+    "answer": "B",
+    "explanation": "Kubernetes mounts a ServiceAccount token automatically unless disabled. Setting automountServiceAccountToken: false removes unnecessary API credentials from the Pod.",
+    "source": "Kubernetes Service Accounts"
+  },
+  {
+    "id": 36,
+    "domain": "D4",
+    "code": "D4.7",
+    "chapter": 4,
+    "question": "Which Pod configuration creates the highest risk of container breakout / node privilege escalation?",
+    "choices": [
+      "runAsNonRoot: true with readOnlyRootFilesystem: true",
+      "privileged: true combined with hostPID: true, hostNetwork: true, and hostPath: /",
+      "automountServiceAccountToken: false with seccompProfile: RuntimeDefault",
+      "A ReadWriteOnce CSI PersistentVolumeClaim mounted at /data"
+    ],
+    "answer": "B",
+    "explanation": "privileged: true disables nearly all Linux isolation; sharing hostPID/hostNetwork and mounting the host root filesystem hands the worker node straight to an attacker.",
+    "source": "Pod Security Standards & Threat Model"
+  },
+  {
+    "id": 37,
+    "domain": "D4",
+    "code": "D4.7",
+    "chapter": 4,
+    "question": "Why are RBAC permissions such as pods/exec, impersonate, bind, or escalate flagged as high-risk privilege escalation vectors?",
+    "choices": [
+      "They slow down etcd compaction",
+      "They allow a lower-privileged subject to run commands inside higher-privileged Pods, act as another identity, or grant themselves stronger roles",
+      "They bypass container image SHA-256 verification",
+      "They disable kube-proxy on control-plane nodes"
+    ],
+    "answer": "B",
+    "explanation": "RBAC privilege escalation doesn’t require a kernel exploit: pods/exec lets an attacker hijack a Pod’s ServiceAccount, while bind/escalate/impersonate let them expand their own rights.",
+    "source": "RBAC Good Practices"
+  },
+  {
+    "id": 38,
+    "domain": "D5",
+    "code": "D5.1",
+    "chapter": 5,
+    "question": "In Pip’s sterile supply chain, an image passed Sigstore Cosign signature verification yet still contained a critical OpenSSL CVE. Why?",
+    "choices": [
+      "Cosign signatures are broken on Kubernetes 1.37",
+      "A verified signature proves who signed the digest and that it was not altered, not that it is free of vulnerabilities (which requires CVE scanning)",
+      "Vulnerability scanners only run on unsigned images",
+      "SLSA provenance automatically patches CVEs inside containers"
+    ],
+    "answer": "B",
+    "explanation": "Signing (WHO built/approved this exact digest) and vulnerability scanning (does it contain known CVEs?) answer two distinct questions. You need both controls.",
+    "source": "Sigstore Cosign & Image Scanning"
+  },
+  {
+    "id": 39,
+    "domain": "D5",
+    "code": "D5.1",
+    "chapter": 5,
+    "question": "When verifying a keyless Sigstore Cosign signature on a production digest, what must you assert in addition to signature validity?",
+    "choices": [
+      "Only that the tag ends in :stable",
+      "The expected certificate identity and OIDC issuer (or expected trusted public key) matching your build pipeline",
+      "That the container runs as UID 0",
+      "That the image was pushed to a public hub"
+    ],
+    "answer": "B",
+    "explanation": "Verifying that ANY valid signature exists proves nothing if an attacker signed their own image. Always pin the expected signer identity and OIDC issuer (or trusted key).",
+    "source": "Sigstore Verification Docs"
+  },
+  {
+    "id": 40,
+    "domain": "D5",
+    "code": "D5.2",
+    "chapter": 5,
+    "question": "How does a Kubernetes Pod authenticate to pull an image from a secured private container image repository?",
+    "choices": [
+      "By placing the registry password in a plain ConfigMap",
+      "Using imagePullSecrets (of type kubernetes.io/dockerconfigjson) or cloud-native node/workload registry IAM credentials",
+      "By disabling TLS on the registry",
+      "By mounting /etc/shadow via hostPath"
+    ],
+    "answer": "B",
+    "explanation": "Private registries restrict anonymous pulls. Pods authenticate via scoped imagePullSecrets (attached to the Pod or ServiceAccount) or cloud workload IAM.",
+    "source": "Pulling from Private Registries"
+  },
+  {
+    "id": 41,
+    "domain": "D5",
+    "code": "D5.3",
+    "chapter": 5,
+    "question": "Which combination represents the three classic Observability pillars plus a CNCF runtime security detector that alerts on anomalous container syscalls?",
+    "choices": [
+      "Roles, RoleBindings, Secrets + kube-bench",
+      "Logs, Metrics, Traces (OpenTelemetry) + Falco",
+      "CRI, CNI, CSI + kubeadm",
+      "SPDX, CycloneDX, SLSA + Helm"
+    ],
+    "answer": "B",
+    "explanation": "Observability combines Logs, Metrics, and Traces; Falco uses eBPF/kernel telemetry to detect suspicious runtime behavior such as shells spawned or sensitive files read.",
+    "source": "OpenTelemetry & Falco Docs"
+  },
+  {
+    "id": 42,
+    "domain": "D5",
+    "code": "D5.4",
+    "chapter": 5,
+    "question": "In an Istio Service Mesh, why should you configure PeerAuthentication mode to STRICT instead of leaving it in PERMISSIVE once all workloads have mesh proxies?",
+    "choices": [
+      "PERMISSIVE disables sidecar injection entirely",
+      "PERMISSIVE still accepts unencrypted plaintext connections, whereas STRICT rejects plaintext and mandates mutual TLS",
+      "STRICT replaces RBAC on the Kubernetes API server",
+      "PERMISSIVE blocks all DNS lookups in CoreDNS"
+    ],
+    "answer": "B",
+    "explanation": "PERMISSIVE eases migration by allowing both mTLS and plaintext. Switching to STRICT enforces encrypted, mutually authenticated traffic and closes plaintext downgrade gaps.",
+    "source": "Istio PeerAuthentication"
+  },
+  {
+    "id": 43,
+    "domain": "D5",
+    "code": "D5.5",
+    "chapter": 5,
+    "question": "How does Public Key Infrastructure (PKI) enable mutual TLS (mTLS) between Kubernetes components such as kube-apiserver and kubelet?",
+    "choices": [
+      "Both sides share a single plaintext password in a ConfigMap",
+      "Both client and server present X.509 certificates signed by a trusted Certificate Authority (CA), verifying each other’s identity and encrypting the channel",
+      "Only the server presents a certificate; the client is always anonymous",
+      "Certificates never expire once generated by kubeadm"
+    ],
+    "answer": "B",
+    "explanation": "mTLS uses CA-signed X.509 certificates on BOTH endpoints to provide two-way cryptographic authentication and transport encryption, backed by CSRs and regular rotation.",
+    "source": "Kubernetes PKI Certificates"
+  },
+  {
+    "id": 44,
+    "domain": "D5",
+    "code": "D5.6",
+    "chapter": 5,
+    "question": "When exposing Pip’s clinical portal externally through an Ingress or Gateway with TLS, what secures the external entry point?",
+    "choices": [
+      "Storing the TLS private key in a public ConfigMap",
+      "Configuring TLS termination with a valid TLS Secret, matching hostname/SNI certificate validation, and maintaining encryption on internal hops",
+      "Forwarding traffic directly to etcd on port 2379",
+      "Using NodePort without TLS so Ingress is bypassed"
+    ],
+    "answer": "B",
+    "explanation": "External connectivity is hardened by terminating HTTPS with valid CA-signed certificates in TLS Secrets, checking host/SNI match, and pairing with internal mTLS/NetworkPolicies.",
+    "source": "Kubernetes Ingress & OWASP TLS"
+  },
+  {
+    "id": 45,
+    "domain": "D5",
+    "code": "D5.7",
+    "chapter": 5,
+    "question": "A ValidatingAdmissionWebhook has failurePolicy: Ignore. Two separate events happen: (1) the webhook times out unreachable, and (2) later the webhook is healthy and explicitly returns Allowed: false. What does kube-apiserver do in each case?",
+    "choices": [
+      "Allows both requests because Ignore disables the webhook",
+      "Denies both requests",
+      "Allows event (1) during the timeout, but DENIES event (2) because Ignore only applies to webhook call failures, never to explicit denials",
+      "Denies event (1) and allows event (2)"
+    ],
+    "answer": "C",
+    "explanation": "failurePolicy only governs webhook call errors or timeouts (Ignore = fail-open, Fail = fail-closed). An explicit Deny response from a reachable webhook ALWAYS rejects the request.",
+    "source": "Dynamic Admission Control"
+  },
+  {
+    "id": 46,
+    "domain": "D6",
+    "code": "D6.1",
+    "chapter": 6,
+    "question": "NIST Cybersecurity Framework (CSF) 2.0 expanded its core from five functions to six. Which function sits at the center guiding the other five?",
+    "choices": [
+      "Audit",
+      "Govern (alongside Identify, Protect, Detect, Respond, Recover)",
+      "Encrypt",
+      "Remediate"
+    ],
+    "answer": "B",
+    "explanation": "NIST CSF 2.0 added Govern at the center to establish organizational cybersecurity risk strategy, roles, and oversight across Identify, Protect, Detect, Respond, and Recover.",
+    "source": "NIST CSF 2.0"
+  },
+  {
+    "id": 47,
+    "domain": "D6",
+    "code": "D6.1",
+    "chapter": 6,
+    "question": "Which pairing correctly matches a technical Kubernetes hardening guide versus a healthcare regulatory compliance standard?",
+    "choices": [
+      "CIS Kubernetes Benchmark (prescriptive cluster config hardening) vs. HIPAA (healthcare patient data protection rules)",
+      "HIPAA (kubelet flag checklist) vs. CIS Benchmark (European consumer privacy law)",
+      "PCI-DSS (container runtime isolation) vs. GDPR (YAML linting)",
+      "ISO 27001 (Pod Security Admission) vs. NSA/CISA (credit card standard)"
+    ],
+    "answer": "A",
+    "explanation": "CIS Kubernetes Benchmark and NSA/CISA provide concrete Kubernetes hardening settings, whereas HIPAA, PCI-DSS, GDPR, and ISO 27001 govern broader legal/regulatory and management obligations.",
+    "source": "CIS Benchmark & HIPAA Security Rule"
+  },
+  {
+    "id": 48,
+    "domain": "D6",
+    "code": "D6.2",
+    "chapter": 6,
+    "question": "In Microsoft’s STRIDE threat modeling framework, an attacker forging another user’s identity versus disabling audit logs to hide their tracks maps to which two categories?",
+    "choices": [
+      "Tampering and Denial of Service",
+      "Spoofing and Repudiation",
+      "Information Disclosure and Elevation of Privilege",
+      "Persistence and Lateral Movement"
+    ],
+    "answer": "B",
+    "explanation": "STRIDE stands for Spoofing (identity), Tampering (integrity), Repudiation (denying actions / audit trail), Information Disclosure, Denial of Service, and Elevation of Privilege.",
+    "source": "Microsoft STRIDE"
+  },
+  {
+    "id": 49,
+    "domain": "D6",
+    "code": "D6.3",
+    "chapter": 6,
+    "question": "A zero-day vulnerability hits a widely used compression library. Which artifact lets Pip’s team immediately inventory every container image containing that library, and which two standard formats are used?",
+    "choices": [
+      "An SBOM (Software Bill of Materials), published in SPDX or CycloneDX formats",
+      "A kubeconfig file, published in PEM or DER formats",
+      "A NetworkPolicy, published in iptables or IPVS formats",
+      "An Audit Policy, published in JSON or CSV formats"
+    ],
+    "answer": "A",
+    "explanation": "SBOMs (SPDX and CycloneDX) inventory every software component inside an artifact; SLSA Build track provenance and in-toto attestations prove how the artifact was built.",
+    "source": "SPDX, CycloneDX & SLSA v1.2"
+  },
+  {
+    "id": 50,
+    "domain": "D6",
+    "code": "D6.4",
+    "chapter": 6,
+    "question": "Bao runs kube-bench on a worker node and sees 42 PASS, 0 FAIL, and 18 WARN. Why is it wrong to stamp the cluster '100% compliant'?",
+    "choices": [
+      "kube-bench only checks container application source code",
+      "kube-bench tests only automated CIS configuration checks within its target scope, leaving manual controls (WARN), organizational policies, runtime security, and other nodes unverified",
+      "WARN results mean the cluster failed HIPAA encryption automatically",
+      "kube-bench replaces OPA Gatekeeper, Trivy, and Falco"
+    ],
+    "answer": "B",
+    "explanation": "No single automated scanner establishes overall compliance. kube-bench flags manual CIS tests as WARN and does not inspect policies, images (Trivy), admission rules (OPA/Kyverno), or runtime syscalls (Falco).",
+    "source": "Aqua kube-bench Docs"
+  }
+]

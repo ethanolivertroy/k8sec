@@ -1,0 +1,10 @@
+{
+  "id": "c6-3",
+  "title": "The Manual Check Trap",
+  "description": "kube-bench PASS vs. manual WARN limits, matching clinical security tools to exact questions, and the Chapter 6 accreditation triage pause.",
+  "panels": [
+    "kube-bench prints 42 PASS, 0 FAIL, and 18 WARN (Manual review required). Ethan and Kube-Kat explain why one scan never certifies overall compliance.",
+    "Four instruments match four questions: SBOM for library inventory, kube-bench for CIS node flags, OPA/Kyverno for admission policy, Falco for runtime syscalls.",
+    "Five minutes before morning rounds, Ethan and Kube-Kat hand the reader four accreditation scenarios to triage."
+  ]
+}

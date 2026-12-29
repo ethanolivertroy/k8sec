@@ -1,0 +1,10 @@
+{
+  "id": "c3-5",
+  "title": "Reassess Both Doors",
+  "description": "Additive NetworkPolicies (union of allows), reassessing with both positive and negative controls, and the Code Sepsis alarm launching Chapter 4.",
+  "panels": [
+    "Two open membrane doors (MEDICS-ONLY and DEMO-DAY team=blue) let Bao walk through. Ethan explains that selecting NetworkPolicies combine additively.",
+    "Kube-Kat asks if deleting demo-day fixed it; Ethan insists on reassessing both controls: medic still gets 72 and visitor is blocked.",
+    "Results show MEDIC 72 BPM and VISITOR BLOCKED, then a red alert flashes that a deleted rogue Pod respawned, launching Code Sepsis."
+  ]
+}

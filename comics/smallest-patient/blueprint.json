@@ -1,0 +1,141 @@
+{
+  "title": "The Smallest Patient",
+  "subtitle": "Cell to Cluster • A KCSA Security Manga",
+  "exam": "KCSA",
+  "as_of": "2026-12-29",
+  "domains": [
+    {
+      "id": "D1",
+      "chapter": 1,
+      "time": "22:00",
+      "title": "Four Walls Around Pip",
+      "domain": "Overview of Cloud Native Security",
+      "weight": 14,
+      "mock_questions": 7,
+      "cell_anchor": "Four Concentric Biological Defenses",
+      "cluster_anchor": "The 4Cs: Cloud, Cluster, Container, Code",
+      "pages": ["c1-1", "c1-2", "c1-3", "c1-4"],
+      "turn_after": "c1-3",
+      "competencies": [
+        {"code": "D1.1", "name": "The 4Cs of Cloud Native Security"},
+        {"code": "D1.2", "name": "Cloud Provider and Infrastructure Security"},
+        {"code": "D1.3", "name": "Controls and Frameworks"},
+        {"code": "D1.4", "name": "Isolation Techniques"},
+        {"code": "D1.5", "name": "Artifact Repository and Image Security"},
+        {"code": "D1.6", "name": "Workload and Application Code Security"}
+      ]
+    },
+    {
+      "id": "D2",
+      "chapter": 2,
+      "time": "23:00",
+      "title": "Anatomy of the Living Cluster",
+      "domain": "Kubernetes Cluster Component Security",
+      "weight": 22,
+      "mock_questions": 11,
+      "cell_anchor": "Nucleus, Chromatin, Organelles & Cytosol",
+      "cluster_anchor": "Control Plane, etcd & Worker Node Components",
+      "pages": ["c2-1", "c2-2", "c2-3", "c2-4", "c2-5"],
+      "turn_after": "c2-4",
+      "competencies": [
+        {"code": "D2.1", "name": "API Server"},
+        {"code": "D2.2", "name": "Controller Manager"},
+        {"code": "D2.3", "name": "Scheduler"},
+        {"code": "D2.4", "name": "Kubelet"},
+        {"code": "D2.5", "name": "Container Runtime"},
+        {"code": "D2.6", "name": "KubeProxy"},
+        {"code": "D2.7", "name": "Pod"},
+        {"code": "D2.8", "name": "Etcd"},
+        {"code": "D2.9", "name": "Container Networking"},
+        {"code": "D2.10", "name": "Client Security"},
+        {"code": "D2.11", "name": "Storage"}
+      ]
+    },
+    {
+      "id": "D3",
+      "chapter": 3,
+      "time": "00:30",
+      "title": "The Nuclear Pore & The Second Door",
+      "domain": "Kubernetes Security Fundamentals",
+      "weight": 22,
+      "mock_questions": 11,
+      "cell_anchor": "Nuclear Pore Import & Bilayer Channels (VDAC / Ceramide)",
+      "cluster_anchor": "AuthN, AuthZ, PSA, Secrets, Audit & NetworkPolicy",
+      "pages": ["c3-1", "c3-2", "c3-3", "c3-4", "c3-5"],
+      "turn_after": "c3-4",
+      "competencies": [
+        {"code": "D3.1", "name": "Pod Security Standards"},
+        {"code": "D3.2", "name": "Pod Security Admissions"},
+        {"code": "D3.3", "name": "Authentication"},
+        {"code": "D3.4", "name": "Authorization"},
+        {"code": "D3.5", "name": "Secrets"},
+        {"code": "D3.6", "name": "Isolation and Segmentation"},
+        {"code": "D3.7", "name": "Audit Logging"},
+        {"code": "D3.8", "name": "Network Policy"}
+      ]
+    },
+    {
+      "id": "D4",
+      "chapter": 4,
+      "time": "02:00",
+      "title": "Code Sepsis: Hunting the Pathogen",
+      "domain": "Kubernetes Threat Model",
+      "weight": 16,
+      "mock_questions": 8,
+      "cell_anchor": "Pathogen Invasion, Cytokine Storm & Organelle Breakout",
+      "cluster_anchor": "Trust Boundaries, Persistence, DoS, RCE & Escalation",
+      "pages": ["c4-1", "c4-2", "c4-3", "c4-4"],
+      "turn_after": "c4-3",
+      "competencies": [
+        {"code": "D4.1", "name": "Kubernetes Trust Boundaries and Data Flow"},
+        {"code": "D4.2", "name": "Persistence"},
+        {"code": "D4.3", "name": "Denial of Service"},
+        {"code": "D4.4", "name": "Malicious Code Execution and Compromised Applications in Containers"},
+        {"code": "D4.5", "name": "Attacker on the Network"},
+        {"code": "D4.6", "name": "Access to Sensitive Data"},
+        {"code": "D4.7", "name": "Privilege Escalation"}
+      ]
+    },
+    {
+      "id": "D5",
+      "chapter": 5,
+      "time": "03:30",
+      "title": "The Sterile Supply Chain",
+      "domain": "Platform Security",
+      "weight": 16,
+      "mock_questions": 8,
+      "cell_anchor": "Pharmacy Lot Verification, Vitals Telemetry & Ward Badges",
+      "cluster_anchor": "Supply Chain, Registries, Observability, Mesh, PKI & Webhooks",
+      "pages": ["c5-1", "c5-2", "c5-3", "c5-4"],
+      "turn_after": "c5-3",
+      "competencies": [
+        {"code": "D5.1", "name": "Supply Chain Security"},
+        {"code": "D5.2", "name": "Image Repository"},
+        {"code": "D5.3", "name": "Observability"},
+        {"code": "D5.4", "name": "Service Mesh"},
+        {"code": "D5.5", "name": "PKI"},
+        {"code": "D5.6", "name": "Connectivity"},
+        {"code": "D5.7", "name": "Admission Control"}
+      ]
+    },
+    {
+      "id": "D6",
+      "chapter": 6,
+      "time": "05:00",
+      "title": "Morning Rounds & Accreditation",
+      "domain": "Compliance and Security Frameworks",
+      "weight": 10,
+      "mock_questions": 5,
+      "cell_anchor": "HIPAA Audits, Differential Diagnosis & Ingredient Lists",
+      "cluster_anchor": "NIST CSF 2.0, CIS, STRIDE, SBOM/SLSA & Security Tooling",
+      "pages": ["c6-1", "c6-2", "c6-3", "c6-4"],
+      "turn_after": "c6-3",
+      "competencies": [
+        {"code": "D6.1", "name": "Compliance Frameworks"},
+        {"code": "D6.2", "name": "Threat Modeling Frameworks"},
+        {"code": "D6.3", "name": "Supply Chain Compliance"},
+        {"code": "D6.4", "name": "Automation and Tooling"}
+      ]
+    }
+  ]
+}

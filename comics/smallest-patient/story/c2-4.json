@@ -1,0 +1,10 @@
+{
+  "id": "c2-4",
+  "title": "Pods, Rails and Vaults",
+  "description": "Comparing membrane vesicles, cytoskeleton, and storage vaults to Pods, kube-proxy vs. CNI NetworkPolicy enforcement, hostPath risk, and kubeconfig hygiene.",
+  "panels": [
+    "Side by side: a vesicle carrying two enzymes next to a Pod sharing localhost, stamped non-root, read-only rootfs, drop ALL capabilities.",
+    "Side by side: cytoskeleton rails next to kube-proxy (Service VIPs) and CNI plugin (enforces NetworkPolicies). Kube-Kat highlights the classic exam trap.",
+    "Bao nervously admits mounting hostPath /etc/kubernetes and sharing a world-readable 0644 admin.kubeconfig. Ethan freezes the scene for clinical triage."
+  ]
+}
