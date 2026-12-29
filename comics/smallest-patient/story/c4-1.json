@@ -1,0 +1,10 @@
+{
+  "id": "c4-1",
+  "title": "Trust Boundaries and the Boomerang",
+  "description": "02:00 Code Sepsis: Kubernetes trust boundaries, distinguishing healthy controller reconciliation from attacker persistence (CronJob/DaemonSet).",
+  "panels": [
+    "At 02:00, Ethan maps anatomical barriers side by side with Kubernetes trust boundaries from Internet to etcd while Kube-Kat reports the deleted Pod keeps returning.",
+    "A purple Pathogen Pod respawns with a mustache; Bao calls it haunted persistence, but Ethan checks ownerReferences and Audit Logs first.",
+    "Ethan uncovers an unauthorized CronJob and hidden DaemonSet planted by the Pathogen Gremlin just as hundreds of Pods start flooding the cluster."
+  ]
+}

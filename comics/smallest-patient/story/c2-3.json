@@ -1,0 +1,10 @@
+{
+  "id": "c2-3",
+  "title": "Out in the Worker Bays",
+  "description": "Comparing cytoplasmic bays and ribosomes to Worker Nodes, kubelet, CRI, containerd, port 10250 hardening, Node Authorizer, and containerd.sock risks.",
+  "panels": [
+    "Side by side: a Cytoplasmic Bay with ATP mitochondria and a ribosome next to a Worker Node where nurse-robot kubelet passes a Pod spec over CRI to containerd.",
+    "Kube-Kat locks port 10250 against the Pathogen Gremlin (anonymous auth off, Webhook authz) while Ethan highlights Node Authorizer and NodeRestriction.",
+    "Bao asks about mounting containerd.sock into a Pod; Ethan warns it is like a virus hijacking every ribosome in the cell. Instant node takeover."
+  ]
+}

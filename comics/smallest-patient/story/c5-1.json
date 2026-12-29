@@ -1,0 +1,10 @@
+{
+  "id": "c5-1",
+  "title": "Signed Vial, Bad Batch",
+  "description": "03:30 Platform Security: Sigstore Cosign verification vs. CVE scanning, private registries, and OpenTelemetry observability plus Falco runtime alerts.",
+  "panels": [
+    "At 03:30, side by side: a signed hospital vial with a toxin assay next to Cosign signature verification plus CVE vulnerability scanning and SLSA provenance.",
+    "A locked private image registry enforces immutable tags, push-time scans, and scoped imagePullSecrets or workload IAM.",
+    "Side by side: clinical chart notes, vitals, and lab trail next to Logs, Metrics, Traces (OpenTelemetry) and Falco alerting on an unexpected shell syscall."
+  ]
+}

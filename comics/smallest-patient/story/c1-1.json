@@ -1,0 +1,10 @@
+{
+  "id": "c1-1",
+  "title": "Code Fever at 22:00",
+  "description": "22:00 at the Clinical Sim Lab: Pip's cluster spikes to 99% CPU despite a green cloud firewall, introducing the four concentric defense layers side by side with Cloud, Cluster, Container, and Code.",
+  "panels": [
+    "At 22:00 in the Clinical Sim Lab, Kube-Kat alarms that Pip's cluster has a fever at 99% CPU. Ethan grabs his stethoscope and notebook: one cell, one cluster. First rule of triage is finding what breached the wall.",
+    "Ethan projects four concentric defense rings side by side: Hospital, Cell, Organelle, DNA next to Cloud, Cluster, Container, Code. Bao connects them immediately.",
+    "Inside a green CLOUD FIREWALL: OK ring, the purple Pathogen Gremlin mines coins inside vitals:latest. Ethan warns that an outer wall cannot fix a gap at the inner layers."
+  ]
+}

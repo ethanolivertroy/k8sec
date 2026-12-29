@@ -1,0 +1,10 @@
+{
+  "id": "c4-4",
+  "title": "Infection Contained",
+  "description": "Purging persistence, enforcing Restricted PSA and quotas, and discovering that the bad image actually carried a valid signature, launching Chapter 5.",
+  "panels": [
+    "Ethan purges the rogue CronJob and DaemonSet, sets ResourceQuota and automountServiceAccountToken: false, and enforces Restricted PSA.",
+    "Bao wonders how the compromised image passed inspection with a valid signature; Ethan explains a signature proves who packed the vial, not that it is clean.",
+    "Ethan turns toward the Sterile Supply and Pharmacy Lab to audit Platform Security: supply chain, mesh, PKI, and admission webhooks."
+  ]
+}

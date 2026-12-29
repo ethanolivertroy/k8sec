@@ -1,0 +1,10 @@
+{
+  "id": "c6-1",
+  "title": "More Than One Stamp",
+  "description": "05:00 Morning Rounds: CIS Benchmark, HIPAA/PCI-DSS/GDPR/ISO 27001, NIST CSF 2.0's six functions with Govern at center, STRIDE and MITRE ATT&CK.",
+  "panels": [
+    "At 05:00, Ethan pairs hospital HIPAA and accreditation with CIS Kubernetes Benchmark, HIPAA, PCI-DSS, GDPR, and ISO 27001.",
+    "A glowing NIST CSF 2.0 wheel places GOVERN at the center surrounded by Identify, Protect, Detect, Respond, and Recover.",
+    "Side-by-side threat modeling frameworks: STRIDE six categories alongside MITRE ATT&CK for Containers tactics."
+  ]
+}

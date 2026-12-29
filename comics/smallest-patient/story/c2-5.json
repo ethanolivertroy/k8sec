@@ -1,0 +1,10 @@
+{
+  "id": "c2-5",
+  "title": "Sealing Every Component",
+  "description": "Replacing hostPath with encrypted CSI PVCs, locking kubeconfig to 0600, and transitioning into the Nuclear Pore API pipeline.",
+  "panels": [
+    "Ethan replaces hostPath with an encrypted CSI claim while Kube-Kat locks kubeconfig to chmod 600 with short-lived OIDC credentials.",
+    "All 11 components glow green beside healthy Pip, but Ethan spots an amber beacon at the Nuclear Pore because locking rooms is not enough without checking every request.",
+    "Three numbered gates light up across the pore and kube-apiserver (AuthN, AuthZ, Admission), leading straight into Chapter 3."
+  ]
+}

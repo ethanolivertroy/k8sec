@@ -1,0 +1,10 @@
+{
+  "id": "c1-3",
+  "title": "The Moving Label",
+  "description": "Mutable tags vs. immutable SHA-256 digests, SAST/SCA/DAST and distroless images, and the Chapter 1 diagnostic cliffhanger.",
+  "panels": [
+    "The Pathogen Gremlin peels the latest sticky tag from a clean cyan vial onto a bubbling purple vial while the SHA-256 fingerprints differ; Kube-Kat's scanner flags a critical CVE.",
+    "Ethan shows SAST, SCA, and DAST shields plus a DISTROLESS container with /bin/sh crossed out. Bao notes no shell leaves fewer tools if a pathogen gets inside.",
+    "On the holo-table, two alerts glow: mutable vitals:latest and querying node metadata (IMDS). Kube-Kat asks which two C-layers failed before Ethan sets up the fix."
+  ]
+}

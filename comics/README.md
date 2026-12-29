@@ -1,6 +1,9 @@
 # k8sec Comics
 
-**[Flight 43 · A KCSA Memory Palace](kcsa/README.md)** follows Sora and Kube-Kat through six Kubernetes security mysteries. Read on GitHub, use the offline reader, or take the entire 168-page book on a flight.
+Two complete, fact-checked KCSA study manga series for Kobo e-readers, PDF, and CBZ:
+
+- **[The Smallest Patient · Cell to Cluster](smallest-patient/README.md):** 114-page KCSA study manga comparing a living human cell side by side with a Kubernetes cluster across all 6 domains, 43 competencies, and 50 weighted practice questions. Download [colour](smallest-patient/books/smallest-patient-kcsa-colour.fxl.kepub.epub) or [black and white](smallest-patient/books/smallest-patient-kcsa-mono.fxl.kepub.epub) for Kobo, or grab the [social preview decks](smallest-patient/social/).
+- **[Flight 43 · A KCSA Memory Palace](kcsa/README.md):** Follows Sora and Kube-Kat through six airport security mysteries. Read on GitHub, use the offline reader, or take the entire 168-page book on a flight.
 
 ## Copy one book to a Kobo
 

@@ -1,0 +1,10 @@
+{
+  "id": "c1-4",
+  "title": "Four Walls Sealed",
+  "description": "Pinning SHA-256 digests, blocking IMDS with scoped workload IAM, breaking Pip's fever, and zooming into the Nucleus/Control Plane.",
+  "panels": [
+    "Ethan pins vitals@sha256:9f4a..., blocks node IMDS, and assigns scoped workload IAM. Kube-Kat checks preventative, detective, and corrective controls across all 4Cs.",
+    "Pip cools down to 14% CPU as the Pathogen Gremlin pops out. Bao celebrates, but Ethan asks how the rogue Pod got placed on a worker node.",
+    "Ethan zooms the dual holo-table into Pip's intact interphase Nucleus (chromatin) beside the Kubernetes Control Plane dome to begin Chapter 2."
+  ]
+}
