@@ -1,9 +1,0 @@
-A cell and a Kubernetes cluster work the same way.
-
-Nucleus -> Control Plane
-Chromatin -> etcd
-Nuclear Pore -> API Server
-Bilayer Channels -> NetworkPolicy
-
-All 43 #KCSA topics, free 114-page manga:
-https://github.com/ethanolivertroy/k8sec/tree/main/comics/smallest-patient
