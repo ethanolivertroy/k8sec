@@ -1,0 +1,10 @@
+{
+  "id": "c2-1",
+  "title": "The Nucleus and the Vault",
+  "description": "Comparing Pip's intact interphase nucleus and chromatin side by side with the Control Plane, etcd encryption at rest, and kube-apiserver as sole front door.",
+  "panels": [
+    "At 23:00, Ethan compares Pip's intact nucleus and uncondensed chromatin to the Control Plane and etcd. Kube-Kat locks etcd with encryption at rest, mTLS, and API-server-only access.",
+    "Bao approaches etcd with a pencil; Kube-Kat blocks him at the API SERVER: TLS ON gate: every component goes through kube-apiserver with anonymous auth disabled.",
+    "A clean diagram routes kubectl, kubelet, scheduler, and controller exclusively through kube-apiserver to etcd. Bao notes: secure the pore, protect the chromatin."
+  ]
+}

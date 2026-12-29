@@ -1,0 +1,10 @@
+{
+  "id": "c2-2",
+  "title": "Homeostasis and Triage",
+  "description": "Comparing cellular homeostasis and bed triage side by side with kube-controller-manager and kube-scheduler.",
+  "panels": [
+    "Ethan compares cellular feedback homeostasis to Controller Manager reconciling desired state; Kube-Kat reminds him to give each controller a scoped ServiceAccount over TLS.",
+    "Ethan compares clinical bed triage to kube-scheduler assigning a waiting Pod to worker-02. Bao asks if the scheduler starts the container too.",
+    "Ethan clarifies that the scheduler only chooses the node while the local worker crew runs it, leading Kube-Kat out into the worker bays."
+  ]
+}

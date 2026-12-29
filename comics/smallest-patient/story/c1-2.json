@@ -1,0 +1,10 @@
+{
+  "id": "c1-2",
+  "title": "Who Owns Which Wall?",
+  "description": "Shared Responsibility between cloud provider and team, container shared-kernel isolation vs. VMs/sandboxes, and the mutable vitals:latest tag.",
+  "panels": [
+    "Ethan compares Shared Responsibility to a hospital landlord securing the building while the clinical team owns cluster, IAM, and data.",
+    "Side-by-side isolation: curtained bays sharing one Linux kernel (namespaces, cgroups, seccomp) versus a sealed negative-pressure isolation room (own kernel VM/sandbox).",
+    "On screen, vitals:latest queries 169.254.169.254. Bao says they approved latest yesterday; Ethan replies that a tag is a sticky note, not a fingerprint, check the digest."
+  ]
+}

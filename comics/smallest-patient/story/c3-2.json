@@ -1,0 +1,10 @@
+{
+  "id": "c3-2",
+  "title": "Standards, Secrets and Walls",
+  "description": "Pod Security Standards & Admission (Privileged/Baseline/Restricted; enforce/audit/warn), base64 vs. encryption on Secrets, and Namespaces vs. NetworkPolicies.",
+  "panels": [
+    "Ethan introduces Pod Security Admission replacing PSP with Privileged, Baseline, and Restricted profiles; Kube-Kat notes enforce blocks Pods while warn/audit check Deployment templates early.",
+    "Bao claims Secrets are base64-encrypted holding dG9wLXNlY3JldA==; Ethan facepalms after decoding top-secret because base64 is encoding, not encryption.",
+    "Side by side: a fluttering hospital curtain (Namespace logical boundary) vs. a solid NetworkPolicy wall. Kube-Kat tells Ethan to open his Maryland bilayer notebook."
+  ]
+}

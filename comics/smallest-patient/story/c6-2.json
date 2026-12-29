@@ -1,0 +1,10 @@
+{
+  "id": "c6-2",
+  "title": "Ingredients and Receipts",
+  "description": "SBOM formats (SPDX and CycloneDX), SLSA v1.2 Build track and in-toto attestations, and the lifecycle automation toolkit.",
+  "panels": [
+    "Side by side: a pharmacy vial ingredient label next to an SBOM in SPDX and CycloneDX formats for rapid zero-day triage.",
+    "A sterile build pipeline illustrates SLSA Build provenance levels and in-toto signed links: SBOM lists what is inside, provenance proves how it was built.",
+    "Five clinical security tools on the bench: kube-bench, Trivy, OPA Gatekeeper/Kyverno, Falco, and KubeLinter. Bao asks if kube-bench PASS means full compliance."
+  ]
+}

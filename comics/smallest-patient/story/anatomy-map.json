@@ -1,0 +1,5 @@
+{
+  "id": "anatomy-map",
+  "title": "Cell vs. Cluster",
+  "description": "Master side-by-side infographic linking The Living Cell (4 defense layers, Nucleus + Chromatin, Nuclear Pore Gate, Homeostasis + Triage, Bays/Ribosomes/Vesicles, Membrane + Channels) directly to Kubernetes Cluster (4Cs Cloud to Code, Control Plane + etcd, API Server Pipeline, Controllers + Scheduler, Nodes/kubelet/CRI/Pods, CNI + NetworkPolicy)."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "c5-2",
+  "title": "Encrypted Hallways and PKI",
+  "description": "PKI X.509 certificates and CSRs, Istio Service Mesh STRICT vs. PERMISSIVE mTLS, and Ingress/Gateway external TLS connectivity.",
+  "panels": [
+    "Side by side: mutual surgical badge verification against a Hospital CA next to X.509 certificates, Kubernetes CSRs, and mutual TLS.",
+    "Pods wear service-mesh proxies linked by a glowing STRICT mTLS tunnel; Bao warns PERMISSIVE still permits plaintext.",
+    "External traffic terminates TLS cleanly at the Ingress/Gateway entrance before moving securely to internal Services."
+  ]
+}
